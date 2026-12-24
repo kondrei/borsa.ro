@@ -1,0 +1,78 @@
+import { Inject, Injectable } from '@nestjs/common';
+import type { AppEnv, NodeEnv } from './env.schema.js';
+
+export const APP_ENV_TOKEN = Symbol('APP_ENV_TOKEN');
+
+@Injectable()
+export class AppConfigService {
+  public constructor(@Inject(APP_ENV_TOKEN) private readonly env: AppEnv) {}
+
+  public get nodeEnv(): NodeEnv {
+    return this.env.NODE_ENV;
+  }
+
+  public get isDevelopment(): boolean {
+    return this.env.NODE_ENV === 'development';
+  }
+
+  public get isProduction(): boolean {
+    return this.env.NODE_ENV === 'production';
+  }
+
+  public get isTest(): boolean {
+    return this.env.NODE_ENV === 'test';
+  }
+
+  public get port(): number {
+    return this.env.PORT;
+  }
+
+  public get databaseUrl(): string {
+    return this.env.DATABASE_URL;
+  }
+
+  public get dbSsl(): boolean {
+    return this.env.DB_SSL;
+  }
+
+  public get dbPoolMax(): number {
+    return this.env.DB_POOL_MAX;
+  }
+
+  public get corsOrigins(): readonly string[] {
+    return this.env.CORS_ORIGINS;
+  }
+
+  public get trustProxy(): boolean | number {
+    return this.env.TRUST_PROXY;
+  }
+
+  public get logLevel(): AppEnv['LOG_LEVEL'] {
+    return this.env.LOG_LEVEL;
+  }
+
+  public get requestTimeoutMs(): number {
+    return this.env.REQUEST_TIMEOUT_MS;
+  }
+
+  public get throttleDefault(): { readonly ttl: number; readonly limit: number } {
+    return {
+      ttl: this.env.THROTTLE_DEFAULT_TTL_MS,
+      limit: this.env.THROTTLE_DEFAULT_LIMIT,
+    };
+  }
+
+  public get throttlePublic(): { readonly ttl: number; readonly limit: number } {
+    return {
+      ttl: this.env.THROTTLE_PUBLIC_TTL_MS,
+      limit: this.env.THROTTLE_PUBLIC_LIMIT,
+    };
+  }
+
+  public get throttleAuth(): { readonly ttl: number; readonly limit: number } {
+    return {
+      ttl: this.env.THROTTLE_AUTH_TTL_MS,
+      limit: this.env.THROTTLE_AUTH_LIMIT,
+    };
+  }
+}
