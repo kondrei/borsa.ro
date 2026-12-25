@@ -1,15 +1,18 @@
 import 'dotenv/config';
 import 'reflect-metadata';
-import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { configureApp } from './app.bootstrap.js';
-import { AppModule } from './app.module.js';
-import { AppConfigService } from './core/config/app-config.service.js';
 import { parseEnv } from './core/config/env.schema.js';
 
 async function bootstrap(): Promise<void> {
-  // Fail-fast env validation before instantiating Nest container
+  // Fail-fast env validation before loading or instantiating the Nest container
   parseEnv(process.env);
+
+  const [{ NestFactory }, { configureApp }, { AppModule }, { AppConfigService }] = await Promise.all([
+    import('@nestjs/core'),
+    import('./app.bootstrap.js'),
+    import('./app.module.js'),
+    import('./core/config/app-config.service.js'),
+  ]);
 
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     bufferLogs: true,

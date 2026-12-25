@@ -129,10 +129,11 @@ describe('Chapter 1 Foundation & Ops (e2e)', () => {
         CORS_ORIGINS: '',
       },
       encoding: 'utf8',
-      timeout: 15000,
+      timeout: 30000,
     });
 
-    expect(result.status).not.toBe(0);
+    expect(result.error).toBeUndefined();
+    expect(result.status).toBe(1);
     expect(result.stderr).toContain('DATABASE_URL');
   });
 
