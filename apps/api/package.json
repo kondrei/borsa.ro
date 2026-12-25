@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-   "start:dev": "nest start --watch",
+    "start:dev": "nest start --watch",
     "start:prod": "node dist/main.js",
     "lint": "oxlint src test",
     "typecheck": "tsc --noEmit -p tsconfig.json",
@@ -41,7 +41,8 @@
   },
   "devDependencies": {
     "@nestjs/testing": "^12.1.0",
-    "@swc/core": "^1.11.0",
+    "@swc/cli": "^0.8.2",
+    "@swc/core": "^1.16.32",
     "@testcontainers/postgresql": "^11.0.0",
     "@types/express": "^5.0.0",
     "@types/node": "^22.14.0",
