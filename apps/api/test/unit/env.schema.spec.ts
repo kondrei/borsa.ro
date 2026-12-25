@@ -4,6 +4,8 @@ import { parseEnv } from '../../src/core/config/env.schema.js';
 const VALID_ENV = {
   DATABASE_URL: 'postgresql://borsa:secret@localhost:5432/borsa_test',
   CORS_ORIGINS: 'http://localhost:3000, https://borsa.ro',
+  JWT_ACCESS_SECRET: 'test-access-secret-with-at-least-32-characters',
+  JWT_REFRESH_SECRET: 'test-refresh-secret-with-at-least-32-characters',
 };
 
 describe('EnvSchema', () => {
@@ -48,5 +50,24 @@ describe('EnvSchema', () => {
   it('parses TRUST_PROXY boolean and hop count values', () => {
     expect(parseEnv({ ...VALID_ENV, TRUST_PROXY: 'true' }).TRUST_PROXY).toBe(true);
     expect(parseEnv({ ...VALID_ENV, TRUST_PROXY: '1' }).TRUST_PROXY).toBe(1);
+  });
+
+  it('rejects missing or short JWT secrets', () => {
+    expect(() =>
+      parseEnv({
+        DATABASE_URL: VALID_ENV.DATABASE_URL,
+        CORS_ORIGINS: VALID_ENV.CORS_ORIGINS,
+        JWT_ACCESS_SECRET: 'short',
+        JWT_REFRESH_SECRET: VALID_ENV.JWT_REFRESH_SECRET,
+      }),
+    ).toThrow(/JWT_ACCESS_SECRET/i);
+
+    expect(() =>
+      parseEnv({
+        DATABASE_URL: VALID_ENV.DATABASE_URL,
+        CORS_ORIGINS: VALID_ENV.CORS_ORIGINS,
+        JWT_ACCESS_SECRET: VALID_ENV.JWT_ACCESS_SECRET,
+      }),
+    ).toThrow(/JWT_REFRESH_SECRET/i);
   });
 });

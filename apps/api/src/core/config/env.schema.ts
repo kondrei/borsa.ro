@@ -93,6 +93,12 @@ export const EnvSchema = z.object({
   THROTTLE_PUBLIC_LIMIT: z.coerce.number().int().min(1).default(30),
   THROTTLE_AUTH_TTL_MS: z.coerce.number().int().min(1000).default(60000),
   THROTTLE_AUTH_LIMIT: z.coerce.number().int().min(1).default(10),
+  JWT_ACCESS_SECRET: z.string().min(32, 'JWT_ACCESS_SECRET must be at least 32 characters'),
+  JWT_REFRESH_SECRET: z.string().min(32, 'JWT_REFRESH_SECRET must be at least 32 characters'),
+  JWT_ISSUER: z.string().min(1).max(120).default('borsa.ro'),
+  JWT_AUDIENCE: z.string().min(1).max(120).default('borsa.ro-api'),
+  JWT_ACCESS_TTL_SECONDS: z.coerce.number().int().min(60).max(3600).default(900),
+  JWT_REFRESH_TTL_SECONDS: z.coerce.number().int().min(300).max(2592000).default(604800),
 });
 
 export type AppEnv = z.infer<typeof EnvSchema>;

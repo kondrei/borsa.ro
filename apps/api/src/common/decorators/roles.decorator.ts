@@ -1,5 +1,6 @@
+import type { UserRole } from '@borsa/shared';
 import { SetMetadata } from '@nestjs/common';
 
 export const ROLES_KEY = 'roles';
 
-export const Roles = (...roles: readonly string[]) => SetMetadata(ROLES_KEY, roles);
+export const Roles = (...roles: readonly UserRole[]) => SetMetadata(ROLES_KEY, roles);
