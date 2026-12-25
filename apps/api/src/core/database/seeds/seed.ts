@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { fileURLToPath } from 'node:url';
+import { USER_ROLES } from '@borsa/shared';
 import { DataSource } from 'typeorm';
 import { parseEnv } from '../../config/env.schema.js';
 import { buildDataSourceOptions } from '../data-source.options.js';
@@ -14,13 +15,13 @@ export async function runSeed(dataSource: DataSource): Promise<SeedResult> {
 
   const baselineEntries: ReadonlyArray<{
     readonly key: string;
-    readonly value: Record<string, string | number | boolean | null>;
+    readonly value: Record<string, string | number | boolean | null | readonly string[]>;
   }> = [
     {
       key: 'foundation.schema_version',
       value: {
-        chapter: 1,
-        name: 'foundation-and-ops',
+        chapter: 2,
+        name: 'auth-and-rbac',
         initialized: true,
       },
     },
@@ -29,6 +30,12 @@ export async function runSeed(dataSource: DataSource): Promise<SeedResult> {
       value: {
         primary: 'ro',
         secondary: 'en',
+      },
+    },
+    {
+      key: 'auth.roles',
+      value: {
+        roles: USER_ROLES,
       },
     },
   ];

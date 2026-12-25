@@ -75,4 +75,28 @@ export class AppConfigService {
       limit: this.env.THROTTLE_AUTH_LIMIT,
     };
   }
+
+  public get jwtAccessSecret(): string {
+    return this.env.JWT_ACCESS_SECRET;
+  }
+
+  public get jwtRefreshSecret(): string {
+    return this.env.JWT_REFRESH_SECRET;
+  }
+
+  public get jwtIssuer(): string {
+    return this.env.JWT_ISSUER;
+  }
+
+  public get jwtAudience(): string {
+    return this.env.JWT_AUDIENCE;
+  }
+
+  public get jwtAccessTtlSeconds(): number {
+    return this.env.JWT_ACCESS_TTL_SECONDS;
+  }
+
+  public get jwtRefreshTtlSeconds(): number {
+    return this.env.JWT_REFRESH_TTL_SECONDS;
+  }
 }

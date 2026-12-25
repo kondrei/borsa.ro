@@ -13,6 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { configureApp } from '../../src/app.bootstrap.js';
 import { AppModule } from '../../src/app.module.js';
+import { Public } from '../../src/common/decorators/index.js';
 import { buildDataSourceOptions } from '../../src/core/database/data-source.options.js';
 import { runSeed } from '../../src/core/database/seeds/seed.js';
 import { SystemMetadataEntity } from '../../src/core/database/seeds/system-metadata.entity.js';
@@ -23,6 +24,7 @@ const ProbeBodySchema = z.strictObject({
 
 type ProbeBody = z.infer<typeof ProbeBodySchema>;
 
+@Public()
 @Controller('test-probe')
 class ValidationProbeController {
   @Post('strict-body')
@@ -109,6 +111,12 @@ describe('Chapter 1 Foundation & Ops (e2e)', () => {
       THROTTLE_PUBLIC_LIMIT: '30',
       THROTTLE_AUTH_TTL_MS: '60000',
       THROTTLE_AUTH_LIMIT: '10',
+      JWT_ACCESS_SECRET: 'e2e-foundation-access-secret-minimum-32-chars',
+      JWT_REFRESH_SECRET: 'e2e-foundation-refresh-secret-minimum-32-chars',
+      JWT_ISSUER: 'borsa.ro',
+      JWT_AUDIENCE: 'borsa.ro-api',
+      JWT_ACCESS_TTL_SECONDS: '900',
+      JWT_REFRESH_TTL_SECONDS: '604800',
     };
   });
 
@@ -159,7 +167,9 @@ describe('Chapter 1 Foundation & Ops (e2e)', () => {
         await runner.release();
       }
 
-      await dataSource.undoLastMigration();
+      for (let i = 0; i < firstRun.length; i += 1) {
+        await dataSource.undoLastMigration();
+      }
 
       const runnerAfterRevert = dataSource.createQueryRunner();
       try {

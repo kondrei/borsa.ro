@@ -7,5 +7,5 @@ export class SystemMetadataEntity extends BaseEntity {
   public key!: string;
 
   @Column({ type: 'jsonb' })
-  public value!: Record<string, string | number | boolean | null>;
+  public value!: Record<string, string | number | boolean | null | readonly string[]>;
 }
