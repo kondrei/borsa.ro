@@ -8,7 +8,9 @@ import {
   ACCESS_TOKEN_VERIFIER,
   USER_READ_PORT,
 } from '../../common/ports/user-read.port.js';
+import { USER_ROLE_PROMOTION_PORT } from '../../common/ports/user-role-promotion.port.js';
 import { UserReadAdapter } from './adapters/user-read.adapter.js';
+import { UserRolePromotionAdapter } from './adapters/user-role-promotion.adapter.js';
 import { AuthController } from './auth.controller.js';
 import { AuthMapper } from './auth.mapper.js';
 import { AuthService } from './auth.service.js';
@@ -52,9 +54,14 @@ import { TokenService } from './token.service.js';
     OAuthStrategyRegistry,
     SessionOwnershipPolicy,
     UserReadAdapter,
+    UserRolePromotionAdapter,
     {
       provide: USER_READ_PORT,
       useExisting: UserReadAdapter,
+    },
+    {
+      provide: USER_ROLE_PROMOTION_PORT,
+      useExisting: UserRolePromotionAdapter,
     },
     {
       provide: ACCESS_TOKEN_VERIFIER,
@@ -73,6 +80,6 @@ import { TokenService } from './token.service.js';
       useClass: PolicyGuard,
     },
   ],
-  exports: [USER_READ_PORT],
+  exports: [USER_READ_PORT, USER_ROLE_PROMOTION_PORT],
 })
 export class AuthModule {}

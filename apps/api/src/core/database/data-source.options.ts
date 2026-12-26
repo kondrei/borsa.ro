@@ -7,10 +7,15 @@ import { ArticleEntity } from '../../modules/content/entities/article.entity.js'
 import { CategoryEntity } from '../../modules/content/entities/category.entity.js';
 import { SlugRedirectEntity } from '../../modules/content/entities/slug-redirect.entity.js';
 import { TagEntity } from '../../modules/content/entities/tag.entity.js';
+import { BusinessClaimRequestEntity } from '../../modules/directory/entities/business-claim-request.entity.js';
+import { BusinessListingEntity } from '../../modules/directory/entities/business-listing.entity.js';
+import { BusinessTranslationEntity } from '../../modules/directory/entities/business-translation.entity.js';
+import { PlaceEntity } from '../../modules/directory/entities/place.entity.js';
 import { MediaAssetEntity } from '../../modules/media/entities/media-asset.entity.js';
 import { BaselineSystemMetadata1700000000000 } from './migrations/1700000000000-baseline-system-metadata.js';
 import { CreateAuthTables1700000001000 } from './migrations/1700000001000-create-auth-tables.js';
 import { CreateContentAndMediaTables1700000002000 } from './migrations/1700000002000-create-content-and-media-tables.js';
+import { CreateDirectoryTables1700000003000 } from './migrations/1700000003000-create-directory-tables.js';
 import { SystemMetadataEntity } from './seeds/system-metadata.entity.js';
 
 export const DATABASE_ENTITIES = [
@@ -24,11 +29,16 @@ export const DATABASE_ENTITIES = [
   ArticleEntity,
   ArticleTranslationEntity,
   SlugRedirectEntity,
+  PlaceEntity,
+  BusinessListingEntity,
+  BusinessTranslationEntity,
+  BusinessClaimRequestEntity,
 ] as const;
 export const DATABASE_MIGRATIONS = [
   BaselineSystemMetadata1700000000000,
   CreateAuthTables1700000001000,
   CreateContentAndMediaTables1700000002000,
+  CreateDirectoryTables1700000003000,
 ] as const;
 
 export function buildDataSourceOptions(env: {

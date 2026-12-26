@@ -115,3 +115,79 @@ export const MEDIA_STORAGE_PROVIDERS = [
   MEDIA_STORAGE_PROVIDER.MOCK,
   MEDIA_STORAGE_PROVIDER.S3,
 ] as const;
+
+export const PLACE_CATEGORY = {
+  TRAIL: 'trail',
+  ATTRACTION: 'attraction',
+  NATURE: 'nature',
+  SKI: 'ski',
+  TRANSPORT: 'transport',
+  LANDMARK: 'landmark',
+  SERVICE: 'service',
+  OTHER: 'other',
+} as const;
+
+export const PLACE_CATEGORIES = [
+  PLACE_CATEGORY.TRAIL,
+  PLACE_CATEGORY.ATTRACTION,
+  PLACE_CATEGORY.NATURE,
+  PLACE_CATEGORY.SKI,
+  PLACE_CATEGORY.TRANSPORT,
+  PLACE_CATEGORY.LANDMARK,
+  PLACE_CATEGORY.SERVICE,
+  PLACE_CATEGORY.OTHER,
+] as const;
+
+export const BUSINESS_TYPE = {
+  ACCOMMODATION: 'accommodation',
+  RESTAURANT: 'restaurant',
+  CAFE: 'cafe',
+  PRODUCER: 'producer',
+  RENTAL: 'rental',
+  TOUR_GUIDE: 'tour_guide',
+  SHOP: 'shop',
+  WELLNESS: 'wellness',
+  SERVICE: 'service',
+  OTHER: 'other',
+} as const;
+
+export const BUSINESS_TYPES = [
+  BUSINESS_TYPE.ACCOMMODATION,
+  BUSINESS_TYPE.RESTAURANT,
+  BUSINESS_TYPE.CAFE,
+  BUSINESS_TYPE.PRODUCER,
+  BUSINESS_TYPE.RENTAL,
+  BUSINESS_TYPE.TOUR_GUIDE,
+  BUSINESS_TYPE.SHOP,
+  BUSINESS_TYPE.WELLNESS,
+  BUSINESS_TYPE.SERVICE,
+  BUSINESS_TYPE.OTHER,
+] as const;
+
+export const BUSINESS_STATUS = {
+  DRAFT: 'draft',
+  PUBLISHED: 'published',
+  SUSPENDED: 'suspended',
+  ARCHIVED: 'archived',
+} as const;
+
+export const BUSINESS_STATUSES = [
+  BUSINESS_STATUS.DRAFT,
+  BUSINESS_STATUS.PUBLISHED,
+  BUSINESS_STATUS.SUSPENDED,
+  BUSINESS_STATUS.ARCHIVED,
+] as const;
+
+export const BUSINESS_CLAIM_STATUS = {
+  PENDING: 'pending',
+  APPROVED: 'approved',
+  REJECTED: 'rejected',
+  WITHDRAWN: 'withdrawn',
+} as const;
+
+export const BUSINESS_CLAIM_STATUSES = [
+  BUSINESS_CLAIM_STATUS.PENDING,
+  BUSINESS_CLAIM_STATUS.APPROVED,
+  BUSINESS_CLAIM_STATUS.REJECTED,
+  BUSINESS_CLAIM_STATUS.WITHDRAWN,
+] as const;

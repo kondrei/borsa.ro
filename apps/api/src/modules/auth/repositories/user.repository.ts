@@ -66,4 +66,20 @@ export class UserRepository {
       .where('id = :userId', { userId })
       .execute();
   }
+
+  public async promoteMemberToBusinessOwner(
+    userId: number,
+    manager?: EntityManager,
+  ): Promise<boolean> {
+    const result = await this.repo(manager)
+      .createQueryBuilder()
+      .update(UserEntity)
+      .set({ role: USER_ROLE.BUSINESS_OWNER })
+      .where('id = :userId', { userId })
+      .andWhere('role = :currentRole', { currentRole: USER_ROLE.MEMBER })
+      .andWhere('deleted_at IS NULL')
+      .execute();
+
+    return (result.affected ?? 0) > 0;
+  }
 }
