@@ -1,4 +1,4 @@
-import type { UserRole, UserStatus } from '@borsa/shared';
+import { USER_ROLE, USER_STATUS, type UserRole, type UserStatus } from '@borsa/shared';
 import { Column, Entity, Index, OneToMany, type Relation, VersionColumn } from 'typeorm';
 import { BaseEntity } from '../../../core/database/base.entity.js';
 import { OAuthAccountEntity } from './oauth-account.entity.js';
@@ -18,10 +18,10 @@ export class UserEntity extends BaseEntity {
   @Column({ name: 'display_name', type: 'varchar', length: 80 })
   public displayName!: string;
 
-  @Column({ type: 'varchar', length: 32, default: 'member' })
+  @Column({ type: 'varchar', length: 32, default: USER_ROLE.MEMBER })
   public role!: UserRole;
 
-  @Column({ type: 'varchar', length: 32, default: 'active' })
+  @Column({ type: 'varchar', length: 32, default: USER_STATUS.ACTIVE })
   public status!: UserStatus;
 
   @Column({ name: 'email_verified_at', type: 'timestamptz', nullable: true })

@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { USER_ROLE, USER_STATUS } from '@borsa/shared';
 import {
   ConflictException,
   ForbiddenException,
@@ -80,8 +81,8 @@ export class AuthService {
           email: normalizedEmail,
           passwordHash,
           displayName: dto.displayName,
-          role: 'member',
-          status: 'active',
+          role: USER_ROLE.MEMBER,
+          status: USER_STATUS.ACTIVE,
         },
         manager,
       );
@@ -132,7 +133,7 @@ export class AuthService {
       throw new UnauthorizedException('Invalid email or password.');
     }
 
-    if (user.status === 'suspended') {
+    if (user.status === USER_STATUS.SUSPENDED) {
       throw new ForbiddenException('This account is suspended.');
     }
 
@@ -220,7 +221,7 @@ export class AuthService {
           return { status: 'expired' };
         }
 
-        if (existingSession.user.status === 'suspended') {
+        if (existingSession.user.status === USER_STATUS.SUSPENDED) {
           await this.sessionRepository.revokeFamily(
             existingSession.familyId,
             'revoked',
@@ -405,8 +406,8 @@ export class AuthService {
               email: profile.email,
               passwordHash: null,
               displayName: profile.displayName,
-              role: 'member',
-              status: 'active',
+              role: USER_ROLE.MEMBER,
+              status: USER_STATUS.ACTIVE,
               emailVerifiedAt: profile.emailVerified ? now : null,
             },
             manager,
@@ -423,7 +424,7 @@ export class AuthService {
         );
       }
 
-      if (resolvedUser.status === 'suspended') {
+      if (resolvedUser.status === USER_STATUS.SUSPENDED) {
         throw new ForbiddenException('This account is suspended.');
       }
 

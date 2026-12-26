@@ -1,3 +1,4 @@
+import { MEDIA_STORAGE_PROVIDER, MediaStorageProviderSchema } from '@borsa/shared';
 import { z } from 'zod';
 
 const NodeEnvSchema = z.enum(['development', 'test', 'staging', 'production']);
@@ -97,8 +98,20 @@ export const EnvSchema = z.object({
   JWT_REFRESH_SECRET: z.string().min(32, 'JWT_REFRESH_SECRET must be at least 32 characters'),
   JWT_ISSUER: z.string().min(1).max(120).default('borsa.ro'),
   JWT_AUDIENCE: z.string().min(1).max(120).default('borsa.ro-api'),
-  JWT_ACCESS_TTL_SECONDS: z.coerce.number().int().min(60).max(3600).default(900),
+  JWT_ACCESS_TTL_SECONDS: z.coerce.number().int().min(60).max(3600).default(7200),
   JWT_REFRESH_TTL_SECONDS: z.coerce.number().int().min(300).max(2592000).default(604800),
+  MEDIA_STORAGE_PROVIDER: MediaStorageProviderSchema.default(MEDIA_STORAGE_PROVIDER.MOCK),
+  MEDIA_S3_BUCKET: z.string().min(1).max(128).default('borsa-media-local'),
+  MEDIA_S3_REGION: z.string().min(1).max(64).default('eu-central-1'),
+  MEDIA_PUBLIC_BASE_URL: z.string().url().default('https://cdn.borsa.ro'),
+  MEDIA_UPLOAD_BASE_URL: z.string().url().default('https://uploads.borsa.ro'),
+  MEDIA_PRESIGN_TTL_SECONDS: z.coerce.number().int().min(60).max(3600).default(300),
+  MEDIA_MAX_UPLOAD_BYTES: z.coerce
+    .number()
+    .int()
+    .min(1024)
+    .max(50 * 1024 * 1024)
+    .default(10 * 1024 * 1024),
 });
 
 export type AppEnv = z.infer<typeof EnvSchema>;

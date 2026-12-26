@@ -1,13 +1,7 @@
 import { z } from 'zod';
+import { ROLE_GROUPS, USER_ROLE, USER_ROLES } from './enums.js';
 
-export const USER_ROLES = [
-  'visitor',
-  'member',
-  'contributor',
-  'business_owner',
-  'moderator',
-  'admin',
-] as const;
+export { ROLE_GROUPS, USER_ROLE, USER_ROLES };
 
 export const UserRoleSchema = z.enum(USER_ROLES);
 

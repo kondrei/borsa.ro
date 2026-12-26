@@ -1,4 +1,4 @@
-import type { UserRole, UserStatus } from '@borsa/shared';
+import { USER_ROLE, USER_STATUS, type UserRole, type UserStatus } from '@borsa/shared';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { EntityManager, Repository } from 'typeorm';
@@ -46,8 +46,8 @@ export class UserRepository {
       email: input.email.trim().toLowerCase(),
       passwordHash: input.passwordHash,
       displayName: input.displayName.trim(),
-      role: input.role ?? 'member',
-      status: input.status ?? 'active',
+      role: input.role ?? USER_ROLE.MEMBER,
+      status: input.status ?? USER_STATUS.ACTIVE,
       emailVerifiedAt: input.emailVerifiedAt ?? null,
       lastLoginAt: null,
     });
