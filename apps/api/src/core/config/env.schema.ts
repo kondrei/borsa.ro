@@ -98,7 +98,7 @@ export const EnvSchema = z.object({
   JWT_REFRESH_SECRET: z.string().min(32, 'JWT_REFRESH_SECRET must be at least 32 characters'),
   JWT_ISSUER: z.string().min(1).max(120).default('borsa.ro'),
   JWT_AUDIENCE: z.string().min(1).max(120).default('borsa.ro-api'),
-  JWT_ACCESS_TTL_SECONDS: z.coerce.number().int().min(60).max(3600).default(7200),
+  JWT_ACCESS_TTL_SECONDS: z.coerce.number().int().min(60).max(3600).default(900),
   JWT_REFRESH_TTL_SECONDS: z.coerce.number().int().min(300).max(2592000).default(604800),
   MEDIA_STORAGE_PROVIDER: MediaStorageProviderSchema.default(MEDIA_STORAGE_PROVIDER.MOCK),
   MEDIA_S3_BUCKET: z.string().min(1).max(128).default('borsa-media-local'),
@@ -112,6 +112,16 @@ export const EnvSchema = z.object({
     .min(1024)
     .max(50 * 1024 * 1024)
     .default(10 * 1024 * 1024),
+  CONDITIONS_CACHE_TTL_SECONDS: z.coerce.number().int().min(30).max(86400).default(3600),
+  CONDITIONS_SCHEDULER_ENABLED: BooleanStringSchema,
+  CONDITIONS_WEATHER_API_URL: z.string().url().default('https://api.open-meteo.com/v1/forecast'),
+  CONDITIONS_WEATHER_LATITUDE: z.coerce.number().min(-90).max(90).default(47.6553),
+  CONDITIONS_WEATHER_LONGITUDE: z.coerce.number().min(-180).max(180).default(24.6633),
+  CONDITIONS_SNOW_LATITUDE: z.coerce.number().min(-90).max(90).default(47.6431),
+  CONDITIONS_SNOW_LONGITUDE: z.coerce.number().min(-180).max(180).default(24.8086),
+  CONDITIONS_PRISLOP_LATITUDE: z.coerce.number().min(-90).max(90).default(47.6083),
+  CONDITIONS_PRISLOP_LONGITUDE: z.coerce.number().min(-180).max(180).default(24.8539),
+  CONDITIONS_WEATHER_TIMEOUT_MS: z.coerce.number().int().min(500).max(30000).default(5000),
 });
 
 export type AppEnv = z.infer<typeof EnvSchema>;

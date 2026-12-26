@@ -1,7 +1,9 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { PLACE_READ_PORT } from '../../common/ports/place-read.port.js';
 import { AuthModule } from '../auth/auth.module.js';
 import { MediaModule } from '../media/media.module.js';
+import { PlaceReadAdapter } from './adapters/place-read.adapter.js';
 import { BusinessClaimsController } from './business-claims.controller.js';
 import { BusinessClaimsService } from './business-claims.service.js';
 import { BusinessesController } from './businesses.controller.js';
@@ -41,6 +43,12 @@ import { PlaceRepository } from './repositories/place.repository.js';
     PlacesService,
     BusinessesService,
     BusinessClaimsService,
+    PlaceReadAdapter,
+    {
+      provide: PLACE_READ_PORT,
+      useExisting: PlaceReadAdapter,
+    },
   ],
+  exports: [PLACE_READ_PORT],
 })
 export class DirectoryModule {}
