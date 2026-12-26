@@ -1,10 +1,5 @@
 import { z } from 'zod';
-import {
-  OAUTH_PROVIDER,
-  OAUTH_PROVIDERS,
-  USER_STATUS,
-  USER_STATUSES,
-} from './enums.js';
+import { OAUTH_PROVIDER, OAUTH_PROVIDERS, USER_STATUS, USER_STATUSES } from './enums.js';
 import { EntityIdParamSchema, EntityIdSchema } from './id-param.schema.js';
 import { UserRoleSchema } from './role.schema.js';
 
@@ -83,7 +78,7 @@ export const AuthTokensResponseSchema = z.strictObject({
   accessToken: z.string().min(1),
   refreshToken: z.string().min(1),
   tokenType: z.literal('Bearer'),
-  expiresInSeconds: z.number().int().positive(),
+  expiresInSeconds: z.number().int().positive().nullable(),
 });
 export type AuthTokensResponse = z.infer<typeof AuthTokensResponseSchema>;
 

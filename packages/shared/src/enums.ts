@@ -39,10 +39,7 @@ export const OAUTH_PROVIDER = {
   FACEBOOK: 'facebook',
 } as const;
 
-export const OAUTH_PROVIDERS = [
-  OAUTH_PROVIDER.GOOGLE,
-  OAUTH_PROVIDER.FACEBOOK,
-] as const;
+export const OAUTH_PROVIDERS = [OAUTH_PROVIDER.GOOGLE, OAUTH_PROVIDER.FACEBOOK] as const;
 
 export const CONTENT_LOCALE = {
   RO: 'ro',
@@ -50,11 +47,7 @@ export const CONTENT_LOCALE = {
   IT: 'it',
 } as const;
 
-export const CONTENT_LOCALES = [
-  CONTENT_LOCALE.RO,
-  CONTENT_LOCALE.EN,
-  CONTENT_LOCALE.IT,
-] as const;
+export const CONTENT_LOCALES = [CONTENT_LOCALE.RO, CONTENT_LOCALE.EN, CONTENT_LOCALE.IT] as const;
 
 export const DEFAULT_CONTENT_LOCALE = CONTENT_LOCALE.RO;
 
@@ -74,9 +67,7 @@ export const SLUG_REDIRECT_ENTITY_TYPE = {
   ARTICLE: 'article',
 } as const;
 
-export const SLUG_REDIRECT_ENTITY_TYPES = [
-  SLUG_REDIRECT_ENTITY_TYPE.ARTICLE,
-] as const;
+export const SLUG_REDIRECT_ENTITY_TYPES = [SLUG_REDIRECT_ENTITY_TYPE.ARTICLE] as const;
 
 export const MEDIA_ASSET_STATUS = {
   PENDING: 'pending',
@@ -190,4 +181,76 @@ export const BUSINESS_CLAIM_STATUSES = [
   BUSINESS_CLAIM_STATUS.APPROVED,
   BUSINESS_CLAIM_STATUS.REJECTED,
   BUSINESS_CLAIM_STATUS.WITHDRAWN,
+] as const;
+
+export const EVENT_CATEGORY = {
+  FESTIVAL: 'festival',
+  CONCERT: 'concert',
+  SPORT: 'sport',
+  CULTURAL: 'cultural',
+  MARKET: 'market',
+  COMMUNITY: 'community',
+  GUIDED_TOUR: 'guided_tour',
+  OTHER: 'other',
+} as const;
+
+export const EVENT_CATEGORIES = [
+  EVENT_CATEGORY.FESTIVAL,
+  EVENT_CATEGORY.CONCERT,
+  EVENT_CATEGORY.SPORT,
+  EVENT_CATEGORY.CULTURAL,
+  EVENT_CATEGORY.MARKET,
+  EVENT_CATEGORY.COMMUNITY,
+  EVENT_CATEGORY.GUIDED_TOUR,
+  EVENT_CATEGORY.OTHER,
+] as const;
+
+export const EVENT_STATUS = {
+  DRAFT: 'draft',
+  PUBLISHED: 'published',
+  CANCELLED: 'cancelled',
+  ARCHIVED: 'archived',
+} as const;
+
+export const EVENT_STATUSES = [
+  EVENT_STATUS.DRAFT,
+  EVENT_STATUS.PUBLISHED,
+  EVENT_STATUS.CANCELLED,
+  EVENT_STATUS.ARCHIVED,
+] as const;
+
+export const CONDITION_KIND = {
+  WEATHER: 'weather',
+  SNOW: 'snow',
+  ROAD_PRISLOP: 'road_prislop',
+} as const;
+
+export const CONDITION_KINDS = [
+  CONDITION_KIND.WEATHER,
+  CONDITION_KIND.SNOW,
+  CONDITION_KIND.ROAD_PRISLOP,
+] as const;
+
+export const CONDITION_SEVERITY = {
+  NORMAL: 'normal',
+  ADVISORY: 'advisory',
+  WARNING: 'warning',
+  CRITICAL: 'critical',
+} as const;
+
+export const CONDITION_SEVERITIES = [
+  CONDITION_SEVERITY.NORMAL,
+  CONDITION_SEVERITY.ADVISORY,
+  CONDITION_SEVERITY.WARNING,
+  CONDITION_SEVERITY.CRITICAL,
+] as const;
+
+export const CONDITION_SOURCE = {
+  UPSTREAM: 'upstream',
+  MANUAL_OVERRIDE: 'manual_override',
+} as const;
+
+export const CONDITION_SOURCES = [
+  CONDITION_SOURCE.UPSTREAM,
+  CONDITION_SOURCE.MANUAL_OVERRIDE,
 ] as const;

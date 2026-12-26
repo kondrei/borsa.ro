@@ -92,8 +92,8 @@ export class AppConfigService {
     return this.env.JWT_AUDIENCE;
   }
 
-  public get jwtAccessTtlSeconds(): number {
-    return this.env.JWT_ACCESS_TTL_SECONDS;
+  public get jwtAccessTtlSeconds(): number | null {
+    return this.isDevelopment ? null : this.env.JWT_ACCESS_TTL_SECONDS;
   }
 
   public get jwtRefreshTtlSeconds(): number {
@@ -126,5 +126,45 @@ export class AppConfigService {
 
   public get mediaMaxUploadBytes(): number {
     return this.env.MEDIA_MAX_UPLOAD_BYTES;
+  }
+
+  public get conditionsCacheTtlSeconds(): number {
+    return this.env.CONDITIONS_CACHE_TTL_SECONDS;
+  }
+
+  public get conditionsSchedulerEnabled(): boolean {
+    return this.env.CONDITIONS_SCHEDULER_ENABLED;
+  }
+
+  public get conditionsWeatherApiUrl(): string {
+    return this.env.CONDITIONS_WEATHER_API_URL;
+  }
+
+  public get conditionsWeatherLatitude(): number {
+    return this.env.CONDITIONS_WEATHER_LATITUDE;
+  }
+
+  public get conditionsWeatherLongitude(): number {
+    return this.env.CONDITIONS_WEATHER_LONGITUDE;
+  }
+
+  public get conditionsSnowLatitude(): number {
+    return this.env.CONDITIONS_SNOW_LATITUDE;
+  }
+
+  public get conditionsSnowLongitude(): number {
+    return this.env.CONDITIONS_SNOW_LONGITUDE;
+  }
+
+  public get conditionsPrislopLatitude(): number {
+    return this.env.CONDITIONS_PRISLOP_LATITUDE;
+  }
+
+  public get conditionsPrislopLongitude(): number {
+    return this.env.CONDITIONS_PRISLOP_LONGITUDE;
+  }
+
+  public get conditionsWeatherTimeoutMs(): number {
+    return this.env.CONDITIONS_WEATHER_TIMEOUT_MS;
   }
 }

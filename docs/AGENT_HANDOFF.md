@@ -4,18 +4,18 @@ Authoritative architecture and lifecycle handoff for coding agents continuing **
 
 ---
 
-## 1. Current State (As of Chapter 4 Complete)
+## 1. Current State (As of Chapter 5 Complete)
 
-| Chapter                           | Status  | Summary                                                                                                                                                                                                          |
-| :-------------------------------- | :------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Ch. 1: Foundation & Ops**       | Done    | Zod env validation, TypeORM 1.x (`synchronize: false`), `/api/v1/health`, Helmet OWASP headers, global `ThrottlerGuard`, RFC 9457 filter, `x-request-id`, dev-only Swagger (`/api/docs`), idempotent seed runner |
-| **Ch. 2: Auth & RBAC**            | Done    | Argon2 email/password auth, JWT access + rotating refresh tokens with reuse detection, session revocation, Google/Facebook OAuth strategy stubs, global default-deny `JwtAuthGuard`, `@Roles()`, `PolicyGuard`   |
-| **Ch. 3: Content & Media**        | Done    | `Article`, `ArticleTranslation` (`ro`/`en`/`it` with `ro` fallback), `Category`, `Tag`, `SlugRedirect` (chained `301` metadata), `MediaAsset` (presigned `PUT` URLs via `MediaStoragePort` + `MediaReadPort`)    |
-| **Ch. 4: Directory & Maps**       | Done    | `Place`, `BusinessListing`, `BusinessTranslation` (`ro`/`en`/`it`), `BusinessClaimRequest`, structured `openingHours` JSONB, `isFeatured`, lat/lng bbox filters, `BusinessOwnershipPolicy`, transactional `member` → `business_owner` promotion (`UserRolePromotionPort`) |
-| **Ch. 5: Events & Live Status**   | Next    | `Event`, `EventTranslation`, `ConditionSnapshot` (weather/snow/Pasul Prislop), `@nestjs/schedule` + stale fallback                                                                                               |
-| **Ch. 6: Community & Moderation** | Planned | `CommunityPost`, `ModerationDecision`, `AbuseReport`, `AuditLog` (domain-event-driven)                                                                                                                           |
-| **Ch. 7: Search & Newsletter**    | Planned | Unified Romanian full-text search, `Subscriber`, `NewsletterPreference`, double opt-in via `MailProviderPort`                                                                                                    |
-| **Ch. 8: Billing Readiness**      | Planned | `Plan`, `Subscription`, `PaymentWebhookEvent` (feature-flagged, idempotent webhooks, `PaymentGatewayPort`)                                                                                                       |
+| Chapter                           | Status  | Summary                                                                                                                                                                                                                                                                                                                          |
+| :-------------------------------- | :------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Ch. 1: Foundation & Ops**       | Done    | Zod env validation, TypeORM 1.x (`synchronize: false`), `/api/v1/health`, Helmet OWASP headers, global `ThrottlerGuard`, RFC 9457 filter, `x-request-id`, dev-only Swagger (`/api/docs`), idempotent seed runner                                                                                                                 |
+| **Ch. 2: Auth & RBAC**            | Done    | Argon2 email/password auth, JWT access + rotating refresh tokens with reuse detection, session revocation, Google/Facebook OAuth strategy stubs, global default-deny `JwtAuthGuard`, `@Roles()`, `PolicyGuard`                                                                                                                   |
+| **Ch. 3: Content & Media**        | Done    | `Article`, `ArticleTranslation` (`ro`/`en`/`it` with `ro` fallback), `Category`, `Tag`, `SlugRedirect` (chained `301` metadata), `MediaAsset` (presigned `PUT` URLs via `MediaStoragePort` + `MediaReadPort`)                                                                                                                    |
+| **Ch. 4: Directory & Maps**       | Done    | `Place`, `BusinessListing`, `BusinessTranslation` (`ro`/`en`/`it`), `BusinessClaimRequest`, structured `openingHours` JSONB, `isFeatured`, lat/lng bbox filters, `BusinessOwnershipPolicy`, transactional `member` → `business_owner` promotion (`UserRolePromotionPort`)                                                        |
+| **Ch. 5: Events & Live Status**   | Done    | `Event`, `EventTranslation` (`ro`/`en`/`it` with `ro` fallback), DST-safe `Europe/Bucharest` `"this-weekend"` query, `EventOwnershipPolicy`, `PlaceReadPort`, `ConditionSnapshot` (`weather`/`snow`/`road_prislop`), strategy registry, `@nestjs/schedule` refresh, cache TTL + `isStale: true` fallback + admin manual override |
+| **Ch. 6: Community & Moderation** | Next    | `CommunityPost`, `ModerationDecision`, `AbuseReport`, `AuditLog` (domain-event-driven)                                                                                                                                                                                                                                           |
+| **Ch. 7: Search & Newsletter**    | Planned | Unified Romanian full-text search, `Subscriber`, `NewsletterPreference`, double opt-in via `MailProviderPort`                                                                                                                                                                                                                    |
+| **Ch. 8: Billing Readiness**      | Planned | `Plan`, `Subscription`, `PaymentWebhookEvent` (feature-flagged, idempotent webhooks, `PaymentGatewayPort`)                                                                                                                                                                                                                       |
 
 ---
 
@@ -44,13 +44,15 @@ borsa.ro/
 │       │   │   ├── middleware/          # CorrelationIdMiddleware
 │       │   │   ├── pagination/          # PaginatedResult<T>
 │       │   │   ├── policies/            # AuthorizationPolicy, OwnershipPolicy
-│       │   │   └── ports/               # Cross-module interfaces (UserReadPort, UserRolePromotionPort, MediaStoragePort, MediaReadPort)
+│       │   │   └── ports/               # Cross-module interfaces (UserReadPort, UserRolePromotionPort, MediaStoragePort, MediaReadPort, PlaceReadPort)
 │       │   └── modules/
 │       │       ├── auth/                # Ch. 2: controller, service, repositories, entities,
 │       │       │                        # mapper, oauth strategies, policies, adapters
 │       │       ├── media/               # Ch. 3: presigned uploads, MediaAsset, MediaStoragePort adapter, policy
 │       │       ├── content/             # Ch. 3: articles, translations, categories, tags, slug redirects, state machine
-│       │       └── directory/           # Ch. 4: places, business listings, translations, claims, bbox filters, ownership policies
+│       │       ├── directory/           # Ch. 4: places, business listings, translations, claims, bbox filters, ownership policies, PlaceReadAdapter
+│       │       ├── events/              # Ch. 5: events, translations, Europe/Bucharest this-weekend window, state machine, EventOwnershipPolicy
+│       │       └── conditions/          # Ch. 5: ConditionSnapshot, weather/snow/Pasul Prislop strategies, @nestjs/schedule refresh, stale fallback, admin override
 │       └── test/
 │           ├── unit/
 │           └── e2e/                     # Supertest + Testcontainers PostgreSQL

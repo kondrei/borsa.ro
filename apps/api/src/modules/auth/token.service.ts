@@ -2,10 +2,7 @@ import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { EntityIdParamSchema, EntityIdSchema, UserRoleSchema, type UserRole } from '@borsa/shared';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { jwtVerify, SignJWT } from 'jose';
-import type {
-  AccessTokenVerifier,
-  AuthenticatedUser,
-} from '../../common/ports/user-read.port.js';
+import type { AccessTokenVerifier, AuthenticatedUser } from '../../common/ports/user-read.port.js';
 import { AppConfigService } from '../../core/config/app-config.service.js';
 
 export interface AccessTokenSignInput {
@@ -23,7 +20,7 @@ export class TokenService implements AccessTokenVerifier {
     this.accessSecretKey = new TextEncoder().encode(this.config.jwtAccessSecret);
   }
 
-  public get accessTokenTtlSeconds(): number {
+  public get accessTokenTtlSeconds(): number | null {
     return this.config.jwtAccessTtlSeconds;
   }
 
@@ -32,7 +29,7 @@ export class TokenService implements AccessTokenVerifier {
   }
 
   public async signAccessToken(input: AccessTokenSignInput): Promise<string> {
-    return new SignJWT({
+    const jwt = new SignJWT({
       email: input.email,
       role: input.role,
       sid: input.sessionId,
@@ -42,9 +39,13 @@ export class TokenService implements AccessTokenVerifier {
       .setSubject(String(input.userId))
       .setIssuer(this.config.jwtIssuer)
       .setAudience(this.config.jwtAudience)
-      .setIssuedAt()
-      .setExpirationTime(`${this.config.jwtAccessTtlSeconds}s`)
-      .sign(this.accessSecretKey);
+      .setIssuedAt();
+
+    if (this.config.jwtAccessTtlSeconds !== null) {
+      jwt.setExpirationTime(`${this.config.jwtAccessTtlSeconds}s`);
+    }
+
+    return jwt.sign(this.accessSecretKey);
   }
 
   public async verifyAccessToken(token: string): Promise<AuthenticatedUser> {
@@ -60,8 +61,10 @@ export class TokenService implements AccessTokenVerifier {
       const roleResult = UserRoleSchema.safeParse(payload['role']);
       const sessionIdResult = EntityIdSchema.safeParse(payload['sid']);
       const typ = payload['typ'];
+      const hasValidExp = this.config.isDevelopment || typeof payload.exp === 'number';
 
       if (
+        !hasValidExp ||
         typ !== 'access' ||
         !subResult.success ||
         typeof email !== 'string' ||
@@ -91,9 +94,7 @@ export class TokenService implements AccessTokenVerifier {
   }
 
   public hashRefreshToken(rawToken: string): string {
-    return createHmac('sha256', this.config.jwtRefreshSecret)
-      .update(rawToken)
-      .digest('hex');
+    return createHmac('sha256', this.config.jwtRefreshSecret).update(rawToken).digest('hex');
   }
 
   public compareTokenHashes(expectedHash: string, candidateHash: string): boolean {

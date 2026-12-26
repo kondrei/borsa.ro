@@ -21,12 +21,11 @@ describe('EnvSchema', () => {
     expect(env.THROTTLE_DEFAULT_LIMIT).toBe(60);
     expect(env.THROTTLE_PUBLIC_LIMIT).toBe(30);
     expect(env.THROTTLE_AUTH_LIMIT).toBe(10);
+    expect(env.CONDITIONS_CACHE_TTL_SECONDS).toBe(3600);
   });
 
   it('rejects missing DATABASE_URL', () => {
-    expect(() => parseEnv({ CORS_ORIGINS: 'http://localhost:3000' })).toThrow(
-      /DATABASE_URL/i,
-    );
+    expect(() => parseEnv({ CORS_ORIGINS: 'http://localhost:3000' })).toThrow(/DATABASE_URL/i);
   });
 
   it('rejects non-postgres DATABASE_URL', () => {
