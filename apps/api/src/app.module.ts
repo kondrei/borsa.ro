@@ -6,6 +6,7 @@ import { LoggingModule } from './core/logging/logging.module.js';
 import { SecurityModule } from './core/security/security.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { ContentModule } from './modules/content/content.module.js';
+import { DirectoryModule } from './modules/directory/directory.module.js';
 import { MediaModule } from './modules/media/media.module.js';
 
 @Module({
@@ -18,6 +19,7 @@ import { MediaModule } from './modules/media/media.module.js';
     AuthModule,
     MediaModule,
     ContentModule,
+    DirectoryModule,
   ],
 })
 export class AppModule {}
