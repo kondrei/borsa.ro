@@ -125,6 +125,7 @@ Public registration must **never** accept a `role` field. When implementing admi
 - **Zero raw SQL in app code:** Zero `.query(` calls in `apps/api/src`. All DDL lives in TypeORM migrations.
 - **No schema sync:** `synchronize: false` in every environment. Every migration must pass `migration:run -> migration:revert -> migration:run`.
 - **No eager relations:** Never use `eager: true`; load relations explicitly with object syntax (`relations: { ... }`).
-- **Strict shared schemas:** Define all `@Body`, `@Query`, and `@Param` contracts in `packages/shared` using `z.strictObject(...)` and JSON-Schema-compatible types (`z.iso.datetime()`, never `z.date()`).
+- **Strict shared schemas:** Define all `@Body`, `@Query`, and `@Param` contracts in `packages/shared` using `z.strictObject(...)` and JSON-Schema-compatible types (`z.iso.datetime()`, never `z.date()` or `z.bigint()`).
+- **Primary keys & ID serialization:** All database tables use PostgreSQL `integer GENERATED ALWAYS AS IDENTITY` (`int4`) primary keys starting at `1` (`BaseEntity`). `node-postgres` (`pg`) returns `integer` natively as JavaScript `number`; validate and expose all entity/FK IDs as positive 32-bit integers via `EntityIdSchema` (and `EntityIdParamSchema` for URL route params) in `@borsa/shared`. Retain `uuid` / opaque random values only for non-PK security or external identifiers (e.g., `user_sessions.family_id`, `storage_key`, `providerEventId`, refresh/reset/unsubscribe tokens).
 - **Dev-only Swagger:** `/api/docs` and `/api/docs-json` must only mount when `NODE_ENV === 'development'` (404 elsewhere).
 - **Scope lock:** Implement one chapter per iteration; verify all exit gates before starting the next chapter.

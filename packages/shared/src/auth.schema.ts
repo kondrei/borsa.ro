@@ -5,6 +5,7 @@ import {
   USER_STATUS,
   USER_STATUSES,
 } from './enums.js';
+import { EntityIdParamSchema, EntityIdSchema } from './id-param.schema.js';
 import { UserRoleSchema } from './role.schema.js';
 
 export { OAUTH_PROVIDER, OAUTH_PROVIDERS, USER_STATUS, USER_STATUSES };
@@ -43,7 +44,7 @@ export const LogoutRequestSchema = z.strictObject({
 export type LogoutRequest = z.infer<typeof LogoutRequestSchema>;
 
 export const RevokeSessionParamSchema = z.strictObject({
-  sessionId: z.uuid(),
+  sessionId: EntityIdParamSchema,
 });
 export type RevokeSessionParam = z.infer<typeof RevokeSessionParamSchema>;
 
@@ -67,7 +68,7 @@ export const OAuthLinkRequestSchema = z.strictObject({
 export type OAuthLinkRequest = z.infer<typeof OAuthLinkRequestSchema>;
 
 export const AuthUserResponseSchema = z.strictObject({
-  id: z.uuid(),
+  id: EntityIdSchema,
   email: z.email(),
   displayName: z.string().min(1).max(80),
   role: UserRoleSchema,
@@ -93,7 +94,7 @@ export const AuthResponseSchema = z.strictObject({
 export type AuthResponse = z.infer<typeof AuthResponseSchema>;
 
 export const AuthSessionResponseSchema = z.strictObject({
-  id: z.uuid(),
+  id: EntityIdSchema,
   familyId: z.uuid(),
   ipAddress: z.string().max(64).nullable(),
   userAgent: z.string().max(512).nullable(),

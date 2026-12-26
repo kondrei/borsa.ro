@@ -29,14 +29,14 @@ export class ArticleEntity extends BaseEntity {
   @Column({ type: 'varchar', length: 32, default: ARTICLE_STATUS.DRAFT })
   public status!: ArticleStatus;
 
-  @Column({ name: 'author_id', type: 'uuid' })
-  public authorId!: string;
+  @Column({ name: 'author_id', type: 'integer' })
+  public authorId!: number;
 
-  @Column({ name: 'category_id', type: 'uuid', nullable: true })
-  public categoryId!: string | null;
+  @Column({ name: 'category_id', type: 'integer', nullable: true })
+  public categoryId!: number | null;
 
-  @Column({ name: 'cover_media_id', type: 'uuid', nullable: true })
-  public coverMediaId!: string | null;
+  @Column({ name: 'cover_media_id', type: 'integer', nullable: true })
+  public coverMediaId!: number | null;
 
   @Column({ name: 'published_at', type: 'timestamptz', nullable: true })
   public publishedAt!: Date | null;

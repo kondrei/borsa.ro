@@ -25,11 +25,11 @@ export class TagRepository {
     });
   }
 
-  public findById(id: string, manager?: EntityManager): Promise<TagEntity | null> {
+  public findById(id: number, manager?: EntityManager): Promise<TagEntity | null> {
     return this.repo(manager).findOneBy({ id });
   }
 
-  public findByIds(ids: readonly string[], manager?: EntityManager): Promise<TagEntity[]> {
+  public findByIds(ids: readonly number[], manager?: EntityManager): Promise<TagEntity[]> {
     if (ids.length === 0) {
       return Promise.resolve([]);
     }
@@ -57,7 +57,7 @@ export class TagRepository {
     return this.repo(manager).save(entity);
   }
 
-  public async softDeleteById(id: string, manager?: EntityManager): Promise<void> {
+  public async softDeleteById(id: number, manager?: EntityManager): Promise<void> {
     await this.repo(manager).softDelete({ id });
   }
 }

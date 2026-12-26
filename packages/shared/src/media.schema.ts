@@ -7,6 +7,7 @@ import {
   MEDIA_STORAGE_PROVIDER,
   MEDIA_STORAGE_PROVIDERS,
 } from './enums.js';
+import { EntityIdSchema } from './id-param.schema.js';
 
 export {
   ALLOWED_MEDIA_MIME_TYPES,
@@ -49,8 +50,8 @@ export const ConfirmMediaUploadRequestSchema = z.strictObject({
 export type ConfirmMediaUploadRequest = z.infer<typeof ConfirmMediaUploadRequestSchema>;
 
 export const MediaAssetResponseSchema = z.strictObject({
-  id: z.uuid(),
-  ownerId: z.uuid(),
+  id: EntityIdSchema,
+  ownerId: EntityIdSchema,
   storageKey: z.string(),
   bucket: z.string(),
   originalFilename: z.string(),
@@ -78,6 +79,6 @@ export type PresignedUploadResponse = z.infer<typeof PresignedUploadResponseSche
 
 export const DeleteMediaAssetResponseSchema = z.strictObject({
   deleted: z.literal(true),
-  id: z.uuid(),
+  id: EntityIdSchema,
 });
 export type DeleteMediaAssetResponse = z.infer<typeof DeleteMediaAssetResponseSchema>;

@@ -36,7 +36,7 @@ export class TagsService {
     return this.mapper.toTagResponse(created);
   }
 
-  public async update(id: string, input: UpdateTagRequest): Promise<TagResponse> {
+  public async update(id: number, input: UpdateTagRequest): Promise<TagResponse> {
     const tag = await this.tagRepository.findById(id);
     if (!tag) {
       throw new NotFoundException('Tag not found.');
@@ -58,7 +58,7 @@ export class TagsService {
     return this.mapper.toTagResponse(saved);
   }
 
-  public async deleteById(id: string): Promise<{ readonly deleted: true; readonly id: string }> {
+  public async deleteById(id: number): Promise<{ readonly deleted: true; readonly id: number }> {
     const tag = await this.tagRepository.findById(id);
     if (!tag) {
       throw new NotFoundException('Tag not found.');

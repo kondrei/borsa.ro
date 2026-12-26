@@ -11,8 +11,8 @@ import { BaseEntity } from '../../../core/database/base.entity.js';
 @Index('IDX_media_assets_owner_id', ['ownerId'])
 @Index('IDX_media_assets_status', ['status'])
 export class MediaAssetEntity extends BaseEntity {
-  @Column({ name: 'owner_id', type: 'uuid' })
-  public ownerId!: string;
+  @Column({ name: 'owner_id', type: 'integer' })
+  public ownerId!: number;
 
   @Column({ name: 'storage_key', type: 'varchar', length: 512 })
   public storageKey!: string;

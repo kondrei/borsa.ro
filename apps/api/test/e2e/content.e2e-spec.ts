@@ -142,7 +142,7 @@ describe('Chapter 3 Content (e2e)', () => {
           displayName: 'Local Contributor',
         })
         .expect(201);
-      await userRepo.update({ id: contribReg.body.user.id as string }, { role: 'contributor' });
+      await userRepo.update({ id: contribReg.body.user.id as number }, { role: 'contributor' });
       const contribLogin = await request(server)
         .post('/api/v1/auth/login')
         .send({ email: 'contrib@borsa.ro', password: 'StrongPassword123!' })
@@ -157,7 +157,7 @@ describe('Chapter 3 Content (e2e)', () => {
           displayName: 'Chief Moderator',
         })
         .expect(201);
-      await userRepo.update({ id: modReg.body.user.id as string }, { role: 'moderator' });
+      await userRepo.update({ id: modReg.body.user.id as number }, { role: 'moderator' });
       const modLogin = await request(server)
         .post('/api/v1/auth/login')
         .send({ email: 'mod@borsa.ro', password: 'StrongPassword123!' })
@@ -183,14 +183,16 @@ describe('Chapter 3 Content (e2e)', () => {
           sortOrder: 1,
         })
         .expect(201);
-      const categoryId = categoryRes.body.id as string;
+      const categoryId = categoryRes.body.id as number;
+      expect(typeof categoryId).toBe('number');
 
       const tagRes = await request(server)
         .post('/api/v1/tags')
         .set('Authorization', `Bearer ${modToken}`)
         .send({ slug: 'schi', name: 'Schi' })
         .expect(201);
-      const tagId = tagRes.body.id as string;
+      const tagId = tagRes.body.id as number;
+      expect(typeof tagId).toBe('number');
 
       // Public categories & tags list
       const categoriesList = await request(server).get('/api/v1/categories').expect(200);
@@ -206,7 +208,8 @@ describe('Chapter 3 Content (e2e)', () => {
           sizeBytes: 85000,
         })
         .expect(201);
-      const coverMediaId = mediaRes.body.asset.id as string;
+      const coverMediaId = mediaRes.body.asset.id as number;
+      expect(typeof coverMediaId).toBe('number');
 
       // Missing default Romanian ("ro") translation -> 400
       await request(server)
@@ -259,7 +262,8 @@ describe('Chapter 3 Content (e2e)', () => {
         })
         .expect(201);
 
-      const articleId = createRes.body.id as string;
+      const articleId = createRes.body.id as number;
+      expect(typeof articleId).toBe('number');
       expect(createRes.body.status).toBe('draft');
       expect(createRes.body.tags).toHaveLength(1);
 

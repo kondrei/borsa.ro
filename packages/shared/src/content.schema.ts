@@ -8,6 +8,7 @@ import {
   SLUG_REDIRECT_ENTITY_TYPE,
   SLUG_REDIRECT_ENTITY_TYPES,
 } from './enums.js';
+import { EntityIdSchema } from './id-param.schema.js';
 import { DEFAULT_PAGE_LIMIT, MAX_PAGE_LIMIT } from './pagination.schema.js';
 
 export {
@@ -90,7 +91,7 @@ export const UpdateCategoryRequestSchema = z
 export type UpdateCategoryRequest = z.infer<typeof UpdateCategoryRequestSchema>;
 
 export const CategoryResponseSchema = z.strictObject({
-  id: z.uuid(),
+  id: EntityIdSchema,
   slug: SlugSchema,
   nameRo: z.string(),
   nameEn: z.string().nullable(),
@@ -138,7 +139,7 @@ export const UpdateTagRequestSchema = z
 export type UpdateTagRequest = z.infer<typeof UpdateTagRequestSchema>;
 
 export const TagResponseSchema = z.strictObject({
-  id: z.uuid(),
+  id: EntityIdSchema,
   slug: SlugSchema,
   name: z.string(),
   createdAt: z.iso.datetime(),
@@ -164,7 +165,7 @@ export const ArticleTranslationInputSchema = z.strictObject({
 export type ArticleTranslationInput = z.infer<typeof ArticleTranslationInputSchema>;
 
 export const ArticleTranslationResponseSchema = z.strictObject({
-  id: z.uuid(),
+  id: EntityIdSchema,
   locale: ContentLocaleSchema,
   title: z.string(),
   excerpt: z.string().nullable(),
@@ -179,9 +180,9 @@ export type ArticleTranslationResponse = z.infer<typeof ArticleTranslationRespon
 export const CreateArticleRequestSchema = z
   .strictObject({
     slug: SlugSchema,
-    categoryId: z.uuid().nullable().optional(),
-    coverMediaId: z.uuid().nullable().optional(),
-    tagIds: z.array(z.uuid()).max(20).default([]),
+    categoryId: EntityIdSchema.nullable().optional(),
+    coverMediaId: EntityIdSchema.nullable().optional(),
+    tagIds: z.array(EntityIdSchema).max(20).default([]),
     translations: z.array(ArticleTranslationInputSchema).min(1).max(CONTENT_LOCALES.length),
   })
   .refine(
@@ -217,9 +218,9 @@ export type CreateArticleRequest = z.infer<typeof CreateArticleRequestSchema>;
 export const UpdateArticleRequestSchema = z
   .strictObject({
     slug: SlugSchema.optional(),
-    categoryId: z.uuid().nullable().optional(),
-    coverMediaId: z.uuid().nullable().optional(),
-    tagIds: z.array(z.uuid()).max(20).optional(),
+    categoryId: EntityIdSchema.nullable().optional(),
+    coverMediaId: EntityIdSchema.nullable().optional(),
+    tagIds: z.array(EntityIdSchema).max(20).optional(),
     translations: z
       .array(ArticleTranslationInputSchema)
       .min(1)
@@ -273,12 +274,12 @@ export const ListArticlesQuerySchema = z.strictObject({
 export type ListArticlesQuery = z.infer<typeof ListArticlesQuerySchema>;
 
 export const ArticleResponseSchema = z.strictObject({
-  id: z.uuid(),
+  id: EntityIdSchema,
   slug: SlugSchema,
   status: ArticleStatusSchema,
-  authorId: z.uuid(),
+  authorId: EntityIdSchema,
   category: CategoryResponseSchema.nullable(),
-  coverMediaId: z.uuid().nullable(),
+  coverMediaId: EntityIdSchema.nullable(),
   tags: z.array(TagResponseSchema),
   requestedLocale: ContentLocaleSchema,
   resolvedLocale: ContentLocaleSchema,

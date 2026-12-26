@@ -8,9 +8,9 @@ import type { TagEntity } from '../entities/tag.entity.js';
 
 export interface CreateArticleRecordInput {
   readonly slug: string;
-  readonly authorId: string;
-  readonly categoryId: string | null;
-  readonly coverMediaId: string | null;
+  readonly authorId: number;
+  readonly categoryId: number | null;
+  readonly coverMediaId: number | null;
   readonly tags: TagEntity[];
 }
 
@@ -42,12 +42,12 @@ export class ArticleRepository {
       : this.translationRepository;
   }
 
-  public findById(id: string, manager?: EntityManager): Promise<ArticleEntity | null> {
+  public findById(id: number, manager?: EntityManager): Promise<ArticleEntity | null> {
     return this.repo(manager).findOneBy({ id });
   }
 
   public findByIdWithRelations(
-    id: string,
+    id: number,
     manager?: EntityManager,
   ): Promise<ArticleEntity | null> {
     return this.repo(manager).findOne({
@@ -116,9 +116,9 @@ export class ArticleRepository {
       .addOrderBy('article.createdAt', 'DESC')
       .offset(offset)
       .limit(query.limit)
-      .getRawMany<{ id: string }>();
+      .getRawMany<{ id: number }>();
 
-    const ids = rawIds.map((row) => row.id);
+    const ids = rawIds.map((row) => Number(row.id));
     if (ids.length === 0) {
       return { items: [], totalItems };
     }
@@ -167,7 +167,7 @@ export class ArticleRepository {
   }
 
   public async upsertTranslations(
-    articleId: string,
+    articleId: number,
     inputs: readonly UpsertArticleTranslationInput[],
     manager?: EntityManager,
   ): Promise<ArticleTranslationEntity[]> {
@@ -203,7 +203,7 @@ export class ArticleRepository {
     return repository.save(toSave);
   }
 
-  public async softDeleteById(id: string, manager?: EntityManager): Promise<void> {
+  public async softDeleteById(id: number, manager?: EntityManager): Promise<void> {
     await this.repo(manager).softDelete({ id });
   }
 }

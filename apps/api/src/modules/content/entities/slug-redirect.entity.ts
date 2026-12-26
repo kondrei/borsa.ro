@@ -21,8 +21,8 @@ export class SlugRedirectEntity extends BaseEntity {
   @Column({ name: 'to_slug', type: 'varchar', length: 160 })
   public toSlug!: string;
 
-  @Column({ name: 'article_id', type: 'uuid' })
-  public articleId!: string;
+  @Column({ name: 'article_id', type: 'integer' })
+  public articleId!: number;
 
   @Column({ name: 'http_status', type: 'int', default: 301 })
   public httpStatus!: number;

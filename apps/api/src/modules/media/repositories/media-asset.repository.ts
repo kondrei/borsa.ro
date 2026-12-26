@@ -9,7 +9,7 @@ import type { EntityManager, Repository } from 'typeorm';
 import { MediaAssetEntity } from '../entities/media-asset.entity.js';
 
 export interface CreateMediaAssetInput {
-  readonly ownerId: string;
+  readonly ownerId: number;
   readonly storageKey: string;
   readonly bucket: string;
   readonly originalFilename: string;
@@ -31,11 +31,11 @@ export class MediaAssetRepository {
     return manager ? manager.getRepository(MediaAssetEntity) : this.repository;
   }
 
-  public findById(id: string, manager?: EntityManager): Promise<MediaAssetEntity | null> {
+  public findById(id: number, manager?: EntityManager): Promise<MediaAssetEntity | null> {
     return this.repo(manager).findOneBy({ id });
   }
 
-  public existsById(id: string, manager?: EntityManager): Promise<boolean> {
+  public existsById(id: number, manager?: EntityManager): Promise<boolean> {
     return this.repo(manager).existsBy({ id });
   }
 
@@ -65,7 +65,7 @@ export class MediaAssetRepository {
     return this.repo(manager).save(entity);
   }
 
-  public async softDeleteById(id: string, manager?: EntityManager): Promise<void> {
+  public async softDeleteById(id: number, manager?: EntityManager): Promise<void> {
     await this.repo(manager).softDelete({ id });
   }
 }

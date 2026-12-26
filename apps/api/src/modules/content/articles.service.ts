@@ -71,7 +71,7 @@ export class ArticlesService {
   }
 
   public async getById(
-    id: string,
+    id: number,
     locale: ContentLocale = DEFAULT_CONTENT_LOCALE,
   ): Promise<ArticleResponse> {
     const article = await this.articleRepository.findByIdWithRelations(id);
@@ -157,7 +157,7 @@ export class ArticlesService {
     return this.mapper.toArticleResponse(loaded, DEFAULT_CONTENT_LOCALE);
   }
 
-  public async update(id: string, input: UpdateArticleRequest): Promise<ArticleResponse> {
+  public async update(id: number, input: UpdateArticleRequest): Promise<ArticleResponse> {
     if (input.coverMediaId !== undefined && input.coverMediaId !== null) {
       const mediaExists = await this.mediaReadPort.existsById(input.coverMediaId);
       if (!mediaExists) {
@@ -271,7 +271,7 @@ export class ArticlesService {
   }
 
   public async transitionStatus(
-    id: string,
+    id: number,
     input: TransitionArticleStatusRequest,
   ): Promise<ArticleResponse> {
     const article = await this.articleRepository.findByIdWithRelations(id);
@@ -293,7 +293,7 @@ export class ArticlesService {
     return this.mapper.toArticleResponse(saved, DEFAULT_CONTENT_LOCALE);
   }
 
-  public async deleteById(id: string): Promise<{ readonly deleted: true; readonly id: string }> {
+  public async deleteById(id: number): Promise<{ readonly deleted: true; readonly id: number }> {
     const article = await this.articleRepository.findById(id);
     if (!article) {
       throw new NotFoundException('Article not found.');

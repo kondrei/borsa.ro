@@ -14,10 +14,10 @@ import type { TagRepository } from '../../src/modules/content/repositories/tag.r
 function createPublishedArticle(overrides: Partial<ArticleEntity> = {}): ArticleEntity {
   const now = new Date('2026-06-01T10:00:00.000Z');
   return {
-    id: '11111111-1111-4111-8111-111111111111',
+    id: 1,
     slug: 'muntii-rodnei',
     status: 'published',
-    authorId: '22222222-2222-4222-8222-222222222222',
+    authorId: 2,
     categoryId: null,
     coverMediaId: null,
     publishedAt: now,
@@ -30,8 +30,8 @@ function createPublishedArticle(overrides: Partial<ArticleEntity> = {}): Article
     tags: [],
     translations: [
       {
-        id: '99999999-9999-4999-8999-999999999999',
-        articleId: '11111111-1111-4111-8111-111111111111',
+        id: 10,
+        articleId: 1,
         locale: 'ro',
         title: 'Munții Rodnei',
         excerpt: 'Ghid turistic',
@@ -103,7 +103,7 @@ describe('ArticlesService', () => {
     const published = createPublishedArticle({ slug: 'parcul-national-muntii-rodnei' });
     const now = new Date('2026-06-01T10:00:00.000Z');
     const redirect: SlugRedirectEntity = {
-      id: '33333333-3333-4333-8333-333333333333',
+      id: 3,
       entityType: 'article',
       fromSlug: 'muntii-rodnei',
       toSlug: 'parcul-national-muntii-rodnei',
@@ -136,7 +136,7 @@ describe('ArticlesService', () => {
 
     vi.mocked(articleRepository.findBySlugWithRelations).mockResolvedValue(null);
     vi.mocked(slugRedirectRepository.findByFromSlug).mockResolvedValue({
-      id: '33333333-3333-4333-8333-333333333333',
+      id: 3,
       entityType: 'article',
       fromSlug: 'old-draft',
       toSlug: 'new-draft',

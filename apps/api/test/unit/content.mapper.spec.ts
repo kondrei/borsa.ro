@@ -10,8 +10,8 @@ function buildTranslation(
 ): ArticleTranslationEntity {
   const now = new Date('2026-06-01T10:00:00.000Z');
   return {
-    id: `00000000-0000-4000-8000-00000000000${locale === 'ro' ? '1' : locale === 'en' ? '2' : '3'}`,
-    articleId: '11111111-1111-4111-8111-111111111111',
+    id: locale === 'ro' ? 1 : locale === 'en' ? 2 : 3,
+    articleId: 1,
     locale,
     title,
     excerpt: `${title} excerpt`,
@@ -27,10 +27,10 @@ function buildTranslation(
 function buildArticle(translations: ArticleTranslationEntity[]): ArticleEntity {
   const now = new Date('2026-06-01T10:00:00.000Z');
   return {
-    id: '11111111-1111-4111-8111-111111111111',
+    id: 1,
     slug: 'partia-olimpica-borsa',
     status: 'published',
-    authorId: '22222222-2222-4222-8222-222222222222',
+    authorId: 2,
     categoryId: null,
     coverMediaId: null,
     publishedAt: now,
@@ -77,11 +77,11 @@ describe('ContentMapper', () => {
   it('maps SlugRedirectEntity into 301 redirect metadata preserving non-default locale', () => {
     const now = new Date('2026-06-01T10:00:00.000Z');
     const redirect: SlugRedirectEntity = {
-      id: '33333333-3333-4333-8333-333333333333',
+      id: 3,
       entityType: 'article',
       fromSlug: 'old-slug',
       toSlug: 'new-slug',
-      articleId: '11111111-1111-4111-8111-111111111111',
+      articleId: 1,
       httpStatus: 301,
       createdAt: now,
       updatedAt: now,

@@ -41,7 +41,7 @@ type RefreshTransactionResult =
   | {
       readonly status: 'ok';
       readonly user: UserEntity;
-      readonly newSessionId: string;
+      readonly newSessionId: number;
       readonly newRefreshToken: string;
     };
 
@@ -349,7 +349,7 @@ export class AuthService {
     };
   }
 
-  public async revokeSession(sessionId: string): Promise<LogoutResponse> {
+  public async revokeSession(sessionId: number): Promise<LogoutResponse> {
     const now = new Date();
     const revokedCount = await this.dataSource.transaction(async (manager) =>
       this.sessionRepository.revokeById(sessionId, 'revoked', now, manager),

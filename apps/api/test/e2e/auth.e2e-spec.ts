@@ -129,7 +129,7 @@ describe('Chapter 2 Auth & RBAC (e2e)', () => {
     } finally {
       await migrationDs.destroy();
     }
-  });
+  }, 120000);
 
   afterAll(async () => {
     if (container) {
@@ -152,6 +152,7 @@ describe('Chapter 2 Auth & RBAC (e2e)', () => {
         .expect(201);
 
       expect(registerRes.body.user).toMatchObject({
+        id: 1,
         email: 'elena@borsa.ro',
         displayName: 'Elena Pop',
         role: 'member',
@@ -275,7 +276,14 @@ describe('Chapter 2 Auth & RBAC (e2e)', () => {
         .set('Authorization', `Bearer ${memberAToken}`)
         .expect(200);
 
-      const memberASessionId: string = memberASessions.body.sessions[0].id;
+      const memberASessionId: number = memberASessions.body.sessions[0].id;
+      expect(typeof memberASessionId).toBe('number');
+      expect(Number.isInteger(memberASessionId) && memberASessionId > 0).toBe(true);
+
+      await request(server)
+        .delete('/api/v1/auth/sessions/11111111-1111-4111-8111-111111111111')
+        .set('Authorization', `Bearer ${memberAToken}`)
+        .expect(400);
 
       await request(server)
         .delete(`/api/v1/auth/sessions/${memberASessionId}`)

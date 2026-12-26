@@ -66,7 +66,7 @@ export class TagsController {
   @ApiOperation({ summary: 'Soft-delete a content tag' })
   public deleteById(
     @Param({ schema: IdParamSchema }) params: IdParam,
-  ): Promise<{ readonly deleted: true; readonly id: string }> {
+  ): Promise<{ readonly deleted: true; readonly id: number }> {
     return this.tagsService.deleteById(params.id);
   }
 }

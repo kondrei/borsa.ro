@@ -29,7 +29,7 @@ function createConfigService(): AppConfigService {
 function makeUser(overrides: Partial<UserEntity> = {}): UserEntity {
   const now = new Date('2026-12-25T10:00:00.000Z');
   return {
-    id: '11111111-1111-4111-8111-111111111111',
+    id: 1,
     email: 'member@borsa.ro',
     passwordHash: '$argon2id$hash',
     displayName: 'Borsa Member',
@@ -53,7 +53,7 @@ describe('AuthService (unit)', () => {
     const user = makeUser();
 
     const existingSession: UserSessionEntity = {
-      id: '22222222-2222-4222-8222-222222222222',
+      id: 2,
       userId: user.id,
       familyId: '33333333-3333-4333-8333-333333333333',
       tokenHash,
@@ -75,7 +75,7 @@ describe('AuthService (unit)', () => {
       findByTokenHash: vi.fn().mockResolvedValue(existingSession),
       createAndSave: vi.fn().mockResolvedValue({
         ...existingSession,
-        id: '44444444-4444-4444-8444-444444444444',
+        id: 4,
       }),
       markRotated: vi.fn().mockResolvedValue(true),
       revokeFamily: vi.fn().mockResolvedValue(1),
@@ -108,7 +108,7 @@ describe('AuthService (unit)', () => {
     expect(result.tokens.refreshToken).not.toBe(rawRefreshToken);
     expect(sessionRepo.markRotated).toHaveBeenCalledWith(
       existingSession.id,
-      '44444444-4444-4444-8444-444444444444',
+      4,
       expect.any(Date),
       expect.anything(),
     );
@@ -122,14 +122,14 @@ describe('AuthService (unit)', () => {
     const user = makeUser();
 
     const alreadyRotatedSession: UserSessionEntity = {
-      id: '22222222-2222-4222-8222-222222222222',
+      id: 2,
       userId: user.id,
       familyId: '33333333-3333-4333-8333-333333333333',
       tokenHash,
       expiresAt: new Date(Date.now() + 60_000),
       revokedAt: new Date(Date.now() - 10_000),
       revokedReason: 'rotated',
-      replacedBySessionId: '44444444-4444-4444-8444-444444444444',
+      replacedBySessionId: 4,
       ipAddress: '127.0.0.1',
       userAgent: 'Vitest',
       lastUsedAt: new Date(Date.now() - 10_000),
