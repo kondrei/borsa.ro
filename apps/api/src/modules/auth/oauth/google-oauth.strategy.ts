@@ -1,3 +1,4 @@
+import { OAUTH_PROVIDER } from '@borsa/shared';
 import { Injectable, NotImplementedException } from '@nestjs/common';
 import type {
   OAuthAuthorizationParams,
@@ -8,7 +9,7 @@ import type {
 
 @Injectable()
 export class GoogleOAuthStrategy implements OAuthProviderStrategy {
-  public readonly provider = 'google' as const;
+  public readonly provider = OAUTH_PROVIDER.GOOGLE;
 
   public isConfigured(): boolean {
     return false;

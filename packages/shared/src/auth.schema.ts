@@ -1,11 +1,16 @@
 import { z } from 'zod';
+import {
+  OAUTH_PROVIDER,
+  OAUTH_PROVIDERS,
+  USER_STATUS,
+  USER_STATUSES,
+} from './enums.js';
 import { UserRoleSchema } from './role.schema.js';
 
-export const USER_STATUSES = ['active', 'pending_verification', 'suspended'] as const;
+export { OAUTH_PROVIDER, OAUTH_PROVIDERS, USER_STATUS, USER_STATUSES };
 export const UserStatusSchema = z.enum(USER_STATUSES);
 export type UserStatus = z.infer<typeof UserStatusSchema>;
 
-export const OAUTH_PROVIDERS = ['google', 'facebook'] as const;
 export const OAuthProviderSchema = z.enum(OAUTH_PROVIDERS);
 export type OAuthProvider = z.infer<typeof OAuthProviderSchema>;
 

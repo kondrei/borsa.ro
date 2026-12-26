@@ -99,4 +99,32 @@ export class AppConfigService {
   public get jwtRefreshTtlSeconds(): number {
     return this.env.JWT_REFRESH_TTL_SECONDS;
   }
+
+  public get mediaStorageProvider(): AppEnv['MEDIA_STORAGE_PROVIDER'] {
+    return this.env.MEDIA_STORAGE_PROVIDER;
+  }
+
+  public get mediaBucket(): string {
+    return this.env.MEDIA_S3_BUCKET;
+  }
+
+  public get mediaRegion(): string {
+    return this.env.MEDIA_S3_REGION;
+  }
+
+  public get mediaPublicBaseUrl(): string {
+    return this.env.MEDIA_PUBLIC_BASE_URL;
+  }
+
+  public get mediaUploadBaseUrl(): string {
+    return this.env.MEDIA_UPLOAD_BASE_URL;
+  }
+
+  public get mediaPresignTtlSeconds(): number {
+    return this.env.MEDIA_PRESIGN_TTL_SECONDS;
+  }
+
+  public get mediaMaxUploadBytes(): number {
+    return this.env.MEDIA_MAX_UPLOAD_BYTES;
+  }
 }

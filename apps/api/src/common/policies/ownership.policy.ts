@@ -1,8 +1,8 @@
-import type { UserRole } from '@borsa/shared';
+import { ROLE_GROUPS, type UserRole } from '@borsa/shared';
 import type { AuthorizationPolicy, PolicyContext } from './authorization.policy.js';
 
 export abstract class OwnershipPolicy implements AuthorizationPolicy {
-  protected readonly bypassRoles: readonly UserRole[] = ['admin'];
+  protected readonly bypassRoles: readonly UserRole[] = ROLE_GROUPS.ADMIN_ONLY;
 
   protected abstract resolveOwnerId(context: PolicyContext): Promise<string | null>;
 

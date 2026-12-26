@@ -4,14 +4,14 @@ Authoritative architecture and lifecycle handoff for coding agents continuing **
 
 ---
 
-## 1. Current State (As of Chapter 2 Complete)
+## 1. Current State (As of Chapter 3 Complete)
 
 | Chapter                           | Status  | Summary                                                                                                                                                                                                          |
 | :-------------------------------- | :------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Ch. 1: Foundation & Ops**       | Done    | Zod env validation, TypeORM 1.x (`synchronize: false`), `/api/v1/health`, Helmet OWASP headers, global `ThrottlerGuard`, RFC 9457 filter, `x-request-id`, dev-only Swagger (`/api/docs`), idempotent seed runner |
 | **Ch. 2: Auth & RBAC**            | Done    | Argon2 email/password auth, JWT access + rotating refresh tokens with reuse detection, session revocation, Google/Facebook OAuth strategy stubs, global default-deny `JwtAuthGuard`, `@Roles()`, `PolicyGuard`   |
-| **Ch. 3: Content & Media**        | Next    | `Article`, `ArticleTranslation` (`ro`/`en`/`it`), `Category`, `Tag`, `SlugRedirect`, `MediaAsset` (S3 presigned URLs via `MediaStoragePort`)                                                                          |
-| **Ch. 4: Directory & Maps**       | Planned | `BusinessListing`, `BusinessTranslation`, `Place`, `BusinessClaimRequest`, `BusinessOwnershipPolicy`                                                                                                             |
+| **Ch. 3: Content & Media**        | Done    | `Article`, `ArticleTranslation` (`ro`/`en`/`it` with `ro` fallback), `Category`, `Tag`, `SlugRedirect` (chained `301` metadata), `MediaAsset` (presigned `PUT` URLs via `MediaStoragePort` + `MediaReadPort`)    |
+| **Ch. 4: Directory & Maps**       | Next    | `BusinessListing`, `BusinessTranslation`, `Place`, `BusinessClaimRequest`, `BusinessOwnershipPolicy`                                                                                                             |
 | **Ch. 5: Events & Live Status**   | Planned | `Event`, `EventTranslation`, `ConditionSnapshot` (weather/snow/Pasul Prislop), `@nestjs/schedule` + stale fallback                                                                                               |
 | **Ch. 6: Community & Moderation** | Planned | `CommunityPost`, `ModerationDecision`, `AbuseReport`, `AuditLog` (domain-event-driven)                                                                                                                           |
 | **Ch. 7: Search & Newsletter**    | Planned | Unified Romanian full-text search, `Subscriber`, `NewsletterPreference`, double opt-in via `MailProviderPort`                                                                                                    |
@@ -44,10 +44,12 @@ borsa.ro/
 │       │   │   ├── middleware/          # CorrelationIdMiddleware
 │       │   │   ├── pagination/          # PaginatedResult<T>
 │       │   │   ├── policies/            # AuthorizationPolicy, OwnershipPolicy
-│       │   │   └── ports/               # Cross-module interfaces (e.g., UserReadPort)
+│       │   │   └── ports/               # Cross-module interfaces (UserReadPort, MediaStoragePort, MediaReadPort)
 │       │   └── modules/
-│       │       └── auth/                # Ch. 2: controller, service, repositories, entities,
-│       │                                # mapper, oauth strategies, policies, adapters
+│       │       ├── auth/                # Ch. 2: controller, service, repositories, entities,
+│       │       │                        # mapper, oauth strategies, policies, adapters
+│       │       ├── media/               # Ch. 3: presigned uploads, MediaAsset, MediaStoragePort adapter, policy
+│       │       └── content/             # Ch. 3: articles, translations, categories, tags, slug redirects, state machine
 │       └── test/
 │           ├── unit/
 │           └── e2e/                     # Supertest + Testcontainers PostgreSQL
