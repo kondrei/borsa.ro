@@ -254,3 +254,71 @@ export const CONDITION_SOURCES = [
   CONDITION_SOURCE.UPSTREAM,
   CONDITION_SOURCE.MANUAL_OVERRIDE,
 ] as const;
+
+export const SEARCH_ENTITY_TYPE = {
+  ARTICLE: 'article',
+  BUSINESS: 'business',
+  EVENT: 'event',
+} as const;
+
+export const SEARCH_ENTITY_TYPES = [
+  SEARCH_ENTITY_TYPE.ARTICLE,
+  SEARCH_ENTITY_TYPE.BUSINESS,
+  SEARCH_ENTITY_TYPE.EVENT,
+] as const;
+
+export const SUBSCRIBER_STATUS = {
+  PENDING_CONFIRMATION: 'pending_confirmation',
+  CONFIRMED: 'confirmed',
+  UNSUBSCRIBED: 'unsubscribed',
+} as const;
+
+export const SUBSCRIBER_STATUSES = [
+  SUBSCRIBER_STATUS.PENDING_CONFIRMATION,
+  SUBSCRIBER_STATUS.CONFIRMED,
+  SUBSCRIBER_STATUS.UNSUBSCRIBED,
+] as const;
+
+export const NEWSLETTER_TOPIC = {
+  WEEKLY_DIGEST: 'weekly_digest',
+  EVENTS_WEEKEND: 'events_weekend',
+  CONDITIONS_ALERTS: 'conditions_alerts',
+  LOCAL_DEALS: 'local_deals',
+} as const;
+
+export const NEWSLETTER_TOPICS = [
+  NEWSLETTER_TOPIC.WEEKLY_DIGEST,
+  NEWSLETTER_TOPIC.EVENTS_WEEKEND,
+  NEWSLETTER_TOPIC.CONDITIONS_ALERTS,
+  NEWSLETTER_TOPIC.LOCAL_DEALS,
+] as const;
+
+export const NEWSLETTER_CONSENT_SOURCE = {
+  HOMEPAGE_FOOTER: 'homepage_footer',
+  ARTICLE_INLINE: 'article_inline',
+  EVENTS_PAGE: 'events_page',
+  DIRECTORY_PAGE: 'directory_page',
+  API: 'api',
+} as const;
+
+export const NEWSLETTER_CONSENT_SOURCES = [
+  NEWSLETTER_CONSENT_SOURCE.HOMEPAGE_FOOTER,
+  NEWSLETTER_CONSENT_SOURCE.ARTICLE_INLINE,
+  NEWSLETTER_CONSENT_SOURCE.EVENTS_PAGE,
+  NEWSLETTER_CONSENT_SOURCE.DIRECTORY_PAGE,
+  NEWSLETTER_CONSENT_SOURCE.API,
+] as const;
+
+export const MAIL_PROVIDER = {
+  MOCK: 'mock',
+  BREVO: 'brevo',
+  SES: 'ses',
+  SMTP: 'smtp',
+} as const;
+
+export const MAIL_PROVIDERS = [
+  MAIL_PROVIDER.MOCK,
+  MAIL_PROVIDER.BREVO,
+  MAIL_PROVIDER.SES,
+  MAIL_PROVIDER.SMTP,
+] as const;

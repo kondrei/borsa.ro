@@ -15,11 +15,14 @@ import { ConditionSnapshotEntity } from '../../modules/conditions/entities/condi
 import { EventTranslationEntity } from '../../modules/events/entities/event-translation.entity.js';
 import { EventEntity } from '../../modules/events/entities/event.entity.js';
 import { MediaAssetEntity } from '../../modules/media/entities/media-asset.entity.js';
+import { NewsletterPreferenceEntity } from '../../modules/newsletter/entities/newsletter-preference.entity.js';
+import { SubscriberEntity } from '../../modules/newsletter/entities/subscriber.entity.js';
 import { BaselineSystemMetadata1700000000000 } from './migrations/1700000000000-baseline-system-metadata.js';
 import { CreateAuthTables1700000001000 } from './migrations/1700000001000-create-auth-tables.js';
 import { CreateContentAndMediaTables1700000002000 } from './migrations/1700000002000-create-content-and-media-tables.js';
 import { CreateDirectoryTables1700000003000 } from './migrations/1700000003000-create-directory-tables.js';
 import { CreateEventsAndConditionsTables1700000004000 } from './migrations/1700000004000-create-events-and-conditions-tables.js';
+import { CreateSearchIndexesAndNewsletterTables1700000005000 } from './migrations/1700000005000-create-search-indexes-and-newsletter-tables.js';
 import { SystemMetadataEntity } from './seeds/system-metadata.entity.js';
 
 export const DATABASE_ENTITIES = [
@@ -40,6 +43,8 @@ export const DATABASE_ENTITIES = [
   EventEntity,
   EventTranslationEntity,
   ConditionSnapshotEntity,
+  SubscriberEntity,
+  NewsletterPreferenceEntity,
 ] as const;
 export const DATABASE_MIGRATIONS = [
   BaselineSystemMetadata1700000000000,
@@ -47,6 +52,7 @@ export const DATABASE_MIGRATIONS = [
   CreateContentAndMediaTables1700000002000,
   CreateDirectoryTables1700000003000,
   CreateEventsAndConditionsTables1700000004000,
+  CreateSearchIndexesAndNewsletterTables1700000005000,
 ] as const;
 
 export function buildDataSourceOptions(env: {

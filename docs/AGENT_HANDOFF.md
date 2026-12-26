@@ -4,7 +4,7 @@ Authoritative architecture and lifecycle handoff for coding agents continuing **
 
 ---
 
-## 1. Current State (As of Chapter 5 Complete)
+## 1. Current State (As of Chapter 7 Complete; Chapter 6 Pending)
 
 | Chapter                           | Status  | Summary                                                                                                                                                                                                                                                                                                                          |
 | :-------------------------------- | :------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -14,7 +14,7 @@ Authoritative architecture and lifecycle handoff for coding agents continuing **
 | **Ch. 4: Directory & Maps**       | Done    | `Place`, `BusinessListing`, `BusinessTranslation` (`ro`/`en`/`it`), `BusinessClaimRequest`, structured `openingHours` JSONB, `isFeatured`, lat/lng bbox filters, `BusinessOwnershipPolicy`, transactional `member` → `business_owner` promotion (`UserRolePromotionPort`)                                                        |
 | **Ch. 5: Events & Live Status**   | Done    | `Event`, `EventTranslation` (`ro`/`en`/`it` with `ro` fallback), DST-safe `Europe/Bucharest` `"this-weekend"` query, `EventOwnershipPolicy`, `PlaceReadPort`, `ConditionSnapshot` (`weather`/`snow`/`road_prislop`), strategy registry, `@nestjs/schedule` refresh, cache TTL + `isStale: true` fallback + admin manual override |
 | **Ch. 6: Community & Moderation** | Next    | `CommunityPost`, `ModerationDecision`, `AbuseReport`, `AuditLog` (domain-event-driven)                                                                                                                                                                                                                                           |
-| **Ch. 7: Search & Newsletter**    | Planned | Unified Romanian full-text search, `Subscriber`, `NewsletterPreference`, double opt-in via `MailProviderPort`                                                                                                                                                                                                                    |
+| **Ch. 7: Search & Newsletter**    | Done    | Unified Romanian full-text search across published articles, directory, and events (`STORED` generated `tsvector` + `GIN` indexes, diacritic folding, weighted ranking), `Subscriber`, `NewsletterPreference`, double opt-in, GDPR consent tracking, one-click unsubscribe (RFC 8058) via `MailProviderPort`                     |
 | **Ch. 8: Billing Readiness**      | Planned | `Plan`, `Subscription`, `PaymentWebhookEvent` (feature-flagged, idempotent webhooks, `PaymentGatewayPort`)                                                                                                                                                                                                                       |
 
 ---
@@ -44,7 +44,7 @@ borsa.ro/
 │       │   │   ├── middleware/          # CorrelationIdMiddleware
 │       │   │   ├── pagination/          # PaginatedResult<T>
 │       │   │   ├── policies/            # AuthorizationPolicy, OwnershipPolicy
-│       │   │   └── ports/               # Cross-module interfaces (UserReadPort, UserRolePromotionPort, MediaStoragePort, MediaReadPort, PlaceReadPort)
+│       │   │   └── ports/               # Cross-module interfaces (UserReadPort, UserRolePromotionPort, MediaStoragePort, MediaReadPort, PlaceReadPort, MailProviderPort)
 │       │   └── modules/
 │       │       ├── auth/                # Ch. 2: controller, service, repositories, entities,
 │       │       │                        # mapper, oauth strategies, policies, adapters
@@ -52,7 +52,9 @@ borsa.ro/
 │       │       ├── content/             # Ch. 3: articles, translations, categories, tags, slug redirects, state machine
 │       │       ├── directory/           # Ch. 4: places, business listings, translations, claims, bbox filters, ownership policies, PlaceReadAdapter
 │       │       ├── events/              # Ch. 5: events, translations, Europe/Bucharest this-weekend window, state machine, EventOwnershipPolicy
-│       │       └── conditions/          # Ch. 5: ConditionSnapshot, weather/snow/Pasul Prislop strategies, @nestjs/schedule refresh, stale fallback, admin override
+│       │       ├── conditions/          # Ch. 5: ConditionSnapshot, weather/snow/Pasul Prislop strategies, @nestjs/schedule refresh, stale fallback, admin override
+│       │       ├── search/              # Ch. 7: unified Romanian FTS across published articles, directory, and events (diacritic folding, weighted ts_rank_cd)
+│       │       └── newsletter/          # Ch. 7: Subscriber, NewsletterPreference, double opt-in, GDPR consent, one-click unsubscribe, MailProviderPort + local mock adapter
 │       └── test/
 │           ├── unit/
 │           └── e2e/                     # Supertest + Testcontainers PostgreSQL
