@@ -23,7 +23,7 @@ Present and wait for approval on:
 
 - Exact file tree (`kebab-case` with role suffixes: `*.module.ts`, `*.controller.ts`, `*.service.ts`, `*.repository.ts`, `*.entity.ts`, `*.mapper.ts`, `*.policy.ts`, `*.dto.ts`, `*.spec.ts`).
 - Shared Zod 4.2+ schemas in `packages/shared/src/` (`z.strictObject`, JSON-Schema-safe).
-- TypeORM 1.x entities (`BaseEntity`, `uuid`, `timestamptz`, `@VersionColumn` where moderated/billed, no `eager: true`) and reversible migration(s).
+- TypeORM 1.x entities (`BaseEntity` with `integer` `GENERATED ALWAYS AS IDENTITY` PKs starting at `1`, `timestamptz`, `@VersionColumn` where moderated/billed, no `eager: true`) and reversible migration(s).
 - Cross-module ports (`apps/api/src/common/ports/`) and authorization policies (`*.policy.ts`).
 
 **Done when:** Design is approved (or user explicitly asks to proceed directly to implementation).

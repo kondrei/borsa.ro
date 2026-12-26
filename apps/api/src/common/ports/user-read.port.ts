@@ -5,10 +5,10 @@ export const USER_READ_PORT = Symbol('USER_READ_PORT');
 export const ACCESS_TOKEN_VERIFIER = Symbol('ACCESS_TOKEN_VERIFIER');
 
 export interface AuthenticatedUser {
-  readonly id: string;
+  readonly id: number;
   readonly email: string;
   readonly role: UserRole;
-  readonly sessionId: string;
+  readonly sessionId: number;
 }
 
 export interface RequestWithUser extends Request {
@@ -20,7 +20,7 @@ export interface AccessTokenVerifier {
 }
 
 export interface UserSummary {
-  readonly id: string;
+  readonly id: number;
   readonly email: string;
   readonly displayName: string;
   readonly role: UserRole;
@@ -29,7 +29,7 @@ export interface UserSummary {
 }
 
 export interface UserReadPort {
-  findById(userId: string): Promise<UserSummary | null>;
+  findById(userId: number): Promise<UserSummary | null>;
   findByEmail(email: string): Promise<UserSummary | null>;
-  existsById(userId: string): Promise<boolean>;
+  existsById(userId: number): Promise<boolean>;
 }

@@ -9,7 +9,7 @@ describe('AuthMapper', () => {
   it('maps UserEntity to AuthUserResponse without leaking passwordHash or internal fields', () => {
     const now = new Date('2026-12-25T10:00:00.000Z');
     const entity = {
-      id: '11111111-1111-4111-8111-111111111111',
+      id: 1,
       email: 'ion@borsa.ro',
       passwordHash: '$argon2id$secret-hash',
       displayName: 'Ion Pop',
@@ -43,8 +43,8 @@ describe('AuthMapper', () => {
     const createdAt = new Date('2026-12-25T10:00:00.000Z');
     const expiresAt = new Date('2027-01-01T10:00:00.000Z');
     const session = {
-      id: '22222222-2222-4222-8222-222222222222',
-      userId: '11111111-1111-4111-8111-111111111111',
+      id: 2,
+      userId: 1,
       familyId: '33333333-3333-4333-8333-333333333333',
       tokenHash: 'abcdef1234567890',
       expiresAt,

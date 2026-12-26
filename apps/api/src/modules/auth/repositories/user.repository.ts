@@ -24,7 +24,7 @@ export class UserRepository {
     return manager ? manager.getRepository(UserEntity) : this.repository;
   }
 
-  public findById(id: string, manager?: EntityManager): Promise<UserEntity | null> {
+  public findById(id: number, manager?: EntityManager): Promise<UserEntity | null> {
     return this.repo(manager).findOneBy({ id });
   }
 
@@ -32,7 +32,7 @@ export class UserRepository {
     return this.repo(manager).findOneBy({ email: email.trim().toLowerCase() });
   }
 
-  public existsById(id: string, manager?: EntityManager): Promise<boolean> {
+  public existsById(id: number, manager?: EntityManager): Promise<boolean> {
     return this.repo(manager).existsBy({ id });
   }
 
@@ -55,7 +55,7 @@ export class UserRepository {
   }
 
   public async recordLastLogin(
-    userId: string,
+    userId: number,
     loggedInAt: Date,
     manager?: EntityManager,
   ): Promise<void> {

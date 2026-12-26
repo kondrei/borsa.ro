@@ -32,7 +32,7 @@ export class AuthMapper {
 
   public toSessionResponse(
     entity: UserSessionEntity,
-    currentSessionId: string,
+    currentSessionId: number,
   ): AuthSessionResponse {
     return {
       id: entity.id,

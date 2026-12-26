@@ -11,8 +11,8 @@ import type { MediaAssetRepository } from '../../src/modules/media/repositories/
 function createAsset(overrides: Partial<MediaAssetEntity> = {}): MediaAssetEntity {
   const now = new Date('2026-06-01T10:00:00.000Z');
   return {
-    id: '44444444-4444-4444-8444-444444444444',
-    ownerId: '55555555-5555-4555-8555-555555555555',
+    id: 4,
+    ownerId: 5,
     storageKey: 'uploads/2026/06/owner/file.jpg',
     bucket: 'borsa-media-local',
     originalFilename: 'cascada-cailor.jpg',
@@ -33,10 +33,10 @@ function createAsset(overrides: Partial<MediaAssetEntity> = {}): MediaAssetEntit
 
 describe('MediaService', () => {
   const user: AuthenticatedUser = {
-    id: '55555555-5555-4555-8555-555555555555',
+    id: 5,
     email: 'member@borsa.ro',
     role: 'member',
-    sessionId: '66666666-6666-4666-8666-666666666666',
+    sessionId: 6,
   };
 
   function createService() {

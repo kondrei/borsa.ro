@@ -17,10 +17,11 @@ export class CreateAuthTables1700000001000 implements MigrationInterface {
         columns: [
           {
             name: 'id',
-            type: 'uuid',
+            type: 'integer',
             isPrimary: true,
-            generationStrategy: 'uuid',
-            default: 'gen_random_uuid()',
+            isGenerated: true,
+            generationStrategy: 'identity',
+            generatedIdentity: 'ALWAYS',
           },
           {
             name: 'email',
@@ -133,14 +134,15 @@ export class CreateAuthTables1700000001000 implements MigrationInterface {
         columns: [
           {
             name: 'id',
-            type: 'uuid',
+            type: 'integer',
             isPrimary: true,
-            generationStrategy: 'uuid',
-            default: 'gen_random_uuid()',
+            isGenerated: true,
+            generationStrategy: 'identity',
+            generatedIdentity: 'ALWAYS',
           },
           {
             name: 'user_id',
-            type: 'uuid',
+            type: 'integer',
             isNullable: false,
           },
           {
@@ -172,7 +174,7 @@ export class CreateAuthTables1700000001000 implements MigrationInterface {
           },
           {
             name: 'replaced_by_session_id',
-            type: 'uuid',
+            type: 'integer',
             isNullable: true,
           },
           {
@@ -274,14 +276,15 @@ export class CreateAuthTables1700000001000 implements MigrationInterface {
         columns: [
           {
             name: 'id',
-            type: 'uuid',
+            type: 'integer',
             isPrimary: true,
-            generationStrategy: 'uuid',
-            default: 'gen_random_uuid()',
+            isGenerated: true,
+            generationStrategy: 'identity',
+            generatedIdentity: 'ALWAYS',
           },
           {
             name: 'user_id',
-            type: 'uuid',
+            type: 'integer',
             isNullable: false,
           },
           {

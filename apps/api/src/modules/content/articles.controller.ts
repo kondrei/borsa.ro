@@ -119,7 +119,7 @@ export class ArticlesController {
   @ApiOperation({ summary: 'Soft-delete an article' })
   public deleteById(
     @Param({ schema: IdParamSchema }) params: IdParam,
-  ): Promise<{ readonly deleted: true; readonly id: string }> {
+  ): Promise<{ readonly deleted: true; readonly id: number }> {
     return this.articlesService.deleteById(params.id);
   }
 }

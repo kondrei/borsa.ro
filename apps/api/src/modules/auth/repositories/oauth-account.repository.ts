@@ -5,7 +5,7 @@ import type { EntityManager, Repository } from 'typeorm';
 import { OAuthAccountEntity } from '../entities/oauth-account.entity.js';
 
 export interface CreateOAuthAccountInput {
-  readonly userId: string;
+  readonly userId: number;
   readonly provider: OAuthProvider;
   readonly providerUserId: string;
   readonly providerEmail: string | null;
@@ -34,7 +34,7 @@ export class OAuthAccountRepository {
   }
 
   public findByUserAndProvider(
-    userId: string,
+    userId: number,
     provider: OAuthProvider,
     manager?: EntityManager,
   ): Promise<OAuthAccountEntity | null> {

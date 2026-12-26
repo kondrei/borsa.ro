@@ -1,4 +1,9 @@
-import { type ExecutionContext, ForbiddenException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  type ExecutionContext,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
 import type { ModuleRef, Reflector } from '@nestjs/core';
 import type { Request } from 'express';
 import { describe, expect, it, vi } from 'vitest';
@@ -24,17 +29,17 @@ function createHttpContext(user?: AuthenticatedUser, params: Record<string, stri
 
 describe('RolesGuard, PolicyGuard & SessionOwnershipPolicy', () => {
   const memberUser: AuthenticatedUser = {
-    id: '11111111-1111-4111-8111-111111111111',
+    id: 1,
     email: 'member@borsa.ro',
     role: 'member',
-    sessionId: '22222222-2222-4222-8222-222222222222',
+    sessionId: 2,
   };
 
   const adminUser: AuthenticatedUser = {
-    id: '99999999-9999-4999-8999-999999999999',
+    id: 9,
     email: 'admin@borsa.ro',
     role: 'admin',
-    sessionId: '88888888-8888-4888-8888-888888888888',
+    sessionId: 8,
   };
 
   it('RolesGuard allows matching role and throws 403 for wrong role', () => {
@@ -50,34 +55,41 @@ describe('RolesGuard, PolicyGuard & SessionOwnershipPolicy', () => {
   it('SessionOwnershipPolicy allows session owner and admin, denies other members', async () => {
     const sessionRepo = {
       findById: vi.fn().mockResolvedValue({
-        id: '22222222-2222-4222-8222-222222222222',
+        id: 2,
         userId: memberUser.id,
       }),
     } as unknown as UserSessionRepository;
 
     const policy = new SessionOwnershipPolicy(sessionRepo);
-    const req = { params: { sessionId: '22222222-2222-4222-8222-222222222222' } } as unknown as Request;
+    const req = { params: { sessionId: '2' } } as unknown as Request;
 
     expect(await policy.canAccess({ user: memberUser, request: req })).toBe(true);
     expect(await policy.canAccess({ user: adminUser, request: req })).toBe(true);
     expect(
       await policy.canAccess({
-        user: { ...memberUser, id: '33333333-3333-4333-8333-333333333333' },
+        user: { ...memberUser, id: 3 },
         request: req,
       }),
     ).toBe(false);
   });
 
-  it('SessionOwnershipPolicy throws 404 when target session does not exist', async () => {
+  it('SessionOwnershipPolicy throws 404 when target session does not exist and 400 for non-numeric IDs', async () => {
     const sessionRepo = {
       findById: vi.fn().mockResolvedValue(null),
     } as unknown as UserSessionRepository;
 
     const policy = new SessionOwnershipPolicy(sessionRepo);
-    const req = { params: { sessionId: '00000000-0000-4000-8000-000000000000' } } as unknown as Request;
+    const req = { params: { sessionId: '999' } } as unknown as Request;
 
     await expect(policy.canAccess({ user: memberUser, request: req })).rejects.toThrow(
       NotFoundException,
+    );
+
+    const invalidReq = {
+      params: { sessionId: '11111111-1111-4111-8111-111111111111' },
+    } as unknown as Request;
+    await expect(policy.canAccess({ user: memberUser, request: invalidReq })).rejects.toThrow(
+      BadRequestException,
     );
   });
 
@@ -95,7 +107,7 @@ describe('RolesGuard, PolicyGuard & SessionOwnershipPolicy', () => {
 
     await expect(
       guard.canActivate(
-        createHttpContext(memberUser, { sessionId: '22222222-2222-4222-8222-222222222222' }),
+        createHttpContext(memberUser, { sessionId: '2' }),
       ),
     ).rejects.toThrow(ForbiddenException);
   });

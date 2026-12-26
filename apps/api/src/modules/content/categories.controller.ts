@@ -66,7 +66,7 @@ export class CategoriesController {
   @ApiOperation({ summary: 'Soft-delete a content category' })
   public deleteById(
     @Param({ schema: IdParamSchema }) params: IdParam,
-  ): Promise<{ readonly deleted: true; readonly id: string }> {
+  ): Promise<{ readonly deleted: true; readonly id: number }> {
     return this.categoriesService.deleteById(params.id);
   }
 }

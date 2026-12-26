@@ -40,7 +40,7 @@ export class CategoriesService {
     return this.mapper.toCategoryResponse(created);
   }
 
-  public async update(id: string, input: UpdateCategoryRequest): Promise<CategoryResponse> {
+  public async update(id: number, input: UpdateCategoryRequest): Promise<CategoryResponse> {
     const category = await this.categoryRepository.findById(id);
     if (!category) {
       throw new NotFoundException('Category not found.');
@@ -74,7 +74,7 @@ export class CategoriesService {
     return this.mapper.toCategoryResponse(saved);
   }
 
-  public async deleteById(id: string): Promise<{ readonly deleted: true; readonly id: string }> {
+  public async deleteById(id: number): Promise<{ readonly deleted: true; readonly id: number }> {
     const category = await this.categoryRepository.findById(id);
     if (!category) {
       throw new NotFoundException('Category not found.');

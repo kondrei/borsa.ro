@@ -7,7 +7,7 @@ import { SlugRedirectEntity } from '../entities/slug-redirect.entity.js';
 export interface CreateSlugRedirectInput {
   readonly fromSlug: string;
   readonly toSlug: string;
-  readonly articleId: string;
+  readonly articleId: number;
   readonly httpStatus?: number;
 }
 
@@ -48,7 +48,7 @@ export class SlugRedirectRepository {
   }
 
   public async updateTargetSlugForArticle(
-    articleId: string,
+    articleId: number,
     newToSlug: string,
     manager?: EntityManager,
   ): Promise<void> {
@@ -63,7 +63,7 @@ export class SlugRedirectRepository {
 
   public async deleteByFromSlugAndArticleId(
     fromSlug: string,
-    articleId: string,
+    articleId: number,
     manager?: EntityManager,
   ): Promise<void> {
     await this.repo(manager).delete({

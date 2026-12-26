@@ -6,7 +6,7 @@ import { MediaAssetRepository } from '../repositories/media-asset.repository.js'
 export class MediaReadAdapter implements MediaReadPort {
   public constructor(private readonly mediaAssetRepository: MediaAssetRepository) {}
 
-  public async findById(mediaId: string): Promise<MediaAssetSummary | null> {
+  public async findById(mediaId: number): Promise<MediaAssetSummary | null> {
     const asset = await this.mediaAssetRepository.findById(mediaId);
     if (!asset) {
       return null;
@@ -21,7 +21,7 @@ export class MediaReadAdapter implements MediaReadPort {
     };
   }
 
-  public existsById(mediaId: string): Promise<boolean> {
+  public existsById(mediaId: number): Promise<boolean> {
     return this.mediaAssetRepository.existsById(mediaId);
   }
 }

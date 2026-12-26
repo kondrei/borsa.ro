@@ -10,10 +10,11 @@ export class BaselineSystemMetadata1700000000000 implements MigrationInterface {
         columns: [
           {
             name: 'id',
-            type: 'uuid',
+            type: 'integer',
             isPrimary: true,
-            generationStrategy: 'uuid',
-            default: 'gen_random_uuid()',
+            isGenerated: true,
+            generationStrategy: 'identity',
+            generatedIdentity: 'ALWAYS',
           },
           {
             name: 'key',

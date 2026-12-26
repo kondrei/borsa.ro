@@ -29,7 +29,7 @@ export class CategoryRepository {
     });
   }
 
-  public findById(id: string, manager?: EntityManager): Promise<CategoryEntity | null> {
+  public findById(id: number, manager?: EntityManager): Promise<CategoryEntity | null> {
     return this.repo(manager).findOneBy({ id });
   }
 
@@ -37,7 +37,7 @@ export class CategoryRepository {
     return this.repo(manager).findOneBy({ slug });
   }
 
-  public existsById(id: string, manager?: EntityManager): Promise<boolean> {
+  public existsById(id: number, manager?: EntityManager): Promise<boolean> {
     return this.repo(manager).existsBy({ id });
   }
 
@@ -65,7 +65,7 @@ export class CategoryRepository {
     return this.repo(manager).save(entity);
   }
 
-  public async softDeleteById(id: string, manager?: EntityManager): Promise<void> {
+  public async softDeleteById(id: number, manager?: EntityManager): Promise<void> {
     await this.repo(manager).softDelete({ id });
   }
 }

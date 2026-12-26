@@ -25,8 +25,8 @@ export type SessionRevocationReason =
   where: '"revoked_at" IS NULL AND "deleted_at" IS NULL',
 })
 export class UserSessionEntity extends BaseEntity {
-  @Column({ name: 'user_id', type: 'uuid' })
-  public userId!: string;
+  @Column({ name: 'user_id', type: 'integer' })
+  public userId!: number;
 
   @Column({ name: 'family_id', type: 'uuid' })
   public familyId!: string;
@@ -43,8 +43,8 @@ export class UserSessionEntity extends BaseEntity {
   @Column({ name: 'revoked_reason', type: 'varchar', length: 64, nullable: true })
   public revokedReason!: SessionRevocationReason | null;
 
-  @Column({ name: 'replaced_by_session_id', type: 'uuid', nullable: true })
-  public replacedBySessionId!: string | null;
+  @Column({ name: 'replaced_by_session_id', type: 'integer', nullable: true })
+  public replacedBySessionId!: number | null;
 
   @Column({ name: 'ip_address', type: 'varchar', length: 64, nullable: true })
   public ipAddress!: string | null;

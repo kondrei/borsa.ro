@@ -7,8 +7,7 @@ import {
 } from '../entities/user-session.entity.js';
 
 export interface CreateSessionInput {
-  readonly id?: string;
-  readonly userId: string;
+  readonly userId: number;
   readonly familyId: string;
   readonly tokenHash: string;
   readonly expiresAt: Date;
@@ -27,7 +26,7 @@ export class UserSessionRepository {
     return manager ? manager.getRepository(UserSessionEntity) : this.repository;
   }
 
-  public findById(id: string, manager?: EntityManager): Promise<UserSessionEntity | null> {
+  public findById(id: number, manager?: EntityManager): Promise<UserSessionEntity | null> {
     return this.repo(manager).findOneBy({ id });
   }
 
@@ -42,7 +41,7 @@ export class UserSessionRepository {
   }
 
   public findActiveByUserId(
-    userId: string,
+    userId: number,
     now: Date,
     manager?: EntityManager,
   ): Promise<UserSessionEntity[]> {
@@ -62,7 +61,6 @@ export class UserSessionRepository {
   ): Promise<UserSessionEntity> {
     const repository = this.repo(manager);
     const entity = repository.create({
-      ...(input.id !== undefined ? { id: input.id } : {}),
       userId: input.userId,
       familyId: input.familyId,
       tokenHash: input.tokenHash,
@@ -78,8 +76,8 @@ export class UserSessionRepository {
   }
 
   public async markRotated(
-    sessionId: string,
-    replacedBySessionId: string,
+    sessionId: number,
+    replacedBySessionId: number,
     rotatedAt: Date,
     manager?: EntityManager,
   ): Promise<boolean> {
@@ -101,7 +99,7 @@ export class UserSessionRepository {
   }
 
   public async revokeById(
-    sessionId: string,
+    sessionId: number,
     reason: SessionRevocationReason,
     revokedAt: Date,
     manager?: EntityManager,
@@ -143,7 +141,7 @@ export class UserSessionRepository {
   }
 
   public async revokeAllForUser(
-    userId: string,
+    userId: number,
     reason: SessionRevocationReason,
     revokedAt: Date,
     manager?: EntityManager,

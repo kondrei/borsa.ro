@@ -182,7 +182,8 @@ describe('Chapter 3 Media (e2e)', () => {
       expect(presignRes.body.method).toBe('PUT');
       expect(presignRes.body.uploadUrl).toContain('signature=');
       expect(presignRes.body.asset.status).toBe('pending');
-      const assetId = presignRes.body.asset.id as string;
+      const assetId = presignRes.body.asset.id as number;
+      expect(typeof assetId).toBe('number');
 
       // Other user cannot read or confirm -> 403
       await request(server)

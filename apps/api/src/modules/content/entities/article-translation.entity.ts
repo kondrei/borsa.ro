@@ -10,8 +10,8 @@ import { ArticleEntity } from './article.entity.js';
 })
 @Index('IDX_article_translations_locale', ['locale'])
 export class ArticleTranslationEntity extends BaseEntity {
-  @Column({ name: 'article_id', type: 'uuid' })
-  public articleId!: string;
+  @Column({ name: 'article_id', type: 'integer' })
+  public articleId!: number;
 
   @Column({ type: 'varchar', length: 8 })
   public locale!: ContentLocale;

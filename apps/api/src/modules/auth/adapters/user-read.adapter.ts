@@ -10,7 +10,7 @@ export class UserReadAdapter implements UserReadPort {
     private readonly authMapper: AuthMapper,
   ) {}
 
-  public async findById(userId: string): Promise<UserSummary | null> {
+  public async findById(userId: number): Promise<UserSummary | null> {
     const user = await this.userRepository.findById(userId);
     return user ? this.authMapper.toUserSummary(user) : null;
   }
@@ -20,7 +20,7 @@ export class UserReadAdapter implements UserReadPort {
     return user ? this.authMapper.toUserSummary(user) : null;
   }
 
-  public existsById(userId: string): Promise<boolean> {
+  public existsById(userId: number): Promise<boolean> {
     return this.userRepository.existsById(userId);
   }
 }

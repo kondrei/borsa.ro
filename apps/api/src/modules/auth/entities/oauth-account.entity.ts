@@ -8,8 +8,8 @@ import { UserEntity } from './user.entity.js';
 @Index('UQ_oauth_accounts_user_provider', ['userId', 'provider'], { unique: true })
 @Index('IDX_oauth_accounts_user_id', ['userId'])
 export class OAuthAccountEntity extends BaseEntity {
-  @Column({ name: 'user_id', type: 'uuid' })
-  public userId!: string;
+  @Column({ name: 'user_id', type: 'integer' })
+  public userId!: number;
 
   @Column({ type: 'varchar', length: 32 })
   public provider!: OAuthProvider;

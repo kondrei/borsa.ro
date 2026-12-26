@@ -1,5 +1,5 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-import { UserRoleSchema, type UserRole } from '@borsa/shared';
+import { EntityIdParamSchema, EntityIdSchema, UserRoleSchema, type UserRole } from '@borsa/shared';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { jwtVerify, SignJWT } from 'jose';
 import type {
@@ -9,10 +9,10 @@ import type {
 import { AppConfigService } from '../../core/config/app-config.service.js';
 
 export interface AccessTokenSignInput {
-  readonly userId: string;
+  readonly userId: number;
   readonly email: string;
   readonly role: UserRole;
-  readonly sessionId: string;
+  readonly sessionId: number;
 }
 
 @Injectable()
@@ -39,7 +39,7 @@ export class TokenService implements AccessTokenVerifier {
       typ: 'access',
     })
       .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
-      .setSubject(input.userId)
+      .setSubject(String(input.userId))
       .setIssuer(this.config.jwtIssuer)
       .setAudience(this.config.jwtAudience)
       .setIssuedAt()
@@ -55,30 +55,28 @@ export class TokenService implements AccessTokenVerifier {
         audience: this.config.jwtAudience,
       });
 
-      const sub = payload.sub;
+      const subResult = EntityIdParamSchema.safeParse(payload.sub);
       const email = payload['email'];
       const roleResult = UserRoleSchema.safeParse(payload['role']);
-      const sessionId = payload['sid'];
+      const sessionIdResult = EntityIdSchema.safeParse(payload['sid']);
       const typ = payload['typ'];
 
       if (
         typ !== 'access' ||
-        typeof sub !== 'string' ||
-        sub.length === 0 ||
+        !subResult.success ||
         typeof email !== 'string' ||
         email.length === 0 ||
         !roleResult.success ||
-        typeof sessionId !== 'string' ||
-        sessionId.length === 0
+        !sessionIdResult.success
       ) {
         throw new UnauthorizedException('Invalid access token claims.');
       }
 
       return {
-        id: sub,
+        id: subResult.data,
         email,
         role: roleResult.data,
-        sessionId,
+        sessionId: sessionIdResult.data,
       };
     } catch (error: unknown) {
       if (error instanceof UnauthorizedException) {

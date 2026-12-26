@@ -4,7 +4,7 @@ import type { AuthorizationPolicy, PolicyContext } from './authorization.policy.
 export abstract class OwnershipPolicy implements AuthorizationPolicy {
   protected readonly bypassRoles: readonly UserRole[] = ROLE_GROUPS.ADMIN_ONLY;
 
-  protected abstract resolveOwnerId(context: PolicyContext): Promise<string | null>;
+  protected abstract resolveOwnerId(context: PolicyContext): Promise<number | null>;
 
   public async canAccess(context: PolicyContext): Promise<boolean> {
     if (this.bypassRoles.includes(context.user.role)) {

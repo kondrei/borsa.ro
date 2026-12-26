@@ -87,7 +87,7 @@ export class MediaService {
   }
 
   public async confirmUpload(
-    mediaId: string,
+    mediaId: number,
     input: ConfirmMediaUploadRequest,
   ): Promise<MediaAssetResponse> {
     const asset = await this.mediaAssetRepository.findById(mediaId);
@@ -117,7 +117,7 @@ export class MediaService {
     return this.mapper.toResponse(saved);
   }
 
-  public async getById(mediaId: string): Promise<MediaAssetResponse> {
+  public async getById(mediaId: number): Promise<MediaAssetResponse> {
     const asset = await this.mediaAssetRepository.findById(mediaId);
     if (!asset) {
       throw new NotFoundException('Media asset not found.');
@@ -125,7 +125,7 @@ export class MediaService {
     return this.mapper.toResponse(asset);
   }
 
-  public async deleteById(mediaId: string): Promise<DeleteMediaAssetResponse> {
+  public async deleteById(mediaId: number): Promise<DeleteMediaAssetResponse> {
     const asset = await this.mediaAssetRepository.findById(mediaId);
     if (!asset) {
       throw new NotFoundException('Media asset not found.');

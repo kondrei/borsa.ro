@@ -185,8 +185,11 @@ describe('Chapter 1 Foundation & Ops (e2e)', () => {
       const secondSeed = await runSeed(dataSource);
       expect(firstSeed.seededKeys).toEqual(secondSeed.seededKeys);
 
-      const count = await dataSource.getRepository(SystemMetadataEntity).count();
-      expect(count).toBe(firstSeed.seededKeys.length);
+      const rows = await dataSource.getRepository(SystemMetadataEntity).find({
+        order: { id: 'ASC' },
+      });
+      expect(rows).toHaveLength(firstSeed.seededKeys.length);
+      expect(rows[0]?.id).toBe(1);
     } finally {
       await dataSource.destroy();
     }
