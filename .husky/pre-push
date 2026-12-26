@@ -1,1 +1,6 @@
+#!/usr/bin/env sh
+# Full typecheck and test suite before pushing to remote.
+
+npm run typecheck --workspace=packages/shared
+npm run typecheck --workspace=apps/api
 npm run test --workspace=apps/api

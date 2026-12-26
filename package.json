@@ -18,6 +18,15 @@
     "test": "npm run test --workspace=apps/api",
     "prepare": "husky"
   },
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs}": [
+      "npx oxlint",
+      "npx prettier --write"
+    ],
+    "*.{json,md,yml}": [
+      "npx prettier --write"
+    ]
+  },
   "devDependencies": {
     "husky": "^9.1.7",
     "oxlint": "^1.0.0",

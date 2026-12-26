@@ -1,0 +1,9 @@
+#!/usr/bin/env sh
+# Fast checks on staged files + BACKEND_AGENT_PLAN.md static audit.
+
+npx lint-staged
+
+if git diff --cached -- apps/api/src | grep -E '^\+.*(\.query\(|synchronize:\s*true)'; then
+  echo "Blocked: raw .query() or synchronize: true detected in staged apps/api/src changes."
+  exit 1
+fi
