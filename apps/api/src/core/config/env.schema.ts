@@ -1,4 +1,9 @@
-import { MEDIA_STORAGE_PROVIDER, MediaStorageProviderSchema } from '@borsa/shared';
+import {
+  MAIL_PROVIDER,
+  MailProviderSchema,
+  MEDIA_STORAGE_PROVIDER,
+  MediaStorageProviderSchema,
+} from '@borsa/shared';
 import { z } from 'zod';
 
 const NodeEnvSchema = z.enum(['development', 'test', 'staging', 'production']);
@@ -122,6 +127,10 @@ export const EnvSchema = z.object({
   CONDITIONS_PRISLOP_LATITUDE: z.coerce.number().min(-90).max(90).default(47.6083),
   CONDITIONS_PRISLOP_LONGITUDE: z.coerce.number().min(-180).max(180).default(24.8539),
   CONDITIONS_WEATHER_TIMEOUT_MS: z.coerce.number().int().min(500).max(30000).default(5000),
+  MAIL_PROVIDER: MailProviderSchema.default(MAIL_PROVIDER.MOCK),
+  MAIL_FROM_ADDRESS: z.email().default('noreply@borsa.ro'),
+  NEWSLETTER_PUBLIC_BASE_URL: z.string().url().default('https://borsa.ro'),
+  NEWSLETTER_CONFIRM_TTL_SECONDS: z.coerce.number().int().min(300).max(604800).default(86400),
 });
 
 export type AppEnv = z.infer<typeof EnvSchema>;

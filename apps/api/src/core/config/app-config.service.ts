@@ -167,4 +167,20 @@ export class AppConfigService {
   public get conditionsWeatherTimeoutMs(): number {
     return this.env.CONDITIONS_WEATHER_TIMEOUT_MS;
   }
+
+  public get mailProvider(): AppEnv['MAIL_PROVIDER'] {
+    return this.env.MAIL_PROVIDER;
+  }
+
+  public get mailFromAddress(): string {
+    return this.env.MAIL_FROM_ADDRESS;
+  }
+
+  public get newsletterPublicBaseUrl(): string {
+    return this.env.NEWSLETTER_PUBLIC_BASE_URL;
+  }
+
+  public get newsletterConfirmTtlSeconds(): number {
+    return this.env.NEWSLETTER_CONFIRM_TTL_SECONDS;
+  }
 }

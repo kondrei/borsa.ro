@@ -11,6 +11,8 @@ import { ContentModule } from './modules/content/content.module.js';
 import { DirectoryModule } from './modules/directory/directory.module.js';
 import { EventsModule } from './modules/events/events.module.js';
 import { MediaModule } from './modules/media/media.module.js';
+import { NewsletterModule } from './modules/newsletter/newsletter.module.js';
+import { SearchModule } from './modules/search/search.module.js';
 
 @Module({
   imports: [
@@ -26,6 +28,8 @@ import { MediaModule } from './modules/media/media.module.js';
     DirectoryModule,
     EventsModule,
     ConditionsModule,
+    SearchModule,
+    NewsletterModule,
   ],
 })
 export class AppModule {}
