@@ -8,6 +8,8 @@ import {
   type RefreshConditionsRequest,
 } from '@borsa/shared';
 import { Injectable, Logger, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { type AuditLogEventPayload, DOMAIN_EVENT } from '../../common/events/domain-events.js';
 import type { AuthenticatedUser } from '../../common/ports/user-read.port.js';
 import { AppConfigService } from '../../core/config/app-config.service.js';
 import { ConditionsMapper } from './conditions.mapper.js';
@@ -25,6 +27,7 @@ export class ConditionsService {
     private readonly fetcherRegistry: ConditionFetcherRegistry,
     private readonly conditionsMapper: ConditionsMapper,
     private readonly config: AppConfigService,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   public async getOverview(now: Date = new Date()): Promise<ConditionOverviewResponse> {
@@ -80,6 +83,7 @@ export class ConditionsService {
     user: AuthenticatedUser,
     input: OverrideConditionRequest,
     now: Date = new Date(),
+    correlationId: string | null = null,
   ): Promise<ConditionSnapshotResponse> {
     // Ensure kind is registered
     this.fetcherRegistry.get(kind);
@@ -101,19 +105,57 @@ export class ConditionsService {
       lastError: null,
     });
 
+    await this.emitAudit({
+      actorId: user.id,
+      actorRole: user.role,
+      action: DOMAIN_EVENT.CONDITION_OVERRIDE_SET,
+      targetType: 'condition_snapshot',
+      targetId: saved.id,
+      correlationId,
+      metadata: {
+        kind,
+        severity: input.severity,
+        ttlSeconds: input.ttlSeconds,
+        overrideReason: input.overrideReason,
+      },
+      occurredAt: now,
+    });
+
     return this.conditionsMapper.toResponse(saved, now);
   }
 
   public async clearManualOverride(
     kind: ConditionKind,
+    user: AuthenticatedUser,
     now: Date = new Date(),
+    correlationId: string | null = null,
   ): Promise<ConditionSnapshotResponse> {
     const existing = await this.snapshotRepository.findByKind(kind);
     if (!existing || !existing.isManualOverride) {
       throw new NotFoundException(`No active manual override found for condition "${kind}".`);
     }
 
-    return this.fetchWithStaleFallback(kind, existing, now);
+    const result = await this.fetchWithStaleFallback(kind, existing, now);
+
+    await this.emitAudit({
+      actorId: user.id,
+      actorRole: user.role,
+      action: DOMAIN_EVENT.CONDITION_OVERRIDE_CLEARED,
+      targetType: 'condition_snapshot',
+      targetId: existing.id,
+      correlationId,
+      metadata: {
+        kind,
+        previousOverrideReason: existing.overrideReason,
+      },
+      occurredAt: now,
+    });
+
+    return result;
+  }
+
+  private async emitAudit(payload: AuditLogEventPayload): Promise<void> {
+    await this.eventEmitter.emitAsync(DOMAIN_EVENT.AUDIT_LOG_RECORD, payload);
   }
 
   private fetchWithStaleFallback(

@@ -18,7 +18,9 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { DataSource } from 'typeorm';
+import { type AuditLogEventPayload, DOMAIN_EVENT } from '../../common/events/domain-events.js';
 import { createPaginatedResult } from '../../common/pagination/paginated-result.js';
 import { MEDIA_READ_PORT, type MediaReadPort } from '../../common/ports/media-read.port.js';
 import { PLACE_READ_PORT, type PlaceReadPort } from '../../common/ports/place-read.port.js';
@@ -36,6 +38,7 @@ export class EventsService {
     private readonly eventsMapper: EventsMapper,
     @Inject(PLACE_READ_PORT) private readonly placeReadPort: PlaceReadPort,
     @Inject(MEDIA_READ_PORT) private readonly mediaReadPort: MediaReadPort,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   public async listPublished(query: ListEventsQuery): Promise<PaginatedResult<EventResponse>> {
@@ -236,16 +239,19 @@ export class EventsService {
   public async transitionStatus(
     id: number,
     input: TransitionEventStatusRequest,
+    actor: AuthenticatedUser,
+    correlationId: string | null = null,
   ): Promise<EventResponse> {
-    await this.dataSource.transaction(async (manager) => {
+    const now = new Date();
+    const { slug, previousStatus } = await this.dataSource.transaction(async (manager) => {
       const event = await this.eventRepository.findById(id, manager);
       if (!event) {
         throw new NotFoundException('Event not found.');
       }
 
-      assertValidEventTransition(event.status, input.status);
+      const priorStatus = event.status;
+      assertValidEventTransition(priorStatus, input.status);
 
-      const now = new Date();
       event.status = input.status;
       if (input.status === EVENT_STATUS.PUBLISHED) {
         event.publishedAt = now;
@@ -256,19 +262,59 @@ export class EventsService {
       }
 
       await this.eventRepository.saveEvent(event, manager);
+      return { slug: event.slug, previousStatus: priorStatus };
+    });
+
+    await this.emitAudit({
+      actorId: actor.id,
+      actorRole: actor.role,
+      action: DOMAIN_EVENT.EVENT_STATUS_CHANGED,
+      targetType: 'event',
+      targetId: id,
+      correlationId,
+      metadata: {
+        slug,
+        previousStatus,
+        nextStatus: input.status,
+      },
+      occurredAt: now,
     });
 
     return this.getById(id, DEFAULT_CONTENT_LOCALE);
   }
 
-  public async deleteById(id: number): Promise<DeleteEventResponse> {
+  public async deleteById(
+    id: number,
+    actor: AuthenticatedUser,
+    correlationId: string | null = null,
+  ): Promise<DeleteEventResponse> {
     const existing = await this.eventRepository.findById(id);
     if (!existing) {
       throw new NotFoundException('Event not found.');
     }
 
     await this.eventRepository.softDeleteById(id);
+
+    await this.emitAudit({
+      actorId: actor.id,
+      actorRole: actor.role,
+      action: DOMAIN_EVENT.EVENT_DELETED,
+      targetType: 'event',
+      targetId: id,
+      correlationId,
+      metadata: {
+        slug: existing.slug,
+        status: existing.status,
+        organizerId: existing.organizerId,
+      },
+      occurredAt: new Date(),
+    });
+
     return { deleted: true, id };
+  }
+
+  private async emitAudit(payload: AuditLogEventPayload): Promise<void> {
+    await this.eventEmitter.emitAsync(DOMAIN_EVENT.AUDIT_LOG_RECORD, payload);
   }
 
   private async assertReferencesExist(

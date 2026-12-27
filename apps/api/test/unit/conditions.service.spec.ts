@@ -6,7 +6,9 @@ import {
   USER_STATUS,
 } from '@borsa/shared';
 import { ServiceUnavailableException } from '@nestjs/common';
+import type { EventEmitter2 } from '@nestjs/event-emitter';
 import { describe, expect, it, vi } from 'vitest';
+import { DOMAIN_EVENT } from '../../src/common/events/domain-events.js';
 import type { AppConfigService } from '../../src/core/config/app-config.service.js';
 import { ConditionsMapper } from '../../src/modules/conditions/conditions.mapper.js';
 import { ConditionsService } from '../../src/modules/conditions/conditions.service.js';
@@ -48,6 +50,10 @@ describe('ConditionsService', () => {
     conditionsCacheTtlSeconds: 900,
     conditionsSchedulerEnabled: false,
   } as unknown as AppConfigService;
+  const createEventEmitter = (): EventEmitter2 =>
+    ({
+      emitAsync: vi.fn().mockResolvedValue([]),
+    }) as unknown as EventEmitter2;
 
   it('returns cached snapshot without hitting upstream when TTL has not expired', async () => {
     const cached = createSnapshotEntity();
@@ -67,6 +73,7 @@ describe('ConditionsService', () => {
       new ConditionFetcherRegistry([strategy]),
       mapper,
       config,
+      createEventEmitter(),
     );
 
     const result = await service.getByKind(
@@ -103,6 +110,7 @@ describe('ConditionsService', () => {
       new ConditionFetcherRegistry([strategy]),
       mapper,
       config,
+      createEventEmitter(),
     );
 
     const result = await service.getByKind(
@@ -131,6 +139,7 @@ describe('ConditionsService', () => {
       new ConditionFetcherRegistry([strategy]),
       mapper,
       config,
+      createEventEmitter(),
     );
 
     await expect(
@@ -162,11 +171,13 @@ describe('ConditionsService', () => {
       recordLastError: vi.fn(),
     } as unknown as ConditionSnapshotRepository;
 
+    const eventEmitter = createEventEmitter();
     const service = new ConditionsService(
       repo,
       new ConditionFetcherRegistry([strategy]),
       mapper,
       config,
+      eventEmitter,
     );
 
     const overview = await service.refreshAll({ kinds: [CONDITION_KIND.ROAD_PRISLOP] }, now);
@@ -191,9 +202,21 @@ describe('ConditionsService', () => {
         ttlSeconds: 3600,
       },
       now,
+      'req-cond-1',
     );
     expect(saved.overriddenByUserId).toBe(42);
     expect(saved.source).toBe(CONDITION_SOURCE.MANUAL_OVERRIDE);
+    expect(eventEmitter.emitAsync).toHaveBeenCalledWith(
+      DOMAIN_EVENT.AUDIT_LOG_RECORD,
+      expect.objectContaining({
+        actorId: 42,
+        actorRole: USER_ROLE.ADMIN,
+        action: DOMAIN_EVENT.CONDITION_OVERRIDE_SET,
+        targetType: 'condition_snapshot',
+        targetId: overrideEntity.id,
+        correlationId: 'req-cond-1',
+      }),
+    );
   });
 
   it('deduplicates concurrent upstream refreshes for the same condition kind', async () => {
@@ -235,6 +258,7 @@ describe('ConditionsService', () => {
       new ConditionFetcherRegistry([strategy]),
       mapper,
       config,
+      createEventEmitter(),
     );
 
     const first = service.getByKind(CONDITION_KIND.WEATHER, now);

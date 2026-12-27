@@ -7,6 +7,8 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { type AuditLogEventPayload, DOMAIN_EVENT } from '../../common/events/domain-events.js';
 import {
   MEDIA_STORAGE_PORT,
   type MediaStoragePort,
@@ -38,6 +40,7 @@ export class MediaService {
     private readonly mapper: MediaMapper,
     private readonly config: AppConfigService,
     @Inject(MEDIA_STORAGE_PORT) private readonly storagePort: MediaStoragePort,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   public async createPresignedUpload(
@@ -96,9 +99,7 @@ export class MediaService {
     }
 
     if (asset.status !== MEDIA_ASSET_STATUS.PENDING) {
-      throw new ConflictException(
-        `Media asset cannot be confirmed from status "${asset.status}".`,
-      );
+      throw new ConflictException(`Media asset cannot be confirmed from status "${asset.status}".`);
     }
 
     asset.status = MEDIA_ASSET_STATUS.READY;
@@ -125,7 +126,11 @@ export class MediaService {
     return this.mapper.toResponse(asset);
   }
 
-  public async deleteById(mediaId: number): Promise<DeleteMediaAssetResponse> {
+  public async deleteById(
+    mediaId: number,
+    actor: AuthenticatedUser,
+    correlationId: string | null = null,
+  ): Promise<DeleteMediaAssetResponse> {
     const asset = await this.mediaAssetRepository.findById(mediaId);
     if (!asset) {
       throw new NotFoundException('Media asset not found.');
@@ -134,9 +139,29 @@ export class MediaService {
     await this.mediaAssetRepository.softDeleteById(asset.id);
     await this.storagePort.deleteObject(asset.bucket, asset.storageKey);
 
+    await this.emitAudit({
+      actorId: actor.id,
+      actorRole: actor.role,
+      action: DOMAIN_EVENT.MEDIA_ASSET_DELETED,
+      targetType: 'media_asset',
+      targetId: asset.id,
+      correlationId,
+      metadata: {
+        ownerId: asset.ownerId,
+        mimeType: asset.mimeType,
+        sizeBytes: asset.sizeBytes,
+        status: asset.status,
+      },
+      occurredAt: new Date(),
+    });
+
     return {
       deleted: true,
       id: asset.id,
     };
+  }
+
+  private async emitAudit(payload: AuditLogEventPayload): Promise<void> {
+    await this.eventEmitter.emitAsync(DOMAIN_EVENT.AUDIT_LOG_RECORD, payload);
   }
 }

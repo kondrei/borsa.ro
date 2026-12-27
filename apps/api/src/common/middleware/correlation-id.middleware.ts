@@ -9,6 +9,11 @@ export interface RequestWithCorrelationId extends Request {
   correlationId?: string;
 }
 
+export function extractCorrelationId(req: RequestWithCorrelationId): string | null {
+  const value = req.correlationId ?? req.header(CORRELATION_ID_HEADER);
+  return value ? value.slice(0, 64) : null;
+}
+
 export function correlationIdMiddleware(
   req: RequestWithCorrelationId,
   res: Response,

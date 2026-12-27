@@ -9,9 +9,14 @@ import {
   Patch,
   Post,
   Query,
+  Req,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CheckPolicies, CurrentUser, Roles } from '../../common/decorators/index.js';
+import {
+  extractCorrelationId,
+  type RequestWithCorrelationId,
+} from '../../common/middleware/correlation-id.middleware.js';
 import type { AuthenticatedUser } from '../../common/ports/user-read.port.js';
 import { BusinessClaimsService } from './business-claims.service.js';
 import {
@@ -42,8 +47,9 @@ export class BusinessClaimsController {
   public create(
     @CurrentUser() user: AuthenticatedUser,
     @Body({ schema: CreateBusinessClaimRequestSchema }) body: CreateBusinessClaimRequest,
+    @Req() request: RequestWithCorrelationId,
   ): Promise<BusinessClaimResponse> {
-    return this.businessClaimsService.create(user, body);
+    return this.businessClaimsService.create(user, body, extractCorrelationId(request));
   }
 
   @Get('mine')
@@ -78,8 +84,14 @@ export class BusinessClaimsController {
     @Param({ schema: IdParamSchema }) params: IdParam,
     @CurrentUser() reviewer: AuthenticatedUser,
     @Body({ schema: ReviewBusinessClaimRequestSchema }) body: ReviewBusinessClaimRequest,
+    @Req() request: RequestWithCorrelationId,
   ): Promise<BusinessClaimResponse> {
-    return this.businessClaimsService.review(params.id, reviewer, body);
+    return this.businessClaimsService.review(
+      params.id,
+      reviewer,
+      body,
+      extractCorrelationId(request),
+    );
   }
 
   @CheckPolicies(BusinessClaimOwnershipPolicy)
@@ -89,7 +101,9 @@ export class BusinessClaimsController {
   @ApiOperation({ summary: 'Withdraw a pending business claim request (claimant or moderation)' })
   public withdraw(
     @Param({ schema: IdParamSchema }) params: IdParam,
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() request: RequestWithCorrelationId,
   ): Promise<BusinessClaimResponse> {
-    return this.businessClaimsService.withdraw(params.id);
+    return this.businessClaimsService.withdraw(params.id, user, extractCorrelationId(request));
   }
 }

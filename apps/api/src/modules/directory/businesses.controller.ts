@@ -10,9 +10,15 @@ import {
   Patch,
   Post,
   Query,
+  Req,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { CheckPolicies, Public, Roles } from '../../common/decorators/index.js';
+import { CheckPolicies, CurrentUser, Public, Roles } from '../../common/decorators/index.js';
+import {
+  extractCorrelationId,
+  type RequestWithCorrelationId,
+} from '../../common/middleware/correlation-id.middleware.js';
+import type { AuthenticatedUser } from '../../common/ports/user-read.port.js';
 import { BusinessesService } from './businesses.service.js';
 import {
   type BusinessListingResponse,
@@ -111,10 +117,12 @@ export class BusinessesController {
   })
   public moderate(
     @Param({ schema: IdParamSchema }) params: IdParam,
+    @CurrentUser() user: AuthenticatedUser,
     @Body({ schema: ModerateBusinessListingRequestSchema })
     body: ModerateBusinessListingRequest,
+    @Req() request: RequestWithCorrelationId,
   ): Promise<BusinessListingResponse> {
-    return this.businessesService.moderate(params.id, body);
+    return this.businessesService.moderate(params.id, body, user, extractCorrelationId(request));
   }
 
   @Roles(...ROLE_GROUPS.MODERATION)
@@ -126,10 +134,17 @@ export class BusinessesController {
   })
   public transitionStatus(
     @Param({ schema: IdParamSchema }) params: IdParam,
+    @CurrentUser() user: AuthenticatedUser,
     @Body({ schema: TransitionBusinessStatusRequestSchema })
     body: TransitionBusinessStatusRequest,
+    @Req() request: RequestWithCorrelationId,
   ): Promise<BusinessListingResponse> {
-    return this.businessesService.transitionStatus(params.id, body);
+    return this.businessesService.transitionStatus(
+      params.id,
+      body,
+      user,
+      extractCorrelationId(request),
+    );
   }
 
   @Roles(...ROLE_GROUPS.MODERATION)
@@ -139,7 +154,9 @@ export class BusinessesController {
   @ApiOperation({ summary: 'Soft-delete a business listing' })
   public deleteById(
     @Param({ schema: IdParamSchema }) params: IdParam,
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() request: RequestWithCorrelationId,
   ): Promise<DeleteDirectoryResourceResponse> {
-    return this.businessesService.deleteById(params.id);
+    return this.businessesService.deleteById(params.id, user, extractCorrelationId(request));
   }
 }

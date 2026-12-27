@@ -37,4 +37,5 @@ export {
 export interface RequestMetadata {
   readonly ipAddress: string | null;
   readonly userAgent: string | null;
+  readonly correlationId?: string | null;
 }

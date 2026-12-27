@@ -7,8 +7,13 @@ import {
   InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { DataSource } from 'typeorm';
-import { createPaginatedResult, type PaginatedResult } from '../../common/pagination/paginated-result.js';
+import { type AuditLogEventPayload, DOMAIN_EVENT } from '../../common/events/domain-events.js';
+import {
+  createPaginatedResult,
+  type PaginatedResult,
+} from '../../common/pagination/paginated-result.js';
 import { MEDIA_READ_PORT, type MediaReadPort } from '../../common/ports/media-read.port.js';
 import type { AuthenticatedUser } from '../../common/ports/user-read.port.js';
 import { assertArticleStatusTransition } from './article-state-machine.js';
@@ -36,6 +41,7 @@ export class ArticlesService {
     private readonly slugRedirectRepository: SlugRedirectRepository,
     private readonly mapper: ContentMapper,
     @Inject(MEDIA_READ_PORT) private readonly mediaReadPort: MediaReadPort,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   public async listPublished(query: ListArticlesQuery): Promise<PaginatedResult<ArticleResponse>> {
@@ -206,10 +212,7 @@ export class ArticlesService {
           throw new ConflictException(`Article slug "${newSlug}" is already in use.`);
         }
 
-        const existingRedirect = await this.slugRedirectRepository.findByFromSlug(
-          newSlug,
-          manager,
-        );
+        const existingRedirect = await this.slugRedirectRepository.findByFromSlug(newSlug, manager);
         if (existingRedirect && existingRedirect.articleId !== article.id) {
           throw new ConflictException(
             `Article slug "${newSlug}" is reserved by another article redirect.`,
@@ -227,11 +230,7 @@ export class ArticlesService {
         article.slug = newSlug;
         await this.articleRepository.save(article, manager);
 
-        await this.slugRedirectRepository.updateTargetSlugForArticle(
-          article.id,
-          newSlug,
-          manager,
-        );
+        await this.slugRedirectRepository.updateTargetSlugForArticle(article.id, newSlug, manager);
 
         await this.slugRedirectRepository.createAndSave(
           {
@@ -273,13 +272,16 @@ export class ArticlesService {
   public async transitionStatus(
     id: number,
     input: TransitionArticleStatusRequest,
+    actor: AuthenticatedUser,
+    correlationId: string | null = null,
   ): Promise<ArticleResponse> {
     const article = await this.articleRepository.findByIdWithRelations(id);
     if (!article) {
       throw new NotFoundException('Article not found.');
     }
 
-    assertArticleStatusTransition(article.status, input.status);
+    const previousStatus = article.status;
+    assertArticleStatusTransition(previousStatus, input.status);
 
     const now = new Date();
     article.status = input.status;
@@ -290,16 +292,56 @@ export class ArticlesService {
     }
 
     const saved = await this.articleRepository.save(article);
+
+    await this.emitAudit({
+      actorId: actor.id,
+      actorRole: actor.role,
+      action: DOMAIN_EVENT.ARTICLE_STATUS_CHANGED,
+      targetType: 'article',
+      targetId: saved.id,
+      correlationId,
+      metadata: {
+        slug: saved.slug,
+        previousStatus,
+        nextStatus: saved.status,
+      },
+      occurredAt: now,
+    });
+
     return this.mapper.toArticleResponse(saved, DEFAULT_CONTENT_LOCALE);
   }
 
-  public async deleteById(id: number): Promise<{ readonly deleted: true; readonly id: number }> {
+  public async deleteById(
+    id: number,
+    actor: AuthenticatedUser,
+    correlationId: string | null = null,
+  ): Promise<{ readonly deleted: true; readonly id: number }> {
     const article = await this.articleRepository.findById(id);
     if (!article) {
       throw new NotFoundException('Article not found.');
     }
 
     await this.articleRepository.softDeleteById(article.id);
+
+    await this.emitAudit({
+      actorId: actor.id,
+      actorRole: actor.role,
+      action: DOMAIN_EVENT.ARTICLE_DELETED,
+      targetType: 'article',
+      targetId: article.id,
+      correlationId,
+      metadata: {
+        slug: article.slug,
+        status: article.status,
+        authorId: article.authorId,
+      },
+      occurredAt: new Date(),
+    });
+
     return { deleted: true, id: article.id };
+  }
+
+  private async emitAudit(payload: AuditLogEventPayload): Promise<void> {
+    await this.eventEmitter.emitAsync(DOMAIN_EVENT.AUDIT_LOG_RECORD, payload);
   }
 }

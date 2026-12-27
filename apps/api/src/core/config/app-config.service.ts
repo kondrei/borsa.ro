@@ -183,4 +183,8 @@ export class AppConfigService {
   public get newsletterConfirmTtlSeconds(): number {
     return this.env.NEWSLETTER_CONFIRM_TTL_SECONDS;
   }
+
+  public get communityMonthlySmallAdLimit(): number {
+    return this.env.COMMUNITY_MONTHLY_SMALL_AD_LIMIT;
+  }
 }

@@ -1,8 +1,4 @@
-import {
-  BUSINESS_STATUS,
-  DEFAULT_CONTENT_LOCALE,
-  type ContentLocale,
-} from '@borsa/shared';
+import { BUSINESS_STATUS, DEFAULT_CONTENT_LOCALE, type ContentLocale } from '@borsa/shared';
 import {
   BadRequestException,
   ConflictException,
@@ -11,13 +7,19 @@ import {
   InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { DataSource } from 'typeorm';
+import { type AuditLogEventPayload, DOMAIN_EVENT } from '../../common/events/domain-events.js';
 import {
   createPaginatedResult,
   type PaginatedResult,
 } from '../../common/pagination/paginated-result.js';
 import { MEDIA_READ_PORT, type MediaReadPort } from '../../common/ports/media-read.port.js';
-import { USER_READ_PORT, type UserReadPort } from '../../common/ports/user-read.port.js';
+import {
+  type AuthenticatedUser,
+  USER_READ_PORT,
+  type UserReadPort,
+} from '../../common/ports/user-read.port.js';
 import { assertBusinessStatusTransition } from './business-state-machine.js';
 import type {
   BusinessListingResponse,
@@ -41,6 +43,7 @@ export class BusinessesService {
     private readonly mapper: DirectoryMapper,
     @Inject(MEDIA_READ_PORT) private readonly mediaReadPort: MediaReadPort,
     @Inject(USER_READ_PORT) private readonly userReadPort: UserReadPort,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   public async listPublished(
@@ -252,6 +255,8 @@ export class BusinessesService {
   public async moderate(
     id: number,
     input: ModerateBusinessListingRequest,
+    actor: AuthenticatedUser,
+    correlationId: string | null = null,
   ): Promise<BusinessListingResponse> {
     if (input.ownerId !== undefined && input.ownerId !== null) {
       const ownerExists = await this.userReadPort.existsById(input.ownerId);
@@ -265,6 +270,10 @@ export class BusinessesService {
       throw new NotFoundException('Business listing not found.');
     }
 
+    const previousIsFeatured = listing.isFeatured;
+    const previousIsVerified = listing.isVerified;
+    const previousOwnerId = listing.ownerId;
+
     if (input.isFeatured !== undefined) {
       listing.isFeatured = input.isFeatured;
     }
@@ -276,19 +285,41 @@ export class BusinessesService {
     }
 
     const saved = await this.businessListingRepository.save(listing);
+
+    await this.emitAudit({
+      actorId: actor.id,
+      actorRole: actor.role,
+      action: DOMAIN_EVENT.BUSINESS_MODERATED,
+      targetType: 'business_listing',
+      targetId: saved.id,
+      correlationId,
+      metadata: {
+        previousIsFeatured,
+        nextIsFeatured: saved.isFeatured,
+        previousIsVerified,
+        nextIsVerified: saved.isVerified,
+        previousOwnerId,
+        nextOwnerId: saved.ownerId,
+      },
+      occurredAt: new Date(),
+    });
+
     return this.mapper.toBusinessListingResponse(saved, DEFAULT_CONTENT_LOCALE);
   }
 
   public async transitionStatus(
     id: number,
     input: TransitionBusinessStatusRequest,
+    actor: AuthenticatedUser,
+    correlationId: string | null = null,
   ): Promise<BusinessListingResponse> {
     const listing = await this.businessListingRepository.findByIdWithRelations(id);
     if (!listing) {
       throw new NotFoundException('Business listing not found.');
     }
 
-    assertBusinessStatusTransition(listing.status, input.status);
+    const previousStatus = listing.status;
+    assertBusinessStatusTransition(previousStatus, input.status);
 
     const now = new Date();
     listing.status = input.status;
@@ -299,16 +330,56 @@ export class BusinessesService {
     }
 
     const saved = await this.businessListingRepository.save(listing);
+
+    await this.emitAudit({
+      actorId: actor.id,
+      actorRole: actor.role,
+      action: DOMAIN_EVENT.BUSINESS_STATUS_CHANGED,
+      targetType: 'business_listing',
+      targetId: saved.id,
+      correlationId,
+      metadata: {
+        slug: saved.slug,
+        previousStatus,
+        nextStatus: saved.status,
+      },
+      occurredAt: now,
+    });
+
     return this.mapper.toBusinessListingResponse(saved, DEFAULT_CONTENT_LOCALE);
   }
 
-  public async deleteById(id: number): Promise<DeleteDirectoryResourceResponse> {
+  public async deleteById(
+    id: number,
+    actor: AuthenticatedUser,
+    correlationId: string | null = null,
+  ): Promise<DeleteDirectoryResourceResponse> {
     const listing = await this.businessListingRepository.findById(id);
     if (!listing) {
       throw new NotFoundException('Business listing not found.');
     }
 
     await this.businessListingRepository.softDeleteById(listing.id);
+
+    await this.emitAudit({
+      actorId: actor.id,
+      actorRole: actor.role,
+      action: DOMAIN_EVENT.BUSINESS_DELETED,
+      targetType: 'business_listing',
+      targetId: listing.id,
+      correlationId,
+      metadata: {
+        slug: listing.slug,
+        status: listing.status,
+        ownerId: listing.ownerId,
+      },
+      occurredAt: new Date(),
+    });
+
     return { deleted: true, id: listing.id };
+  }
+
+  private async emitAudit(payload: AuditLogEventPayload): Promise<void> {
+    await this.eventEmitter.emitAsync(DOMAIN_EVENT.AUDIT_LOG_RECORD, payload);
   }
 }

@@ -4,13 +4,12 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 import { PolicyGuard } from '../../common/guards/policy.guard.js';
 import { RolesGuard } from '../../common/guards/roles.guard.js';
-import {
-  ACCESS_TOKEN_VERIFIER,
-  USER_READ_PORT,
-} from '../../common/ports/user-read.port.js';
+import { ACCESS_TOKEN_VERIFIER, USER_READ_PORT } from '../../common/ports/user-read.port.js';
 import { USER_ROLE_PROMOTION_PORT } from '../../common/ports/user-role-promotion.port.js';
 import { UserReadAdapter } from './adapters/user-read.adapter.js';
 import { UserRolePromotionAdapter } from './adapters/user-role-promotion.adapter.js';
+import { AdminUsersController } from './admin-users.controller.js';
+import { AdminUsersService } from './admin-users.service.js';
 import { AuthController } from './auth.controller.js';
 import { AuthMapper } from './auth.mapper.js';
 import { AuthService } from './auth.service.js';
@@ -29,10 +28,8 @@ import { UserRepository } from './repositories/user.repository.js';
 import { TokenService } from './token.service.js';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([UserEntity, UserSessionEntity, OAuthAccountEntity]),
-  ],
-  controllers: [AuthController],
+  imports: [TypeOrmModule.forFeature([UserEntity, UserSessionEntity, OAuthAccountEntity])],
+  controllers: [AuthController, AdminUsersController],
   providers: [
     UserRepository,
     UserSessionRepository,
@@ -41,6 +38,7 @@ import { TokenService } from './token.service.js';
     TokenService,
     AuthMapper,
     AuthService,
+    AdminUsersService,
     GoogleOAuthStrategy,
     FacebookOAuthStrategy,
     {

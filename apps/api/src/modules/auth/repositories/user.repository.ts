@@ -82,4 +82,20 @@ export class UserRepository {
 
     return (result.affected ?? 0) > 0;
   }
+
+  public async updateRole(
+    userId: number,
+    role: UserRole,
+    manager?: EntityManager,
+  ): Promise<boolean> {
+    const result = await this.repo(manager)
+      .createQueryBuilder()
+      .update(UserEntity)
+      .set({ role })
+      .where('id = :userId', { userId })
+      .andWhere('deleted_at IS NULL')
+      .execute();
+
+    return (result.affected ?? 0) > 0;
+  }
 }
