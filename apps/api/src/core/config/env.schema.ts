@@ -3,6 +3,8 @@ import {
   MailProviderSchema,
   MEDIA_STORAGE_PROVIDER,
   MediaStorageProviderSchema,
+  PAYMENT_PROVIDER,
+  PaymentProviderSchema,
 } from '@borsa/shared';
 import { z } from 'zod';
 
@@ -132,6 +134,23 @@ export const EnvSchema = z.object({
   NEWSLETTER_PUBLIC_BASE_URL: z.string().url().default('https://borsa.ro'),
   NEWSLETTER_CONFIRM_TTL_SECONDS: z.coerce.number().int().min(300).max(604800).default(86400),
   COMMUNITY_MONTHLY_SMALL_AD_LIMIT: z.coerce.number().int().min(1).max(20).default(2),
+  BILLING_ENABLED: BooleanStringSchema,
+  BILLING_WEBHOOKS_ENABLED: BooleanStringSchema,
+  BILLING_DEFAULT_PROVIDER: PaymentProviderSchema.default(PAYMENT_PROVIDER.STRIPE),
+  BILLING_PUBLIC_BASE_URL: z.string().url().default('https://borsa.ro'),
+  BILLING_STRIPE_WEBHOOK_SECRET: z.string().max(256).default(''),
+  BILLING_NETOPIA_WEBHOOK_SECRET: z.string().max(256).default(''),
+  BILLING_EUPLATESC_WEBHOOK_SECRET: z.string().max(256).default(''),
+  BILLING_WEBHOOK_TOLERANCE_SECONDS: z.coerce.number().int().min(30).max(3600).default(300),
+  BILLING_SUPPLIER_NAME: z.string().min(2).max(160).default('Borsa.ro Digital SRL'),
+  BILLING_SUPPLIER_CUI: z.string().min(2).max(32).default('RO00000000'),
+  BILLING_SUPPLIER_REG_COM: z.string().min(2).max(40).default('J24/000/2026'),
+  BILLING_SUPPLIER_ADDRESS: z.string().min(4).max(240).default('Str. Libertatii nr. 1'),
+  BILLING_SUPPLIER_CITY: z.string().min(2).max(100).default('Borsa'),
+  BILLING_SUPPLIER_COUNTY: z.string().min(2).max(100).default('Maramures'),
+  BILLING_SUPPLIER_IBAN: z.string().min(8).max(64).default('RO49AAAA1B31007593840000'),
+  BILLING_SUPPLIER_BANK: z.string().min(2).max(120).default('Banca Transilvania'),
+  BILLING_SUPPLIER_EMAIL: z.email().default('facturare@borsa.ro'),
 });
 
 export type AppEnv = z.infer<typeof EnvSchema>;

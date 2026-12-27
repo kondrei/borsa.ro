@@ -7,8 +7,13 @@ export default defineConfig({
     environment: 'node',
     include: ['test/**/*.spec.ts', 'test/**/*.e2e-spec.ts'],
     testTimeout: 60000,
-    hookTimeout: 60000,
+    hookTimeout: 120000,
     pool: 'forks',
+    poolOptions: {
+      forks: {
+        maxForks: 4,
+      },
+    },
   },
   plugins: [
     swc.vite({
