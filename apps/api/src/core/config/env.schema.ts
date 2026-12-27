@@ -131,6 +131,7 @@ export const EnvSchema = z.object({
   MAIL_FROM_ADDRESS: z.email().default('noreply@borsa.ro'),
   NEWSLETTER_PUBLIC_BASE_URL: z.string().url().default('https://borsa.ro'),
   NEWSLETTER_CONFIRM_TTL_SECONDS: z.coerce.number().int().min(300).max(604800).default(86400),
+  COMMUNITY_MONTHLY_SMALL_AD_LIMIT: z.coerce.number().int().min(1).max(20).default(2),
 });
 
 export type AppEnv = z.infer<typeof EnvSchema>;

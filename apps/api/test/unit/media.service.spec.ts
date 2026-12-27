@@ -1,5 +1,7 @@
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
+import type { EventEmitter2 } from '@nestjs/event-emitter';
 import { describe, expect, it, vi } from 'vitest';
+import { DOMAIN_EVENT } from '../../src/common/events/domain-events.js';
 import type { MediaStoragePort } from '../../src/common/ports/media-storage.port.js';
 import type { AuthenticatedUser } from '../../src/common/ports/user-read.port.js';
 import type { AppConfigService } from '../../src/core/config/app-config.service.js';
@@ -65,8 +67,18 @@ describe('MediaService', () => {
       mediaPresignTtlSeconds: 300,
     } as AppConfigService;
 
-    const service = new MediaService(repository, new MediaMapper(), config, storagePort);
-    return { service, repository, storagePort };
+    const eventEmitter = {
+      emitAsync: vi.fn().mockResolvedValue([]),
+    } as unknown as EventEmitter2;
+
+    const service = new MediaService(
+      repository,
+      new MediaMapper(),
+      config,
+      storagePort,
+      eventEmitter,
+    );
+    return { service, repository, storagePort, eventEmitter };
   }
 
   it('creates a pending media asset and returns presigned upload URL', async () => {
@@ -116,18 +128,29 @@ describe('MediaService', () => {
     await expect(service.confirmUpload(pendingAsset.id, {})).rejects.toThrow(ConflictException);
   });
 
-  it('soft-deletes asset and calls MediaStoragePort.deleteObject', async () => {
-    const { service, repository, storagePort } = createService();
+  it('soft-deletes asset, calls MediaStoragePort.deleteObject, and emits audit log', async () => {
+    const { service, repository, storagePort, eventEmitter } = createService();
     const asset = createAsset();
     vi.mocked(repository.findById).mockResolvedValueOnce(asset);
 
-    const result = await service.deleteById(asset.id);
+    const result = await service.deleteById(asset.id, user, 'req-media-1');
 
     expect(result).toEqual({ deleted: true, id: asset.id });
     expect(repository.softDeleteById).toHaveBeenCalledWith(asset.id);
     expect(storagePort.deleteObject).toHaveBeenCalledWith(asset.bucket, asset.storageKey);
+    expect(eventEmitter.emitAsync).toHaveBeenCalledWith(
+      DOMAIN_EVENT.AUDIT_LOG_RECORD,
+      expect.objectContaining({
+        actorId: user.id,
+        actorRole: user.role,
+        action: DOMAIN_EVENT.MEDIA_ASSET_DELETED,
+        targetType: 'media_asset',
+        targetId: asset.id,
+        correlationId: 'req-media-1',
+      }),
+    );
 
     vi.mocked(repository.findById).mockResolvedValueOnce(null);
-    await expect(service.deleteById(asset.id)).rejects.toThrow(NotFoundException);
+    await expect(service.deleteById(asset.id, user)).rejects.toThrow(NotFoundException);
   });
 });

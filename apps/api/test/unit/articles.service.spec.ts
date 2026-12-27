@@ -1,7 +1,10 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
+import type { EventEmitter2 } from '@nestjs/event-emitter';
 import type { DataSource } from 'typeorm';
 import { describe, expect, it, vi } from 'vitest';
+import { DOMAIN_EVENT } from '../../src/common/events/domain-events.js';
 import type { MediaReadPort } from '../../src/common/ports/media-read.port.js';
+import type { AuthenticatedUser } from '../../src/common/ports/user-read.port.js';
 import { ArticlesService } from '../../src/modules/content/articles.service.js';
 import { ContentMapper } from '../../src/modules/content/content.mapper.js';
 import type { ArticleEntity } from '../../src/modules/content/entities/article.entity.js';
@@ -85,6 +88,10 @@ describe('ArticlesService', () => {
       existsById: vi.fn().mockResolvedValue(true),
     };
 
+    const eventEmitter = {
+      emitAsync: vi.fn().mockResolvedValue([]),
+    } as unknown as EventEmitter2;
+
     const service = new ArticlesService(
       dataSource,
       articleRepository,
@@ -93,9 +100,10 @@ describe('ArticlesService', () => {
       slugRedirectRepository,
       new ContentMapper(),
       mediaReadPort,
+      eventEmitter,
     );
 
-    return { service, articleRepository, slugRedirectRepository };
+    return { service, articleRepository, slugRedirectRepository, eventEmitter };
   }
 
   it('resolves a published article by old slug into 301 redirect metadata', async () => {
@@ -153,22 +161,44 @@ describe('ArticlesService', () => {
     );
   });
 
-  it('enforces state machine on status transitions', async () => {
-    const { service, articleRepository } = createService();
+  it('enforces state machine on status transitions and emits audit log', async () => {
+    const { service, articleRepository, eventEmitter } = createService();
     const draft = createPublishedArticle({ status: 'draft', publishedAt: null });
+    const moderator: AuthenticatedUser = {
+      id: 9,
+      email: 'moderator@borsa.ro',
+      role: 'moderator',
+      sessionId: 11,
+    };
 
     vi.mocked(articleRepository.findByIdWithRelations).mockResolvedValueOnce(draft);
     vi.mocked(articleRepository.save).mockImplementation(async (entity) => entity);
 
-    const published = await service.transitionStatus(draft.id, { status: 'published' });
+    const published = await service.transitionStatus(
+      draft.id,
+      { status: 'published' },
+      moderator,
+      'req-article-1',
+    );
     expect(published.status).toBe('published');
     expect(published.publishedAt).not.toBeNull();
+    expect(eventEmitter.emitAsync).toHaveBeenCalledWith(
+      DOMAIN_EVENT.AUDIT_LOG_RECORD,
+      expect.objectContaining({
+        actorId: moderator.id,
+        actorRole: moderator.role,
+        action: DOMAIN_EVENT.ARTICLE_STATUS_CHANGED,
+        targetType: 'article',
+        targetId: draft.id,
+        correlationId: 'req-article-1',
+      }),
+    );
 
     vi.mocked(articleRepository.findByIdWithRelations).mockResolvedValueOnce(
       createPublishedArticle({ status: 'draft', publishedAt: null }),
     );
     await expect(
-      service.transitionStatus(draft.id, { status: 'archived' }),
+      service.transitionStatus(draft.id, { status: 'archived' }, moderator),
     ).rejects.toThrow(ConflictException);
   });
 });

@@ -10,9 +10,14 @@ import {
   Patch,
   Post,
   Query,
+  Req,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CheckPolicies, CurrentUser, Public, Roles } from '../../common/decorators/index.js';
+import {
+  extractCorrelationId,
+  type RequestWithCorrelationId,
+} from '../../common/middleware/correlation-id.middleware.js';
 import type { AuthenticatedUser } from '../../common/ports/user-read.port.js';
 import { ArticlesService } from './articles.service.js';
 import {
@@ -106,9 +111,16 @@ export class ArticlesController {
   @ApiOperation({ summary: 'Transition article status (draft -> published -> archived)' })
   public transitionStatus(
     @Param({ schema: IdParamSchema }) params: IdParam,
+    @CurrentUser() user: AuthenticatedUser,
     @Body({ schema: TransitionArticleStatusRequestSchema }) body: TransitionArticleStatusRequest,
+    @Req() request: RequestWithCorrelationId,
   ): Promise<ArticleResponse> {
-    return this.articlesService.transitionStatus(params.id, body);
+    return this.articlesService.transitionStatus(
+      params.id,
+      body,
+      user,
+      extractCorrelationId(request),
+    );
   }
 
   @Roles(...ROLE_GROUPS.EDITORIAL)
@@ -119,7 +131,9 @@ export class ArticlesController {
   @ApiOperation({ summary: 'Soft-delete an article' })
   public deleteById(
     @Param({ schema: IdParamSchema }) params: IdParam,
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() request: RequestWithCorrelationId,
   ): Promise<{ readonly deleted: true; readonly id: number }> {
-    return this.articlesService.deleteById(params.id);
+    return this.articlesService.deleteById(params.id, user, extractCorrelationId(request));
   }
 }

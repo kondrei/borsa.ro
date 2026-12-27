@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { OAUTH_PROVIDER, OAUTH_PROVIDERS, USER_STATUS, USER_STATUSES } from './enums.js';
+import { OAUTH_PROVIDER, OAUTH_PROVIDERS, USER_ROLE, USER_STATUS, USER_STATUSES } from './enums.js';
 import { EntityIdParamSchema, EntityIdSchema } from './id-param.schema.js';
 import { UserRoleSchema } from './role.schema.js';
 
@@ -115,3 +115,27 @@ export const OAuthProviderStatusResponseSchema = z.strictObject({
   configured: z.boolean(),
 });
 export type OAuthProviderStatusResponse = z.infer<typeof OAuthProviderStatusResponseSchema>;
+
+export const ASSIGNABLE_USER_ROLES = [
+  USER_ROLE.MEMBER,
+  USER_ROLE.CONTRIBUTOR,
+  USER_ROLE.BUSINESS_OWNER,
+  USER_ROLE.MODERATOR,
+  USER_ROLE.ADMIN,
+] as const;
+
+export const AssignableUserRoleSchema = z.enum(ASSIGNABLE_USER_ROLES);
+export type AssignableUserRole = z.infer<typeof AssignableUserRoleSchema>;
+
+export const UpdateUserRoleRequestSchema = z.strictObject({
+  role: AssignableUserRoleSchema,
+  reason: z.string().trim().min(3).max(500).nullable().optional(),
+});
+export type UpdateUserRoleRequest = z.infer<typeof UpdateUserRoleRequestSchema>;
+
+export const UpdateUserRoleResponseSchema = z.strictObject({
+  user: AuthUserResponseSchema,
+  previousRole: UserRoleSchema,
+  revokedSessionsCount: z.number().int().min(0),
+});
+export type UpdateUserRoleResponse = z.infer<typeof UpdateUserRoleResponseSchema>;

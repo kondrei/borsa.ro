@@ -10,9 +10,14 @@ import {
   Patch,
   Post,
   Query,
+  Req,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CheckPolicies, CurrentUser, Public, Roles } from '../../common/decorators/index.js';
+import {
+  extractCorrelationId,
+  type RequestWithCorrelationId,
+} from '../../common/middleware/correlation-id.middleware.js';
 import type { AuthenticatedUser } from '../../common/ports/user-read.port.js';
 import {
   type CreateEventRequest,
@@ -121,9 +126,16 @@ export class EventsController {
   })
   public transitionStatus(
     @Param({ schema: IdParamSchema }) params: IdParam,
+    @CurrentUser() user: AuthenticatedUser,
     @Body({ schema: TransitionEventStatusRequestSchema }) body: TransitionEventStatusRequest,
+    @Req() request: RequestWithCorrelationId,
   ): Promise<EventResponse> {
-    return this.eventsService.transitionStatus(params.id, body);
+    return this.eventsService.transitionStatus(
+      params.id,
+      body,
+      user,
+      extractCorrelationId(request),
+    );
   }
 
   @CheckPolicies(EventOwnershipPolicy)
@@ -133,7 +145,9 @@ export class EventsController {
   @ApiOperation({ summary: 'Soft-delete an event (organizer or moderation access)' })
   public deleteById(
     @Param({ schema: IdParamSchema }) params: IdParam,
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() request: RequestWithCorrelationId,
   ): Promise<DeleteEventResponse> {
-    return this.eventsService.deleteById(params.id);
+    return this.eventsService.deleteById(params.id, user, extractCorrelationId(request));
   }
 }

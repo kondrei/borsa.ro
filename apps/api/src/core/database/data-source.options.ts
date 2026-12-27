@@ -12,9 +12,13 @@ import { BusinessListingEntity } from '../../modules/directory/entities/business
 import { BusinessTranslationEntity } from '../../modules/directory/entities/business-translation.entity.js';
 import { PlaceEntity } from '../../modules/directory/entities/place.entity.js';
 import { ConditionSnapshotEntity } from '../../modules/conditions/entities/condition-snapshot.entity.js';
+import { CommunityPostEntity } from '../../modules/community/entities/community-post.entity.js';
 import { EventTranslationEntity } from '../../modules/events/entities/event-translation.entity.js';
 import { EventEntity } from '../../modules/events/entities/event.entity.js';
 import { MediaAssetEntity } from '../../modules/media/entities/media-asset.entity.js';
+import { AbuseReportEntity } from '../../modules/moderation/entities/abuse-report.entity.js';
+import { AuditLogEntity } from '../../modules/moderation/entities/audit-log.entity.js';
+import { ModerationDecisionEntity } from '../../modules/moderation/entities/moderation-decision.entity.js';
 import { NewsletterPreferenceEntity } from '../../modules/newsletter/entities/newsletter-preference.entity.js';
 import { SubscriberEntity } from '../../modules/newsletter/entities/subscriber.entity.js';
 import { BaselineSystemMetadata1700000000000 } from './migrations/1700000000000-baseline-system-metadata.js';
@@ -23,6 +27,7 @@ import { CreateContentAndMediaTables1700000002000 } from './migrations/170000000
 import { CreateDirectoryTables1700000003000 } from './migrations/1700000003000-create-directory-tables.js';
 import { CreateEventsAndConditionsTables1700000004000 } from './migrations/1700000004000-create-events-and-conditions-tables.js';
 import { CreateSearchIndexesAndNewsletterTables1700000005000 } from './migrations/1700000005000-create-search-indexes-and-newsletter-tables.js';
+import { CreateCommunityAndModerationTables1700000006000 } from './migrations/1700000006000-create-community-and-moderation-tables.js';
 import { SystemMetadataEntity } from './seeds/system-metadata.entity.js';
 
 export const DATABASE_ENTITIES = [
@@ -45,6 +50,10 @@ export const DATABASE_ENTITIES = [
   ConditionSnapshotEntity,
   SubscriberEntity,
   NewsletterPreferenceEntity,
+  CommunityPostEntity,
+  ModerationDecisionEntity,
+  AbuseReportEntity,
+  AuditLogEntity,
 ] as const;
 export const DATABASE_MIGRATIONS = [
   BaselineSystemMetadata1700000000000,
@@ -53,6 +62,7 @@ export const DATABASE_MIGRATIONS = [
   CreateDirectoryTables1700000003000,
   CreateEventsAndConditionsTables1700000004000,
   CreateSearchIndexesAndNewsletterTables1700000005000,
+  CreateCommunityAndModerationTables1700000006000,
 ] as const;
 
 export function buildDataSourceOptions(env: {

@@ -1,6 +1,8 @@
 import { ForbiddenException, UnauthorizedException } from '@nestjs/common';
+import type { EventEmitter2 } from '@nestjs/event-emitter';
 import type { DataSource, EntityManager } from 'typeorm';
 import { describe, expect, it, vi } from 'vitest';
+import { DOMAIN_EVENT } from '../../src/common/events/domain-events.js';
 import { AppConfigService } from '../../src/core/config/app-config.service.js';
 import { parseEnv } from '../../src/core/config/env.schema.js';
 import { AuthMapper } from '../../src/modules/auth/auth.mapper.js';
@@ -88,6 +90,10 @@ describe('AuthService (unit)', () => {
       ),
     } as unknown as DataSource;
 
+    const eventEmitter = {
+      emitAsync: vi.fn().mockResolvedValue([]),
+    } as unknown as EventEmitter2;
+
     const service = new AuthService(
       dataSource,
       {} as UserRepository,
@@ -97,6 +103,7 @@ describe('AuthService (unit)', () => {
       tokenService,
       new AuthMapper(),
       new OAuthStrategyRegistry([new GoogleOAuthStrategy(), new FacebookOAuthStrategy()]),
+      eventEmitter,
     );
 
     const result = await service.refresh(
@@ -151,6 +158,10 @@ describe('AuthService (unit)', () => {
       ),
     } as unknown as DataSource;
 
+    const eventEmitter = {
+      emitAsync: vi.fn().mockResolvedValue([]),
+    } as unknown as EventEmitter2;
+
     const service = new AuthService(
       dataSource,
       {} as UserRepository,
@@ -160,12 +171,13 @@ describe('AuthService (unit)', () => {
       tokenService,
       new AuthMapper(),
       new OAuthStrategyRegistry([new GoogleOAuthStrategy(), new FacebookOAuthStrategy()]),
+      eventEmitter,
     );
 
     await expect(
       service.refresh(
         { refreshToken: rawRefreshToken },
-        { ipAddress: '127.0.0.1', userAgent: 'Vitest' },
+        { ipAddress: '127.0.0.1', userAgent: 'Vitest', correlationId: 'req-reuse-1' },
       ),
     ).rejects.toThrow(UnauthorizedException);
 
@@ -174,6 +186,17 @@ describe('AuthService (unit)', () => {
       'reuse_detected',
       expect.any(Date),
       expect.anything(),
+    );
+    expect(eventEmitter.emitAsync).toHaveBeenCalledWith(
+      DOMAIN_EVENT.AUDIT_LOG_RECORD,
+      expect.objectContaining({
+        actorId: user.id,
+        actorRole: user.role,
+        action: DOMAIN_EVENT.AUTH_REFRESH_REUSE_DETECTED,
+        targetType: 'user_session',
+        targetId: alreadyRotatedSession.id,
+        correlationId: 'req-reuse-1',
+      }),
     );
   });
 
@@ -186,6 +209,10 @@ describe('AuthService (unit)', () => {
       findByEmail: vi.fn().mockResolvedValue(suspendedUser),
     } as unknown as UserRepository;
 
+    const eventEmitter = {
+      emitAsync: vi.fn().mockResolvedValue([]),
+    } as unknown as EventEmitter2;
+
     const service = new AuthService(
       {} as DataSource,
       userRepo,
@@ -195,6 +222,7 @@ describe('AuthService (unit)', () => {
       new TokenService(createConfigService()),
       new AuthMapper(),
       new OAuthStrategyRegistry([new GoogleOAuthStrategy(), new FacebookOAuthStrategy()]),
+      eventEmitter,
     );
 
     await expect(

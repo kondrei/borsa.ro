@@ -7,9 +7,14 @@ import {
   HttpStatus,
   Param,
   Post,
+  Req,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CheckPolicies, CurrentUser } from '../../common/decorators/index.js';
+import {
+  extractCorrelationId,
+  type RequestWithCorrelationId,
+} from '../../common/middleware/correlation-id.middleware.js';
 import type { AuthenticatedUser } from '../../common/ports/user-read.port.js';
 import {
   type ConfirmMediaUploadRequest,
@@ -65,7 +70,9 @@ export class MediaController {
   @ApiOperation({ summary: 'Soft-delete a media asset and remove its storage object' })
   public deleteById(
     @Param({ schema: IdParamSchema }) params: IdParam,
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() request: RequestWithCorrelationId,
   ): Promise<DeleteMediaAssetResponse> {
-    return this.mediaService.deleteById(params.id);
+    return this.mediaService.deleteById(params.id, user, extractCorrelationId(request));
   }
 }

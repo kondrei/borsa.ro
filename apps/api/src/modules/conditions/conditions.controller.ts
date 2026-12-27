@@ -10,9 +10,14 @@ import {
   Param,
   Post,
   Put,
+  Req,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CurrentUser, Public, Roles } from '../../common/decorators/index.js';
+import {
+  extractCorrelationId,
+  type RequestWithCorrelationId,
+} from '../../common/middleware/correlation-id.middleware.js';
 import type { AuthenticatedUser } from '../../common/ports/user-read.port.js';
 import {
   type ConditionKindParam,
@@ -72,8 +77,15 @@ export class ConditionsController {
     @Param({ schema: ConditionKindParamSchema }) params: ConditionKindParam,
     @CurrentUser() user: AuthenticatedUser,
     @Body({ schema: OverrideConditionRequestSchema }) body: OverrideConditionRequest,
+    @Req() request: RequestWithCorrelationId,
   ): Promise<ConditionSnapshotResponse> {
-    return this.conditionsService.setManualOverride(params.kind, user, body);
+    return this.conditionsService.setManualOverride(
+      params.kind,
+      user,
+      body,
+      new Date(),
+      extractCorrelationId(request),
+    );
   }
 
   @Roles(...ROLE_GROUPS.ADMIN_ONLY)
@@ -83,7 +95,14 @@ export class ConditionsController {
   @ApiOperation({ summary: 'Clear an admin manual override and refresh from upstream' })
   public clearManualOverride(
     @Param({ schema: ConditionKindParamSchema }) params: ConditionKindParam,
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() request: RequestWithCorrelationId,
   ): Promise<ConditionSnapshotResponse> {
-    return this.conditionsService.clearManualOverride(params.kind);
+    return this.conditionsService.clearManualOverride(
+      params.kind,
+      user,
+      new Date(),
+      extractCorrelationId(request),
+    );
   }
 }

@@ -12,11 +12,11 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
 import type { Request } from 'express';
+import { CheckPolicies, CurrentUser, Public } from '../../common/decorators/index.js';
 import {
-  CheckPolicies,
-  CurrentUser,
-  Public,
-} from '../../common/decorators/index.js';
+  extractCorrelationId,
+  type RequestWithCorrelationId,
+} from '../../common/middleware/correlation-id.middleware.js';
 import type { AuthenticatedUser } from '../../common/ports/user-read.port.js';
 import {
   type AuthResponse,
@@ -45,7 +45,7 @@ import {
 import { AuthService } from './auth.service.js';
 import { SessionOwnershipPolicy } from './policies/session-ownership.policy.js';
 
-function extractRequestMetadata(request: Request): RequestMetadata {
+function extractRequestMetadata(request: RequestWithCorrelationId): RequestMetadata {
   const forwardedIp = request.ips[0];
   const rawIp = forwardedIp ?? request.ip ?? request.socket.remoteAddress ?? null;
   const rawUserAgent = request.header('user-agent') ?? null;
@@ -53,6 +53,7 @@ function extractRequestMetadata(request: Request): RequestMetadata {
   return {
     ipAddress: rawIp ? rawIp.slice(0, 64) : null,
     userAgent: rawUserAgent ? rawUserAgent.slice(0, 512) : null,
+    correlationId: extractCorrelationId(request),
   };
 }
 
@@ -111,8 +112,11 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Revoke all active sessions for the current user' })
-  public logoutAll(@CurrentUser() user: AuthenticatedUser): Promise<LogoutResponse> {
-    return this.authService.logoutAll(user);
+  public logoutAll(
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() request: RequestWithCorrelationId,
+  ): Promise<LogoutResponse> {
+    return this.authService.logoutAll(user, extractCorrelationId(request));
   }
 
   @SkipThrottle({ auth: true })
@@ -127,9 +131,7 @@ export class AuthController {
   @Get('sessions')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'List active sessions for the authenticated user' })
-  public listSessions(
-    @CurrentUser() user: AuthenticatedUser,
-  ): Promise<AuthSessionListResponse> {
+  public listSessions(@CurrentUser() user: AuthenticatedUser): Promise<AuthSessionListResponse> {
     return this.authService.listSessions(user);
   }
 
@@ -141,8 +143,10 @@ export class AuthController {
   @ApiOperation({ summary: 'Revoke a specific session owned by the user (or admin)' })
   public revokeSession(
     @Param({ schema: RevokeSessionParamSchema }) params: RevokeSessionParam,
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() request: RequestWithCorrelationId,
   ): Promise<LogoutResponse> {
-    return this.authService.revokeSession(params.sessionId);
+    return this.authService.revokeSession(params.sessionId, user, extractCorrelationId(request));
   }
 
   @Public()
@@ -180,7 +184,13 @@ export class AuthController {
     @CurrentUser() user: AuthenticatedUser,
     @Param({ schema: OAuthProviderParamSchema }) params: OAuthProviderParam,
     @Body({ schema: OAuthLinkRequestSchema }) body: OAuthLinkRequest,
+    @Req() request: RequestWithCorrelationId,
   ): Promise<OAuthProviderStatusResponse> {
-    return this.authService.linkOAuthAccount(user, params.provider, body);
+    return this.authService.linkOAuthAccount(
+      user,
+      params.provider,
+      body,
+      extractCorrelationId(request),
+    );
   }
 }

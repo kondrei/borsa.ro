@@ -6,7 +6,9 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { DataSource } from 'typeorm';
+import { type AuditLogEventPayload, DOMAIN_EVENT } from '../../common/events/domain-events.js';
 import {
   createPaginatedResult,
   type PaginatedResult,
@@ -29,8 +31,7 @@ import { DirectoryMapper } from './directory.mapper.js';
 import { BusinessClaimRequestRepository } from './repositories/business-claim-request.repository.js';
 import { BusinessListingRepository } from './repositories/business-listing.repository.js';
 
-const AUTO_REJECTED_COMPETING_CLAIM_NOTE =
-  'Listing claimed by another verified owner.';
+const AUTO_REJECTED_COMPETING_CLAIM_NOTE = 'Listing claimed by another verified owner.';
 
 @Injectable()
 export class BusinessClaimsService {
@@ -42,11 +43,13 @@ export class BusinessClaimsService {
     @Inject(MEDIA_READ_PORT) private readonly mediaReadPort: MediaReadPort,
     @Inject(USER_ROLE_PROMOTION_PORT)
     private readonly userRolePromotionPort: UserRolePromotionPort,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   public async create(
     claimant: AuthenticatedUser,
     input: CreateBusinessClaimRequest,
+    correlationId: string | null = null,
   ): Promise<BusinessClaimResponse> {
     if (input.evidenceMediaId !== undefined && input.evidenceMediaId !== null) {
       const mediaExists = await this.mediaReadPort.existsById(input.evidenceMediaId);
@@ -79,6 +82,19 @@ export class BusinessClaimsService {
       claimantUserId: claimant.id,
       evidenceNote: input.evidenceNote,
       evidenceMediaId: input.evidenceMediaId ?? null,
+    });
+
+    await this.emitAudit({
+      actorId: claimant.id,
+      actorRole: claimant.role,
+      action: DOMAIN_EVENT.BUSINESS_CLAIM_CREATED,
+      targetType: 'business_claim',
+      targetId: created.id,
+      correlationId,
+      metadata: {
+        businessListingId: listing.id,
+      },
+      occurredAt: new Date(),
     });
 
     return this.mapper.toBusinessClaimResponse(created);
@@ -114,7 +130,9 @@ export class BusinessClaimsService {
     claimId: number,
     reviewer: AuthenticatedUser,
     input: ReviewBusinessClaimRequest,
+    correlationId: string | null = null,
   ): Promise<BusinessClaimResponse> {
+    const now = new Date();
     const updated = await this.dataSource.transaction(async (manager) => {
       const claim = await this.claimRepository.findById(claimId, manager);
       if (!claim) {
@@ -122,8 +140,6 @@ export class BusinessClaimsService {
       }
 
       assertBusinessClaimStatusTransition(claim.status, input.decision);
-
-      const now = new Date();
 
       if (input.decision === BUSINESS_CLAIM_STATUS.APPROVED) {
         const listing = await this.businessListingRepository.findById(
@@ -142,10 +158,7 @@ export class BusinessClaimsService {
         listing.isVerified = true;
         await this.businessListingRepository.save(listing, manager);
 
-        await this.userRolePromotionPort.promoteToBusinessOwner(
-          claim.claimantUserId,
-          manager,
-        );
+        await this.userRolePromotionPort.promoteToBusinessOwner(claim.claimantUserId, manager);
 
         await this.claimRepository.rejectOtherPendingClaims(
           listing.id,
@@ -165,10 +178,30 @@ export class BusinessClaimsService {
       return this.claimRepository.save(claim, manager);
     });
 
+    await this.emitAudit({
+      actorId: reviewer.id,
+      actorRole: reviewer.role,
+      action: DOMAIN_EVENT.BUSINESS_CLAIM_REVIEWED,
+      targetType: 'business_claim',
+      targetId: updated.id,
+      correlationId,
+      metadata: {
+        businessListingId: updated.businessListingId,
+        claimantUserId: updated.claimantUserId,
+        decision: input.decision,
+        reviewNote: updated.reviewNote,
+      },
+      occurredAt: now,
+    });
+
     return this.mapper.toBusinessClaimResponse(updated);
   }
 
-  public async withdraw(claimId: number): Promise<BusinessClaimResponse> {
+  public async withdraw(
+    claimId: number,
+    actor: AuthenticatedUser,
+    correlationId: string | null = null,
+  ): Promise<BusinessClaimResponse> {
     const claim = await this.claimRepository.findById(claimId);
     if (!claim) {
       throw new NotFoundException('Business claim request not found.');
@@ -178,6 +211,24 @@ export class BusinessClaimsService {
 
     claim.status = BUSINESS_CLAIM_STATUS.WITHDRAWN;
     const saved = await this.claimRepository.save(claim);
+
+    await this.emitAudit({
+      actorId: actor.id,
+      actorRole: actor.role,
+      action: DOMAIN_EVENT.BUSINESS_CLAIM_WITHDRAWN,
+      targetType: 'business_claim',
+      targetId: saved.id,
+      correlationId,
+      metadata: {
+        businessListingId: saved.businessListingId,
+      },
+      occurredAt: new Date(),
+    });
+
     return this.mapper.toBusinessClaimResponse(saved);
+  }
+
+  private async emitAudit(payload: AuditLogEventPayload): Promise<void> {
+    await this.eventEmitter.emitAsync(DOMAIN_EVENT.AUDIT_LOG_RECORD, payload);
   }
 }
