@@ -29,6 +29,12 @@ export const DOMAIN_EVENT = {
   ABUSE_REPORT_CREATED: 'moderation.abuse_report.created',
   ABUSE_REPORT_REVIEWED: 'moderation.abuse_report.reviewed',
   USER_ROLE_CHANGED: 'user.role_changed',
+  BILLING_PLAN_CREATED: 'billing.plan.created',
+  BILLING_PLAN_UPDATED: 'billing.plan.updated',
+  BILLING_SUBSCRIPTION_CREATED: 'billing.subscription.created',
+  BILLING_SUBSCRIPTION_STATUS_CHANGED: 'billing.subscription.status_changed',
+  BILLING_SUBSCRIPTION_CANCELED: 'billing.subscription.canceled',
+  BILLING_WEBHOOK_PROCESSED: 'billing.webhook.processed',
 } as const;
 
 export type DomainEventName = (typeof DOMAIN_EVENT)[keyof typeof DOMAIN_EVENT];

@@ -24,7 +24,14 @@ export function configureApp(app: NestExpressApplication): void {
   app.enableCors(buildCorsOptions(config.corsOrigins));
   app.use(correlationIdMiddleware);
 
-  app.use(express.json({ limit: JSON_BODY_LIMIT }));
+  app.use(
+    express.json({
+      limit: JSON_BODY_LIMIT,
+      verify: (req, _res, buf) => {
+        (req as express.Request & { rawBody?: Buffer }).rawBody = Buffer.from(buf);
+      },
+    }),
+  );
   app.use(express.urlencoded({ extended: true, limit: JSON_BODY_LIMIT }));
 
   app.setGlobalPrefix('api/v1');

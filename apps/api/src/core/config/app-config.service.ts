@@ -187,4 +187,62 @@ export class AppConfigService {
   public get communityMonthlySmallAdLimit(): number {
     return this.env.COMMUNITY_MONTHLY_SMALL_AD_LIMIT;
   }
+
+  public get billingEnabled(): boolean {
+    return this.env.BILLING_ENABLED;
+  }
+
+  public get billingWebhooksEnabled(): boolean {
+    return this.env.BILLING_WEBHOOKS_ENABLED;
+  }
+
+  public get billingDefaultProvider(): AppEnv['BILLING_DEFAULT_PROVIDER'] {
+    return this.env.BILLING_DEFAULT_PROVIDER;
+  }
+
+  public get billingPublicBaseUrl(): string {
+    return this.env.BILLING_PUBLIC_BASE_URL;
+  }
+
+  public get billingStripeWebhookSecret(): string {
+    return this.env.BILLING_STRIPE_WEBHOOK_SECRET;
+  }
+
+  public get billingNetopiaWebhookSecret(): string {
+    return this.env.BILLING_NETOPIA_WEBHOOK_SECRET;
+  }
+
+  public get billingEuPlatescWebhookSecret(): string {
+    return this.env.BILLING_EUPLATESC_WEBHOOK_SECRET;
+  }
+
+  public get billingWebhookToleranceSeconds(): number {
+    return this.env.BILLING_WEBHOOK_TOLERANCE_SECONDS;
+  }
+
+  public get billingSupplier(): {
+    readonly legalName: string;
+    readonly cui: string;
+    readonly regCom: string;
+    readonly address: string;
+    readonly city: string;
+    readonly county: string;
+    readonly countryCode: string;
+    readonly iban: string;
+    readonly bankName: string;
+    readonly email: string;
+  } {
+    return {
+      legalName: this.env.BILLING_SUPPLIER_NAME,
+      cui: this.env.BILLING_SUPPLIER_CUI,
+      regCom: this.env.BILLING_SUPPLIER_REG_COM,
+      address: this.env.BILLING_SUPPLIER_ADDRESS,
+      city: this.env.BILLING_SUPPLIER_CITY,
+      county: this.env.BILLING_SUPPLIER_COUNTY,
+      countryCode: 'RO',
+      iban: this.env.BILLING_SUPPLIER_IBAN,
+      bankName: this.env.BILLING_SUPPLIER_BANK,
+      email: this.env.BILLING_SUPPLIER_EMAIL,
+    };
+  }
 }
