@@ -40,7 +40,7 @@ import { BillingService } from './billing.service.js';
 import { BillingFeatureGuard, RequireBillingFeature } from './guards/billing-feature.guard.js';
 import { SubscriptionOwnershipPolicy } from './policies/subscription-ownership.policy.js';
 
-@ApiTags('Billing')
+@ApiTags('billing')
 @Controller('billing')
 @UseGuards(BillingFeatureGuard)
 @RequireBillingFeature('billing')

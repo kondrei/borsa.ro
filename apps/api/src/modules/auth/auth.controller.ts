@@ -19,9 +19,17 @@ import {
 } from '../../common/middleware/correlation-id.middleware.js';
 import type { AuthenticatedUser } from '../../common/ports/user-read.port.js';
 import {
+  type AcceptInvitationRequest,
+  AcceptInvitationRequestSchema,
   type AuthResponse,
   type AuthSessionListResponse,
   type AuthUserResponse,
+  type ChangePasswordRequest,
+  ChangePasswordRequestSchema,
+  type ChangePasswordResponse,
+  type ForgotPasswordRequest,
+  ForgotPasswordRequestSchema,
+  type ForgotPasswordResponse,
   type LoginRequest,
   LoginRequestSchema,
   type LogoutRequest,
@@ -39,9 +47,17 @@ import {
   type RegisterRequest,
   RegisterRequestSchema,
   type RequestMetadata,
+  type ResendVerificationResponse,
+  type ResetPasswordRequest,
+  ResetPasswordRequestSchema,
+  type ResetPasswordResponse,
   type RevokeSessionParam,
   RevokeSessionParamSchema,
+  type VerifyEmailRequest,
+  VerifyEmailRequestSchema,
+  type VerifyEmailResponse,
 } from './auth.dto.js';
+import { AuthCredentialsService } from './auth-credentials.service.js';
 import { AuthService } from './auth.service.js';
 import { SessionOwnershipPolicy } from './policies/session-ownership.policy.js';
 
@@ -60,7 +76,10 @@ function extractRequestMetadata(request: RequestWithCorrelationId): RequestMetad
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
-  public constructor(private readonly authService: AuthService) {}
+  public constructor(
+    private readonly authService: AuthService,
+    private readonly authCredentialsService: AuthCredentialsService,
+  ) {}
 
   @Public()
   @Post('register')
@@ -192,5 +211,77 @@ export class AuthController {
       body,
       extractCorrelationId(request),
     );
+  }
+
+  @Post('change-password')
+  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Change current password and revoke all other active sessions transactionally',
+  })
+  public changePassword(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body({ schema: ChangePasswordRequestSchema }) body: ChangePasswordRequest,
+    @Req() request: RequestWithCorrelationId,
+  ): Promise<ChangePasswordResponse> {
+    return this.authCredentialsService.changePassword(user, body, extractCorrelationId(request));
+  }
+
+  @Public()
+  @Post('forgot-password')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Request a single-use password reset email (enumeration-safe)',
+  })
+  public forgotPassword(
+    @Body({ schema: ForgotPasswordRequestSchema }) body: ForgotPasswordRequest,
+    @Req() request: RequestWithCorrelationId,
+  ): Promise<ForgotPasswordResponse> {
+    return this.authCredentialsService.forgotPassword(body, extractCorrelationId(request));
+  }
+
+  @Public()
+  @Post('reset-password')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Reset password using a single-use token and revoke all active sessions',
+  })
+  public resetPassword(
+    @Body({ schema: ResetPasswordRequestSchema }) body: ResetPasswordRequest,
+    @Req() request: RequestWithCorrelationId,
+  ): Promise<ResetPasswordResponse> {
+    return this.authCredentialsService.resetPassword(body, extractCorrelationId(request));
+  }
+
+  @Public()
+  @Post('verify-email')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Verify account email address using a single-use token' })
+  public verifyEmail(
+    @Body({ schema: VerifyEmailRequestSchema }) body: VerifyEmailRequest,
+    @Req() request: RequestWithCorrelationId,
+  ): Promise<VerifyEmailResponse> {
+    return this.authCredentialsService.verifyEmail(body, extractCorrelationId(request));
+  }
+
+  @Post('resend-verification')
+  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Re-issue an email verification token for the authenticated user' })
+  public resendVerification(
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<ResendVerificationResponse> {
+    return this.authCredentialsService.resendVerification(user);
+  }
+
+  @Public()
+  @Post('accept-invitation')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Accept an admin invitation token and activate the account' })
+  public acceptInvitation(
+    @Body({ schema: AcceptInvitationRequestSchema }) body: AcceptInvitationRequest,
+    @Req() request: Request,
+  ): Promise<AuthResponse> {
+    return this.authCredentialsService.acceptInvitation(body, extractRequestMetadata(request));
   }
 }

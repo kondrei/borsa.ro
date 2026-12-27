@@ -39,7 +39,7 @@ import type { PaginatedResult } from '../../common/pagination/paginated-result.j
 import type { AuthenticatedUser } from '../../common/ports/user-read.port.js';
 import { BillingService } from './billing.service.js';
 
-@ApiTags('Admin Billing')
+@ApiTags('admin billing')
 @ApiBearerAuth()
 @Roles(USER_ROLE.ADMIN)
 @Controller('admin/billing')

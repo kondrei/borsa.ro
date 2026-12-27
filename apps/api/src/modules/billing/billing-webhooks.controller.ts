@@ -29,7 +29,7 @@ interface RequestWithRawBody extends RequestWithCorrelationId {
   readonly rawBody?: Buffer;
 }
 
-@ApiTags('Billing Webhooks')
+@ApiTags('billing webhooks')
 @Controller('billing/webhooks')
 @UseGuards(BillingFeatureGuard)
 @RequireBillingFeature('webhooks')

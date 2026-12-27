@@ -100,6 +100,22 @@ export class AppConfigService {
     return this.env.JWT_REFRESH_TTL_SECONDS;
   }
 
+  public get authPublicBaseUrl(): string {
+    return this.env.AUTH_PUBLIC_BASE_URL;
+  }
+
+  public get authPasswordResetTtlSeconds(): number {
+    return this.env.AUTH_PASSWORD_RESET_TTL_SECONDS;
+  }
+
+  public get authEmailVerificationTtlSeconds(): number {
+    return this.env.AUTH_EMAIL_VERIFICATION_TTL_SECONDS;
+  }
+
+  public get authAdminInviteTtlSeconds(): number {
+    return this.env.AUTH_ADMIN_INVITE_TTL_SECONDS;
+  }
+
   public get mediaStorageProvider(): AppEnv['MEDIA_STORAGE_PROVIDER'] {
     return this.env.MEDIA_STORAGE_PROVIDER;
   }

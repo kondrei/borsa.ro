@@ -1,4 +1,10 @@
-import { USER_ROLE, USER_STATUS, type UserRole, type UserStatus } from '@borsa/shared';
+import {
+  type ListAdminUsersQuery,
+  USER_ROLE,
+  USER_STATUS,
+  type UserRole,
+  type UserStatus,
+} from '@borsa/shared';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { EntityManager, Repository } from 'typeorm';
@@ -97,5 +103,134 @@ export class UserRepository {
       .execute();
 
     return (result.affected ?? 0) > 0;
+  }
+
+  public async updateDisplayName(
+    userId: number,
+    displayName: string,
+    manager?: EntityManager,
+  ): Promise<boolean> {
+    const result = await this.repo(manager)
+      .createQueryBuilder()
+      .update(UserEntity)
+      .set({ displayName: displayName.trim() })
+      .where('id = :userId', { userId })
+      .andWhere('deleted_at IS NULL')
+      .execute();
+
+    return (result.affected ?? 0) > 0;
+  }
+
+  public async updatePasswordHash(
+    userId: number,
+    passwordHash: string,
+    manager?: EntityManager,
+  ): Promise<boolean> {
+    const result = await this.repo(manager)
+      .createQueryBuilder()
+      .update(UserEntity)
+      .set({ passwordHash })
+      .where('id = :userId', { userId })
+      .andWhere('deleted_at IS NULL')
+      .execute();
+
+    return (result.affected ?? 0) > 0;
+  }
+
+  public async markEmailVerified(
+    userId: number,
+    verifiedAt: Date,
+    activatePending: boolean,
+    manager?: EntityManager,
+  ): Promise<boolean> {
+    const updates: Partial<UserEntity> = activatePending
+      ? { emailVerifiedAt: verifiedAt, status: USER_STATUS.ACTIVE }
+      : { emailVerifiedAt: verifiedAt };
+
+    const result = await this.repo(manager)
+      .createQueryBuilder()
+      .update(UserEntity)
+      .set(updates)
+      .where('id = :userId', { userId })
+      .andWhere('deleted_at IS NULL')
+      .execute();
+
+    return (result.affected ?? 0) > 0;
+  }
+
+  public async updateStatus(
+    userId: number,
+    status: UserStatus,
+    manager?: EntityManager,
+  ): Promise<boolean> {
+    const result = await this.repo(manager)
+      .createQueryBuilder()
+      .update(UserEntity)
+      .set({ status })
+      .where('id = :userId', { userId })
+      .andWhere('deleted_at IS NULL')
+      .execute();
+
+    return (result.affected ?? 0) > 0;
+  }
+
+  public async activateInvitedUser(
+    userId: number,
+    input: {
+      readonly passwordHash: string;
+      readonly displayName: string;
+      readonly verifiedAt: Date;
+    },
+    manager?: EntityManager,
+  ): Promise<boolean> {
+    const result = await this.repo(manager)
+      .createQueryBuilder()
+      .update(UserEntity)
+      .set({
+        passwordHash: input.passwordHash,
+        displayName: input.displayName.trim(),
+        emailVerifiedAt: input.verifiedAt,
+        status: USER_STATUS.ACTIVE,
+        lastLoginAt: input.verifiedAt,
+      })
+      .where('id = :userId', { userId })
+      .andWhere('deleted_at IS NULL')
+      .execute();
+
+    return (result.affected ?? 0) > 0;
+  }
+
+  public async findPaginatedAdmin(
+    query: ListAdminUsersQuery,
+    manager?: EntityManager,
+  ): Promise<{ readonly items: UserEntity[]; readonly total: number }> {
+    const qb = this.repo(manager).createQueryBuilder('user');
+
+    if (query.role) {
+      qb.andWhere('user.role = :role', { role: query.role });
+    }
+
+    if (query.status) {
+      qb.andWhere('user.status = :status', { status: query.status });
+    }
+
+    if (query.search) {
+      const escaped = query.search.replace(/[%_\\]/g, '\\$&');
+      const pattern = `%${escaped}%`;
+      qb.andWhere(
+        "(user.email ILIKE :pattern ESCAPE '\\' OR user.display_name ILIKE :pattern ESCAPE '\\')",
+        {
+          pattern,
+        },
+      );
+    }
+
+    qb.orderBy('user.createdAt', 'DESC')
+      .addOrderBy('user.id', 'DESC')
+      .skip((query.page - 1) * query.limit)
+      .take(query.limit);
+
+    const [items, total] = await qb.getManyAndCount();
+    return { items, total };
   }
 }

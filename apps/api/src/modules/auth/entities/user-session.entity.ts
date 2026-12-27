@@ -15,7 +15,10 @@ export type SessionRevocationReason =
   | 'logout'
   | 'logout_all'
   | 'reuse_detected'
-  | 'revoked';
+  | 'revoked'
+  | 'password_changed'
+  | 'password_reset'
+  | 'account_suspended';
 
 @Entity({ name: 'user_sessions' })
 @Index('UQ_user_sessions_token_hash', ['tokenHash'], { unique: true })
