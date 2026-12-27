@@ -1,4 +1,4 @@
-import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { EntityIdParamSchema, EntityIdSchema, UserRoleSchema, type UserRole } from '@borsa/shared';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { jwtVerify, SignJWT } from 'jose';
@@ -95,6 +95,14 @@ export class TokenService implements AccessTokenVerifier {
 
   public hashRefreshToken(rawToken: string): string {
     return createHmac('sha256', this.config.jwtRefreshSecret).update(rawToken).digest('hex');
+  }
+
+  public generateActionToken(): string {
+    return randomBytes(32).toString('base64url');
+  }
+
+  public hashActionToken(rawToken: string): string {
+    return createHash('sha256').update(rawToken).digest('hex');
   }
 
   public compareTokenHashes(expectedHash: string, candidateHash: string): boolean {

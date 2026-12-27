@@ -160,4 +160,27 @@ export class UserSessionRepository {
 
     return result.affected ?? 0;
   }
+
+  public async revokeAllOtherForUser(
+    userId: number,
+    excludeSessionId: number,
+    reason: SessionRevocationReason,
+    revokedAt: Date,
+    manager?: EntityManager,
+  ): Promise<number> {
+    const result = await this.repo(manager)
+      .createQueryBuilder()
+      .update(UserSessionEntity)
+      .set({
+        revokedAt,
+        revokedReason: reason,
+      })
+      .where('user_id = :userId', { userId })
+      .andWhere('id != :excludeSessionId', { excludeSessionId })
+      .andWhere('revoked_at IS NULL')
+      .returning('id')
+      .execute();
+
+    return result.affected ?? 0;
+  }
 }

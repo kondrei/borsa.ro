@@ -41,6 +41,18 @@ export const OAUTH_PROVIDER = {
 
 export const OAUTH_PROVIDERS = [OAUTH_PROVIDER.GOOGLE, OAUTH_PROVIDER.FACEBOOK] as const;
 
+export const USER_ACTION_TOKEN_PURPOSE = {
+  EMAIL_VERIFICATION: 'email_verification',
+  PASSWORD_RESET: 'password_reset',
+  ADMIN_INVITE: 'admin_invite',
+} as const;
+
+export const USER_ACTION_TOKEN_PURPOSES = [
+  USER_ACTION_TOKEN_PURPOSE.EMAIL_VERIFICATION,
+  USER_ACTION_TOKEN_PURPOSE.PASSWORD_RESET,
+  USER_ACTION_TOKEN_PURPOSE.ADMIN_INVITE,
+] as const;
+
 export const CONTENT_LOCALE = {
   RO: 'ro',
   EN: 'en',

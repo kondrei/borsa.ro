@@ -107,6 +107,22 @@ export const EnvSchema = z.object({
   JWT_AUDIENCE: z.string().min(1).max(120).default('borsa.ro-api'),
   JWT_ACCESS_TTL_SECONDS: z.coerce.number().int().min(60).max(3600).default(900),
   JWT_REFRESH_TTL_SECONDS: z.coerce.number().int().min(300).max(2592000).default(604800),
+  AUTH_PUBLIC_BASE_URL: z.string().url().default('https://borsa.ro'),
+  AUTH_PASSWORD_RESET_TTL_SECONDS: z.coerce.number().int().min(300).max(86400).default(1800),
+  AUTH_EMAIL_VERIFICATION_TTL_SECONDS: z.coerce.number().int().min(300).max(604800).default(86400),
+  AUTH_ADMIN_INVITE_TTL_SECONDS: z.coerce.number().int().min(300).max(604800).default(259200),
+  BOOTSTRAP_ADMIN_EMAIL: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => (value && value.length > 0 ? value.toLowerCase() : undefined))
+    .pipe(z.email().optional()),
+  BOOTSTRAP_ADMIN_PASSWORD: z
+    .string()
+    .optional()
+    .transform((value) => (value && value.length > 0 ? value : undefined))
+    .pipe(z.string().min(10).max(128).optional()),
+  BOOTSTRAP_ADMIN_DISPLAY_NAME: z.string().trim().min(2).max(80).default('Borșa.ro Admin'),
   MEDIA_STORAGE_PROVIDER: MediaStorageProviderSchema.default(MEDIA_STORAGE_PROVIDER.MOCK),
   MEDIA_S3_BUCKET: z.string().min(1).max(128).default('borsa-media-local'),
   MEDIA_S3_REGION: z.string().min(1).max(64).default('eu-central-1'),
