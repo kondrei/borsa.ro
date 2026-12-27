@@ -52,13 +52,22 @@ export class BusinessListingRepository {
   }
 
   private translationRepo(manager?: EntityManager): Repository<BusinessTranslationEntity> {
-    return manager
-      ? manager.getRepository(BusinessTranslationEntity)
-      : this.translationRepository;
+    return manager ? manager.getRepository(BusinessTranslationEntity) : this.translationRepository;
   }
 
   public findById(id: number, manager?: EntityManager): Promise<BusinessListingEntity | null> {
     return this.repo(manager).findOneBy({ id });
+  }
+
+  public findByIdForUpdate(
+    id: number,
+    manager: EntityManager,
+  ): Promise<BusinessListingEntity | null> {
+    return this.repo(manager)
+      .createQueryBuilder('business')
+      .setLock('pessimistic_write')
+      .where('business.id = :id', { id })
+      .getOne();
   }
 
   public findByIdWithRelations(

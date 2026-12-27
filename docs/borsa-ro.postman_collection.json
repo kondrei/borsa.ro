@@ -1,0 +1,3686 @@
+{
+  "info": {
+    "name": "Borșa.ro API — Complete Suite (All 21 Tags / 110 Endpoints)",
+    "_postman_id": "7d8d3b20-5e7e-4b3b-9b1f-1c4f9b0a0002",
+    "description": "Complete Postman Collection v2.1 covering all 21 API tags and all 110 endpoints of Borșa.ro (`apps/api`).\n\nFor every CRUD resource, runs Create #1 → Soft-Delete #1 → Create #2 → Update/Publish and leaves both the soft-deleted #1 row (`deleted_at IS NOT NULL`) and active #2 row in PostgreSQL for inspection.\n\nSetup:\n1. Start local Postgres + API on `http://localhost:3001` (`npm run start:dev --workspace=apps/api`).\n2. Set `adminPassword` (and optionally `stripeWebhookSecret` if `BILLING_ENABLED=true` & `BILLING_WEBHOOKS_ENABLED=true`) in Postman Variables/Environment.\n3. Run Collection!",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@borsa.ro"
+    },
+    {
+      "key": "adminPassword",
+      "value": "adminPassword123!"
+    },
+    {
+      "key": "memberPassword",
+      "value": "DemoMemberPass123!"
+    },
+    {
+      "key": "memberNewPassword",
+      "value": "DemoMemberNewPass456!"
+    },
+    {
+      "key": "stripeWebhookSecret",
+      "value": ""
+    },
+    {
+      "key": "runId",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "memberEmail",
+      "value": ""
+    },
+    {
+      "key": "memberUserId",
+      "value": ""
+    },
+    {
+      "key": "memberToken",
+      "value": ""
+    },
+    {
+      "key": "memberRefreshToken",
+      "value": ""
+    },
+    {
+      "key": "memberSessionId",
+      "value": ""
+    },
+    {
+      "key": "moderatorEmail",
+      "value": ""
+    },
+    {
+      "key": "moderatorUserId",
+      "value": ""
+    },
+    {
+      "key": "moderatorToken",
+      "value": ""
+    },
+    {
+      "key": "claimantEmail",
+      "value": ""
+    },
+    {
+      "key": "claimantToken",
+      "value": ""
+    },
+    {
+      "key": "invitedEmail",
+      "value": ""
+    },
+    {
+      "key": "newsletterEmail",
+      "value": ""
+    },
+    {
+      "key": "media1Id",
+      "value": ""
+    },
+    {
+      "key": "media2Id",
+      "value": ""
+    },
+    {
+      "key": "category1Id",
+      "value": ""
+    },
+    {
+      "key": "category2Id",
+      "value": ""
+    },
+    {
+      "key": "tag1Id",
+      "value": ""
+    },
+    {
+      "key": "tag2Id",
+      "value": ""
+    },
+    {
+      "key": "article1Id",
+      "value": ""
+    },
+    {
+      "key": "article2Id",
+      "value": ""
+    },
+    {
+      "key": "article2Slug",
+      "value": ""
+    },
+    {
+      "key": "place1Id",
+      "value": ""
+    },
+    {
+      "key": "place2Id",
+      "value": ""
+    },
+    {
+      "key": "place2Slug",
+      "value": ""
+    },
+    {
+      "key": "business1Id",
+      "value": ""
+    },
+    {
+      "key": "business2Id",
+      "value": ""
+    },
+    {
+      "key": "business2Slug",
+      "value": ""
+    },
+    {
+      "key": "claim1Id",
+      "value": ""
+    },
+    {
+      "key": "claim2Id",
+      "value": ""
+    },
+    {
+      "key": "event1Id",
+      "value": ""
+    },
+    {
+      "key": "event2Id",
+      "value": ""
+    },
+    {
+      "key": "event2Slug",
+      "value": ""
+    },
+    {
+      "key": "post1Id",
+      "value": ""
+    },
+    {
+      "key": "post2Id",
+      "value": ""
+    },
+    {
+      "key": "abuseReportId",
+      "value": ""
+    },
+    {
+      "key": "planId",
+      "value": ""
+    },
+    {
+      "key": "subscriptionId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01. health",
+      "item": [
+        {
+          "name": "GET /api/v1/health (init runId & dummy emails)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const runId = String(Date.now());",
+                  "pm.collectionVariables.set('runId', runId);",
+                  "pm.collectionVariables.set('memberEmail', `demo.member.${runId}@borsa.ro`);",
+                  "pm.collectionVariables.set('moderatorEmail', `demo.mod.${runId}@borsa.ro`);",
+                  "pm.collectionVariables.set('claimantEmail', `demo.owner.${runId}@borsa.ro`);",
+                  "pm.collectionVariables.set('invitedEmail', `demo.invited.${runId}@borsa.ro`);",
+                  "pm.collectionVariables.set('newsletterEmail', `demo.sub.${runId}@borsa.ro`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Health is 200 ok', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().status).to.eql('ok');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. auth",
+      "item": [
+        {
+          "name": "POST /api/v1/auth/login (Bootstrap Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Admin login 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('adminToken', body.tokens.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/auth/register (Dummy Member)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Member registered 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('memberUserId', body.user.id);",
+                  "pm.collectionVariables.set('memberToken', body.tokens.accessToken);",
+                  "pm.collectionVariables.set('memberRefreshToken', body.tokens.refreshToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{memberEmail}}\",\n  \"password\": \"{{memberPassword}}\",\n  \"displayName\": \"Ion Borșeanul\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/auth/login (Dummy Member)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Member login 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('memberToken', body.tokens.accessToken);",
+                  "pm.collectionVariables.set('memberRefreshToken', body.tokens.refreshToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{memberEmail}}\",\n  \"password\": \"{{memberPassword}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/auth/me",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Auth me 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memberToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/me"
+          }
+        },
+        {
+          "name": "POST /api/v1/auth/refresh (Rotate Token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Refresh rotated 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('memberToken', body.tokens.accessToken);",
+                  "pm.collectionVariables.set('memberRefreshToken', body.tokens.refreshToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/refresh",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{memberRefreshToken}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/auth/sessions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Sessions listed 200', () => pm.response.to.have.status(200));",
+                  "const sessions = pm.response.json().sessions;",
+                  "const other = sessions.find((s) => !s.isCurrent) || sessions[0];",
+                  "if (other) pm.collectionVariables.set('memberSessionId', other.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memberToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/sessions"
+          }
+        },
+        {
+          "name": "DELETE /api/v1/auth/sessions/:sessionId",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Session revoked 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memberToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/sessions/{{memberSessionId}}"
+          }
+        },
+        {
+          "name": "POST /api/v1/auth/change-password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Password changed 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memberToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/change-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"{{memberPassword}}\",\n  \"newPassword\": \"{{memberNewPassword}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/auth/login (With New Password)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Re-login 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('memberToken', body.tokens.accessToken);",
+                  "pm.collectionVariables.set('memberRefreshToken', body.tokens.refreshToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{memberEmail}}\",\n  \"password\": \"{{memberNewPassword}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/auth/resend-verification",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Verification resent 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memberToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/resend-verification"
+          }
+        },
+        {
+          "name": "POST /api/v1/auth/verify-email (Token Probe)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Invalid token rejected (400) or valid (200)', () => pm.expect(pm.response.code).to.be.oneOf([200, 400]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/verify-email",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"0123456789abcdef0123456789abcdef\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/auth/forgot-password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Forgot password accepted 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/forgot-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{memberEmail}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/auth/reset-password (Token Probe)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Invalid token rejected (400) or valid (200)', () => pm.expect(pm.response.code).to.be.oneOf([200, 400]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/reset-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"0123456789abcdef0123456789abcdef\",\n  \"newPassword\": \"ResetPassword123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/auth/accept-invitation (Token Probe)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Invalid token rejected (400) or valid (200)', () => pm.expect(pm.response.code).to.be.oneOf([200, 400]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/accept-invitation",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"0123456789abcdef0123456789abcdef\",\n  \"password\": \"InvitedUserPass123!\",\n  \"displayName\": \"Invited Demo User\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/auth/oauth/google/status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('OAuth status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/auth/oauth/google/status"
+          }
+        },
+        {
+          "name": "POST /api/v1/auth/oauth/google/callback (Stub)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('OAuth stub returns 501/503 when unconfigured or 200', () => pm.expect(pm.response.code).to.be.oneOf([200, 501, 503]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/oauth/google/callback",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"demo-oauth-code-123456\",\n  \"state\": \"demo-state-123456\",\n  \"redirectUri\": \"http://localhost:3000/auth/callback\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/auth/oauth/google/link (Stub)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('OAuth link stub returns 501/503 when unconfigured or 200', () => pm.expect(pm.response.code).to.be.oneOf([200, 501, 503]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memberToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/oauth/google/link",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"demo-oauth-link-code-123456\",\n  \"state\": \"demo-state-123456\",\n  \"redirectUri\": \"http://localhost:3000/auth/callback\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/auth/logout (Single Session)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Logout 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memberToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/logout",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{memberRefreshToken}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/auth/logout-all",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Logout all 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memberToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/logout-all"
+          }
+        },
+        {
+          "name": "POST /api/v1/auth/login (Restore Fresh Member Session)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Member restored 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('memberToken', body.tokens.accessToken);",
+                  "pm.collectionVariables.set('memberRefreshToken', body.tokens.refreshToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{memberEmail}}\",\n  \"password\": \"{{memberNewPassword}}\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. users",
+      "item": [
+        {
+          "name": "GET /api/v1/users/me",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Get profile 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memberToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/users/me"
+          }
+        },
+        {
+          "name": "PATCH /api/v1/users/me",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Profile updated 200', () => pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().displayName).to.eql('Ion Borșeanul Actualizat');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memberToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/users/me",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"displayName\": \"Ion Borșeanul Actualizat\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. admin-users & admin-invitations",
+      "item": [
+        {
+          "name": "POST /api/v1/auth/register (Dummy Moderator Candidate)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Moderator candidate registered 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('moderatorUserId', pm.response.json().user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{moderatorEmail}}\",\n  \"password\": \"{{memberPassword}}\",\n  \"displayName\": \"Maria Moderator\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/admin/users",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Admin users listed 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/users?page=1&limit=20"
+          }
+        },
+        {
+          "name": "PATCH /api/v1/admin/users/:id/role (Promote to Moderator)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Role updated 200', () => pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().user.role).to.eql('moderator');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/users/{{moderatorUserId}}/role",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"moderator\",\n  \"reason\": \"Postman full-suite test promotion\"\n}"
+            }
+          }
+        },
+        {
+          "name": "PATCH /api/v1/admin/users/:id/status (Suspend)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('User suspended 200', () => pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().user.status).to.eql('suspended');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/users/{{moderatorUserId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"suspended\",\n  \"reason\": \"Temporary test suspension\"\n}"
+            }
+          }
+        },
+        {
+          "name": "PATCH /api/v1/admin/users/:id/status (Reactivate)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('User reactivated 200', () => pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().user.status).to.eql('active');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/users/{{moderatorUserId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"active\",\n  \"reason\": \"Reactivated for moderation tests\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/auth/login (Promoted Moderator)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Moderator login 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('moderatorToken', pm.response.json().tokens.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{moderatorEmail}}\",\n  \"password\": \"{{memberPassword}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/admin/invitations",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Invitation created 201', () => pm.response.to.have.status(201));",
+                  "pm.expect(pm.response.json().user.status).to.eql('pending_verification');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/invitations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{invitedEmail}}\",\n  \"displayName\": \"Elena Contributor Invitat\",\n  \"role\": \"contributor\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05. newsletter",
+      "item": [
+        {
+          "name": "POST /api/v1/newsletter/subscribe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Subscribed 202', () => pm.response.to.have.status(202));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/newsletter/subscribe",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{newsletterEmail}}\",\n  \"locale\": \"ro\",\n  \"consentSource\": \"homepage_footer\",\n  \"consentAccepted\": true,\n  \"topics\": [\n    \"weekly_digest\",\n    \"events_weekend\"\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/newsletter/subscribers (Moderator)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Subscribers listed 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{moderatorToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/newsletter/subscribers?page=1&limit=20"
+          }
+        },
+        {
+          "name": "POST /api/v1/newsletter/confirm (Token Probe)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Token probe returns 404 for fake token or 200', () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/newsletter/confirm",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"0123456789abcdef0123456789abcdef\"\n}"
+            }
+          }
+        },
+        {
+          "name": "PATCH /api/v1/newsletter/preferences (Token Probe)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Token probe returns 404 for fake token or 200', () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/newsletter/preferences",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"0123456789abcdef0123456789abcdef\",\n  \"locale\": \"ro\",\n  \"preferences\": [\n    {\n      \"topic\": \"weekly_digest\",\n      \"enabled\": true\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/newsletter/unsubscribe (Token Probe)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Token probe returns 404 for fake token or 200', () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/newsletter/unsubscribe",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"0123456789abcdef0123456789abcdef\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/newsletter/unsubscribe (Token Probe)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Token probe returns 404 for fake token or 200', () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/newsletter/unsubscribe?token=0123456789abcdef0123456789abcdef"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06. media (Create #1 → Delete #1 → Create #2 & Confirm)",
+      "item": [
+        {
+          "name": "POST /api/v1/media/presign (#1 to delete)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Media #1 presigned 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('media1Id', pm.response.json().asset.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/media/presign",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"filename\": \"temp-photo.jpg\",\n  \"mimeType\": \"image/jpeg\",\n  \"sizeBytes\": 24576,\n  \"altText\": \"Temporary test image\"\n}"
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/v1/media/:id (Soft-Delete #1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Media #1 soft-deleted 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/media/{{media1Id}}"
+          }
+        },
+        {
+          "name": "POST /api/v1/media/presign (#2 kept in DB)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Media #2 presigned 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('media2Id', pm.response.json().asset.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/media/presign",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"filename\": \"cascada-cailor.jpg\",\n  \"mimeType\": \"image/jpeg\",\n  \"sizeBytes\": 102400,\n  \"altText\": \"Cascada Cailor Borșa\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/media/:id/confirm (#2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Media #2 confirmed 200', () => pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().status).to.eql('ready');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/media/{{media2Id}}/confirm",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"width\": 1920,\n  \"height\": 1080,\n  \"altText\": \"Cascada Cailor din Munții Rodnei\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/media/:id (#2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Media #2 fetched 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/media/{{media2Id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "07. categories (Create #1 → Delete #1 → Create #2 & Update)",
+      "item": [
+        {
+          "name": "POST /api/v1/categories (#1 to delete)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Category #1 created 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('category1Id', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slug\": \"cat-temp-{{runId}}\",\n  \"nameRo\": \"Categorie Temporară\",\n  \"sortOrder\": 99\n}"
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/v1/categories/:id (Soft-Delete #1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Category #1 deleted 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories/{{category1Id}}"
+          }
+        },
+        {
+          "name": "POST /api/v1/categories (#2 kept in DB)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Category #2 created 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('category2Id', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slug\": \"turism-{{runId}}\",\n  \"nameRo\": \"Turism Borșa\",\n  \"nameEn\": \"Borșa Tourism\",\n  \"descriptionRo\": \"Trasee montane și obiective turistice.\",\n  \"sortOrder\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "PATCH /api/v1/categories/:id (#2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Category #2 updated 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories/{{category2Id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nameRo\": \"Turism și Drumeții Borșa\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/categories",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Categories listed 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/categories"
+          }
+        }
+      ]
+    },
+    {
+      "name": "08. tags (Create #1 → Delete #1 → Create #2 & Update)",
+      "item": [
+        {
+          "name": "POST /api/v1/tags (#1 to delete)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Tag #1 created 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('tag1Id', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/tags",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slug\": \"tag-temp-{{runId}}\",\n  \"name\": \"Tag Temporar\"\n}"
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/v1/tags/:id (Soft-Delete #1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Tag #1 deleted 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/tags/{{tag1Id}}"
+          }
+        },
+        {
+          "name": "POST /api/v1/tags (#2 kept in DB)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Tag #2 created 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('tag2Id', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/tags",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slug\": \"muntii-rodnei-{{runId}}\",\n  \"name\": \"Munții Rodnei\"\n}"
+            }
+          }
+        },
+        {
+          "name": "PATCH /api/v1/tags/:id (#2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Tag #2 updated 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/tags/{{tag2Id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Munții Rodnei — Maramureș\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/tags",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Tags listed 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/tags"
+          }
+        }
+      ]
+    },
+    {
+      "name": "09. articles (Create #1 → Delete #1 → Create #2, Update & Publish)",
+      "item": [
+        {
+          "name": "POST /api/v1/articles (#1 to delete)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Article #1 created 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('article1Id', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/articles",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slug\": \"articol-temp-{{runId}}\",\n  \"categoryId\": {{category2Id}},\n  \"tagIds\": [{{tag2Id}}],\n  \"translations\": [\n    {\n      \"locale\": \"ro\",\n      \"title\": \"Articol temporar de șters\",\n      \"body\": \"Conținut temporar pentru testul soft-delete.\"\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/v1/articles/:id (Soft-Delete #1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Article #1 deleted 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/articles/{{article1Id}}"
+          }
+        },
+        {
+          "name": "POST /api/v1/articles (#2 kept in DB)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Article #2 created 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('article2Id', body.id);",
+                  "pm.collectionVariables.set('article2Slug', body.slug);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/articles",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slug\": \"cascada-cailor-{{runId}}\",\n  \"categoryId\": {{category2Id}},\n  \"coverMediaId\": {{media2Id}},\n  \"tagIds\": [{{tag2Id}}],\n  \"translations\": [\n    {\n      \"locale\": \"ro\",\n      \"title\": \"Cascada Cailor din Borșa — Ghid complet\",\n      \"excerpt\": \"Traseu, telescaun și sfaturi pentru vizitatori.\",\n      \"body\": \"Cascada Cailor din Munții Rodnei este una dintre cele mai frumoase atracții din Borșa, Maramureș.\"\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "PATCH /api/v1/articles/:id (Update #2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Article #2 updated 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/articles/{{article2Id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"translations\": [\n    {\n      \"locale\": \"ro\",\n      \"title\": \"Cascada Cailor din Borșa — Ghid Complet 2026\",\n      \"excerpt\": \"Traseu actualizat, telescaun și sfaturi pentru turiști.\",\n      \"body\": \"Cascada Cailor din Munții Rodnei este o destinație de neratat în Borșa, Maramureș.\"\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "PATCH /api/v1/articles/:id/status (Publish #2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Article #2 published 200', () => pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().status).to.eql('published');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/articles/{{article2Id}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"published\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/articles/:id (#2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Article #2 by id 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/articles/{{article2Id}}"
+          }
+        },
+        {
+          "name": "GET /api/v1/articles/by-slug/:slug (#2 Public)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Article #2 by slug 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/articles/by-slug/{{article2Slug}}?locale=ro"
+          }
+        },
+        {
+          "name": "GET /api/v1/articles (Public List)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Articles listed 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/articles?page=1&limit=20&locale=ro"
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. places (Create #1 → Delete #1 → Create #2 & Update)",
+      "item": [
+        {
+          "name": "POST /api/v1/places (#1 to delete)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Place #1 created 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('place1Id', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/places",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slug\": \"loc-temp-{{runId}}\",\n  \"category\": \"attraction\",\n  \"nameRo\": \"Loc Temporar Test\",\n  \"latitude\": 47.65,\n  \"longitude\": 24.66\n}"
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/v1/places/:id (Soft-Delete #1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Place #1 deleted 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/places/{{place1Id}}"
+          }
+        },
+        {
+          "name": "POST /api/v1/places (#2 kept in DB)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Place #2 created 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('place2Id', body.id);",
+                  "pm.collectionVariables.set('place2Slug', body.slug);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/places",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slug\": \"telegondola-borsa-{{runId}}\",\n  \"category\": \"ski\",\n  \"nameRo\": \"Telegondola Borșa\",\n  \"nameEn\": \"Borșa Gondola\",\n  \"descriptionRo\": \"Instalație modernă de transport pe cablu spre Pârtia Olimpică.\",\n  \"address\": \"Complex Turistic Borșa\",\n  \"latitude\": 47.6431,\n  \"longitude\": 24.8086,\n  \"elevationMeters\": 850\n}"
+            }
+          }
+        },
+        {
+          "name": "PATCH /api/v1/places/:id (Update #2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Place #2 updated 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/places/{{place2Id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"elevationMeters\": 860\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/places/:id (#2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Place #2 by id 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/places/{{place2Id}}"
+          }
+        },
+        {
+          "name": "GET /api/v1/places/by-slug/:slug (#2 Public)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Place #2 by slug 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/places/by-slug/{{place2Slug}}?locale=ro"
+          }
+        },
+        {
+          "name": "GET /api/v1/places (Public List)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Places listed 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/places?page=1&limit=20"
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. businesses (Create #1 → Delete #1 → Create #2, Moderate & Publish)",
+      "item": [
+        {
+          "name": "POST /api/v1/businesses (#1 to delete)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Business #1 created 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('business1Id', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slug\": \"pensiune-temp-{{runId}}\",\n  \"businessType\": \"accommodation\",\n  \"address\": \"Str. Temporară nr. 1, Borșa\",\n  \"latitude\": 47.655,\n  \"longitude\": 24.663,\n  \"translations\": [\n    {\n      \"locale\": \"ro\",\n      \"name\": \"Pensiune Temporară Test\",\n      \"description\": \"Pensiune de test care va fi ștearsă logic.\"\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/v1/businesses/:id (Soft-Delete #1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Business #1 deleted 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{business1Id}}"
+          }
+        },
+        {
+          "name": "POST /api/v1/businesses (#2 kept in DB)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Business #2 created 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('business2Id', body.id);",
+                  "pm.collectionVariables.set('business2Slug', body.slug);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slug\": \"pensiunea-pietrosul-{{runId}}\",\n  \"businessType\": \"accommodation\",\n  \"placeId\": {{place2Id}},\n  \"coverMediaId\": {{media2Id}},\n  \"address\": \"Str. Libertății nr. 120, Borșa\",\n  \"phone\": \"+40740111222\",\n  \"latitude\": 47.6561,\n  \"longitude\": 24.6645,\n  \"translations\": [\n    {\n      \"locale\": \"ro\",\n      \"name\": \"Pensiunea Pietrosul Borșa\",\n      \"shortDescription\": \"Cazare tradițională în Borșa, Maramureș.\",\n      \"description\": \"Pensiunea Pietrosul oferă camere confortabile și mic dejun tradițional maramureșean.\"\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "PATCH /api/v1/businesses/:id (Update #2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Business #2 updated 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{business2Id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"priceTier\": 2\n}"
+            }
+          }
+        },
+        {
+          "name": "PATCH /api/v1/businesses/:id/moderation (#2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Business #2 moderated 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{business2Id}}/moderation",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isFeatured\": true,\n  \"isVerified\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "PATCH /api/v1/businesses/:id/status (Publish #2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Business #2 published 200', () => pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().status).to.eql('published');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{business2Id}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"published\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/businesses/:id (#2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Business #2 by id 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{business2Id}}"
+          }
+        },
+        {
+          "name": "GET /api/v1/businesses/by-slug/:slug (#2 Public)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Business #2 by slug 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/businesses/by-slug/{{business2Slug}}?locale=ro"
+          }
+        },
+        {
+          "name": "GET /api/v1/businesses (Public List)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Businesses listed 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/businesses?page=1&limit=20"
+          }
+        }
+      ]
+    },
+    {
+      "name": "12. business-claims (Create #1 → Withdraw #1 → Create #2 & Approve)",
+      "item": [
+        {
+          "name": "POST /api/v1/auth/register (Dummy Claimant)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Claimant registered 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('claimantToken', pm.response.json().tokens.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{claimantEmail}}\",\n  \"password\": \"{{memberPassword}}\",\n  \"displayName\": \"Vasile Proprietar\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/business-claims (#1 to withdraw)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Claim #1 created 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('claim1Id', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{claimantToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/business-claims",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"businessListingId\": {{business2Id}},\n  \"evidenceNote\": \"Cerere inițială de test care va fi retrasă.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "PATCH /api/v1/business-claims/:id/withdraw (#1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Claim #1 withdrawn 200', () => pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().status).to.eql('withdrawn');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{claimantToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/business-claims/{{claim1Id}}/withdraw"
+          }
+        },
+        {
+          "name": "POST /api/v1/business-claims (#2 kept & approved)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Claim #2 created 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('claim2Id', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{claimantToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/business-claims",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"businessListingId\": {{business2Id}},\n  \"evidenceNote\": \"Sunt administratorul Pensiunii Pietrosul, CUI RO12345678.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/business-claims/mine",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('My claims listed 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{claimantToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/business-claims/mine?page=1&limit=20"
+          }
+        },
+        {
+          "name": "GET /api/v1/business-claims (Admin List)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('All claims listed 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/business-claims?page=1&limit=20"
+          }
+        },
+        {
+          "name": "PATCH /api/v1/business-claims/:id/review (Approve #2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Claim #2 approved 200', () => pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().status).to.eql('approved');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/business-claims/{{claim2Id}}/review",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"approved\",\n  \"reviewNote\": \"CUI verificat și confirmat.\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "13. events (Create #1 → Delete #1 → Create #2, Update & Publish)",
+      "item": [
+        {
+          "name": "POST /api/v1/events (#1 to delete)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Event #1 created 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('event1Id', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/events",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slug\": \"eveniment-temp-{{runId}}\",\n  \"category\": \"community\",\n  \"startsAt\": \"2027-07-10T09:00:00Z\",\n  \"endsAt\": \"2027-07-10T17:00:00Z\",\n  \"venueName\": \"Centrul Borșa\",\n  \"translations\": [\n    {\n      \"locale\": \"ro\",\n      \"title\": \"Eveniment temporar de șters\",\n      \"description\": \"Eveniment de test care va fi șters logic.\"\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/v1/events/:id (Soft-Delete #1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Event #1 deleted 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/events/{{event1Id}}"
+          }
+        },
+        {
+          "name": "POST /api/v1/events (#2 kept in DB)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Event #2 created 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('event2Id', body.id);",
+                  "pm.collectionVariables.set('event2Slug', body.slug);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/events",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slug\": \"festivalul-muntilor-{{runId}}\",\n  \"category\": \"festival\",\n  \"startsAt\": \"2027-08-15T10:00:00Z\",\n  \"endsAt\": \"2027-08-17T22:00:00Z\",\n  \"isFeatured\": true,\n  \"placeId\": {{place2Id}},\n  \"venueName\": \"Complex Turistic Borșa\",\n  \"translations\": [\n    {\n      \"locale\": \"ro\",\n      \"title\": \"Festivalul Munților Borșa\",\n      \"summary\": \"Muzică tradițională și drumeții în Munții Rodnei.\",\n      \"description\": \"Trei zile de sărbătoare în Borșa cu meșteșugari locali și concerte în aer liber.\"\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "PATCH /api/v1/events/:id (Update #2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Event #2 updated 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/events/{{event2Id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"venueAddress\": \"Str. Brădet nr. 10, Borșa\"\n}"
+            }
+          }
+        },
+        {
+          "name": "PATCH /api/v1/events/:id/status (Publish #2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Event #2 published 200', () => pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().status).to.eql('published');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/events/{{event2Id}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"published\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/events/:id (#2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Event #2 by id 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/events/{{event2Id}}"
+          }
+        },
+        {
+          "name": "GET /api/v1/events/by-slug/:slug (#2 Public)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Event #2 by slug 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/events/by-slug/{{event2Slug}}?locale=ro"
+          }
+        },
+        {
+          "name": "GET /api/v1/events/this-weekend (Public)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Weekend events 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/events/this-weekend?page=1&limit=20"
+          }
+        },
+        {
+          "name": "GET /api/v1/events (Public List)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Events listed 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/events?page=1&limit=20"
+          }
+        }
+      ]
+    },
+    {
+      "name": "14. conditions",
+      "item": [
+        {
+          "name": "PUT /api/v1/conditions/weather/override (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Override set 200', () => pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().isManualOverride).to.eql(true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/conditions/weather/override",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"severity\": \"advisory\",\n  \"summaryRo\": \"Vânt moderat pe crestele Munților Rodnei.\",\n  \"summaryEn\": \"Moderate wind on the Rodna Mountains ridges.\",\n  \"payload\": {\n    \"temperatureC\": 6,\n    \"windKph\": 35,\n    \"precipitationMm\": 0\n  },\n  \"overrideReason\": \"Postman demo manual override\",\n  \"ttlSeconds\": 3600\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/conditions/weather (Public)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Weather condition 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/conditions/weather"
+          }
+        },
+        {
+          "name": "GET /api/v1/conditions (Overview)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Conditions overview 200 or 503 if offline', () => pm.expect(pm.response.code).to.be.oneOf([200, 503]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/conditions"
+          }
+        },
+        {
+          "name": "POST /api/v1/conditions/refresh (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Conditions refresh 200 or 503', () => pm.expect(pm.response.code).to.be.oneOf([200, 503]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/conditions/refresh",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kinds\": [\n    \"weather\"\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/v1/conditions/weather/override (Admin Clear)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Override cleared 200 or 503 if upstream offline', () => pm.expect(pm.response.code).to.be.oneOf([200, 503]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/conditions/weather/override"
+          }
+        }
+      ]
+    },
+    {
+      "name": "15. community (Create #1 → Delete #1 → Create #2, Update, Submit & Archive)",
+      "item": [
+        {
+          "name": "POST /api/v1/community/posts (#1 to delete)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Post #1 created 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('post1Id', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memberToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/community/posts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"small_ad\",\n  \"title\": \"Anunț temporar de șters\",\n  \"body\": \"Anunț de test care va fi șters logic imediat.\",\n  \"priceRon\": 100,\n  \"locationLabel\": \"Borșa Centru\"\n}"
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/v1/community/posts/:id (Soft-Delete #1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Post #1 deleted 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memberToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/community/posts/{{post1Id}}"
+          }
+        },
+        {
+          "name": "POST /api/v1/community/posts (#2 draft, kept in DB)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Post #2 created 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('post2Id', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memberToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/community/posts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"small_ad\",\n  \"title\": \"Vând schiuri de tură Borșa\",\n  \"body\": \"Schiuri 172cm cu legături și piei de focă, folosite un sezon.\",\n  \"priceRon\": 1800,\n  \"locationLabel\": \"Borșa Complex\",\n  \"contact\": {\n    \"contactName\": \"Ion Borșeanul\",\n    \"contactPhone\": \"+40740999888\"\n  },\n  \"submitForReview\": false\n}"
+            }
+          }
+        },
+        {
+          "name": "PATCH /api/v1/community/posts/:id (Update #2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Post #2 updated 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memberToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/community/posts/{{post2Id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"priceRon\": 1750\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/community/posts/:id/submit (#2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Post #2 submitted 200', () => pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().status).to.eql('pending_review');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memberToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/community/posts/{{post2Id}}/submit"
+          }
+        },
+        {
+          "name": "GET /api/v1/community/posts/mine",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('My posts listed 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memberToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/community/posts/mine?page=1&limit=20"
+          }
+        },
+        {
+          "name": "GET /api/v1/community/posts/mine/:id (#2 Detail)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('My post detail 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memberToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/community/posts/mine/{{post2Id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "16. moderation",
+      "item": [
+        {
+          "name": "GET /api/v1/moderation/queue (Moderator)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Queue listed 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{moderatorToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/moderation/queue?page=1&limit=20"
+          }
+        },
+        {
+          "name": "POST /api/v1/moderation/posts/:id/decisions (Approve #2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Post #2 approved 201', () => pm.response.to.have.status(201));",
+                  "pm.expect(pm.response.json().nextStatus).to.eql('published');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{moderatorToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/moderation/posts/{{post2Id}}/decisions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"approve\",\n  \"reason\": \"Aprobat pentru publicare în comunitate.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/moderation/posts/:id/decisions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Decisions listed 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{moderatorToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/moderation/posts/{{post2Id}}/decisions"
+          }
+        },
+        {
+          "name": "GET /api/v1/community/posts (Public List — PII Redacted)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Public posts 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/community/posts?page=1&limit=20"
+          }
+        },
+        {
+          "name": "GET /api/v1/community/posts/:id (Public Detail — PII Redacted)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Public post detail 200 & redacted', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().hasContactInfo).to.eql(true);",
+                  "  pm.expect(pm.response.json().contactPhone).to.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/community/posts/{{post2Id}}"
+          }
+        },
+        {
+          "name": "POST /api/v1/moderation/reports (Public Abuse Report)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Abuse report created 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('abuseReportId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/moderation/reports",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"targetType\": \"community_post\",\n  \"targetId\": {{post2Id}},\n  \"reason\": \"other\",\n  \"details\": \"Raport de test din Postman pentru verificarea fluxului.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/moderation/reports (Moderator)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Reports listed 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{moderatorToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/moderation/reports?page=1&limit=20"
+          }
+        },
+        {
+          "name": "PATCH /api/v1/moderation/reports/:id (Dismiss Report)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Report reviewed 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{moderatorToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/moderation/reports/{{abuseReportId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"dismissed\",\n  \"resolutionNote\": \"Raport de test verificat și închis.\",\n  \"flagTargetPost\": false\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/community/posts/:id/archive (Optional Archive Check)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Post #2 archived 200', () => pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().status).to.eql('archived');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memberToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/community/posts/{{post2Id}}/archive"
+          }
+        },
+        {
+          "name": "GET /api/v1/moderation/audit-logs (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Audit logs listed 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/moderation/audit-logs?page=1&limit=30"
+          }
+        }
+      ]
+    },
+    {
+      "name": "17. search",
+      "item": [
+        {
+          "name": "GET /api/v1/search (Unified Romanian FTS)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Search returned hits 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().items.length).to.be.greaterThan(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/search?q=borsa&limit=20"
+          }
+        }
+      ]
+    },
+    {
+      "name": "18. admin billing, billing & billing webhooks",
+      "item": [
+        {
+          "name": "POST /api/v1/admin/billing/plans (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Plan created 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('planId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/billing/plans",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"featured_borsa_{{runId}}\",\n  \"name\": \"Promovare Pensiune Borșa\",\n  \"description\": \"Listare promovată în directorul Borșa.ro\",\n  \"target\": \"business_featured\",\n  \"interval\": \"month\",\n  \"amountMinor\": 9900,\n  \"currency\": \"RON\",\n  \"isActive\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/admin/billing/plans (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Admin plans listed 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/billing/plans?page=1&limit=20"
+          }
+        },
+        {
+          "name": "PATCH /api/v1/admin/billing/plans/:id (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Plan updated 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/billing/plans/{{planId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amountMinor\": 11900\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/billing/plans (Public — requires BILLING_ENABLED=true)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 when BILLING_ENABLED=true or 404 when disabled', () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/billing/plans?page=1&limit=20"
+          }
+        },
+        {
+          "name": "POST /api/v1/billing/subscriptions (Member)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 when BILLING_ENABLED=true or 404 when disabled', () => pm.expect(pm.response.code).to.be.oneOf([201, 404]));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('subscriptionId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memberToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/billing/subscriptions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"planId\": {{planId}},\n  \"provider\": \"stripe\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/billing/subscriptions/me",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 or 404 if disabled', () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memberToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/billing/subscriptions/me?page=1&limit=20"
+          }
+        },
+        {
+          "name": "GET /api/v1/billing/subscriptions/:id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 or 404 if disabled', () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memberToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/billing/subscriptions/{{subscriptionId}}"
+          }
+        },
+        {
+          "name": "POST /api/v1/billing/webhooks/stripe (Signed HMAC Webhook)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const secret = pm.collectionVariables.get('stripeWebhookSecret') || '';",
+                  "const rawBody = pm.request.body.raw.replace('{{runId}}', pm.collectionVariables.get('runId')).replace('{{subscriptionId}}', pm.collectionVariables.get('subscriptionId') || '1');",
+                  "const ts = Math.floor(Date.now() / 1000);",
+                  "if (secret) {",
+                  "  const sig = CryptoJS.HmacSHA256(`${ts}.${rawBody}`, secret).toString(CryptoJS.enc.Hex);",
+                  "  pm.request.headers.upsert({ key: 'stripe-signature', value: `t=${ts},v1=${sig}` });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 when signed & enabled, 401 when secret unset, 404 when disabled', () => pm.expect(pm.response.code).to.be.oneOf([200, 401, 404]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/billing/webhooks/stripe",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"eventId\":\"evt_postman_{{runId}}\",\"eventType\":\"subscription.activated\",\"data\":{\"subscriptionId\":{{subscriptionId}},\"providerSubscriptionId\":\"sub_postman_{{runId}}\"}}"
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/billing/subscriptions/:id/efactura",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 or 404 if disabled', () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memberToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/billing/subscriptions/{{subscriptionId}}/efactura"
+          }
+        },
+        {
+          "name": "POST /api/v1/billing/subscriptions/:id/cancel",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 or 404 if disabled', () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memberToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/billing/subscriptions/{{subscriptionId}}/cancel",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"immediate\": false,\n  \"reason\": \"Postman demo cancellation\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/admin/billing/subscriptions (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Admin subscriptions listed 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/billing/subscriptions?page=1&limit=20"
+          }
+        },
+        {
+          "name": "GET /api/v1/admin/billing/webhooks (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Admin webhooks listed 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/billing/webhooks?page=1&limit=20"
+          }
+        }
+      ]
+    }
+  ]
+}

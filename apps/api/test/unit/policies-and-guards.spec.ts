@@ -13,7 +13,10 @@ import type { AuthenticatedUser } from '../../src/common/ports/user-read.port.js
 import { SessionOwnershipPolicy } from '../../src/modules/auth/policies/session-ownership.policy.js';
 import type { UserSessionRepository } from '../../src/modules/auth/repositories/user-session.repository.js';
 
-function createHttpContext(user?: AuthenticatedUser, params: Record<string, string> = {}): ExecutionContext {
+function createHttpContext(
+  user?: AuthenticatedUser,
+  params: Record<string, string> = {},
+): ExecutionContext {
   const request = {
     user,
     params,
@@ -106,9 +109,7 @@ describe('RolesGuard, PolicyGuard & SessionOwnershipPolicy', () => {
     const guard = new PolicyGuard(reflector, moduleRef);
 
     await expect(
-      guard.canActivate(
-        createHttpContext(memberUser, { sessionId: '2' }),
-      ),
+      guard.canActivate(createHttpContext(memberUser, { sessionId: '2' })),
     ).rejects.toThrow(ForbiddenException);
   });
 });

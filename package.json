@@ -16,6 +16,8 @@
     "format:check": "prettier --check .",
     "typecheck": "npm run typecheck --workspace=packages/shared && npm run typecheck --workspace=apps/api",
     "test": "npm run test --workspace=apps/api",
+    "openapi:export": "npm run build --workspace=packages/shared && npm run openapi:export --workspace=apps/api",
+    "postman:sync": "npm run postman:sync --workspace=apps/api",
     "prepare": "husky"
   },
   "lint-staged": {

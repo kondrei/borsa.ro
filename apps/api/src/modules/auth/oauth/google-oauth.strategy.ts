@@ -23,9 +23,7 @@ export class GoogleOAuthStrategy implements OAuthProviderStrategy {
 
   public exchangeCode(_params: OAuthExchangeParams): Promise<OAuthUserProfile> {
     return Promise.reject(
-      new NotImplementedException(
-        'Google OAuth provider is not configured in this environment.',
-      ),
+      new NotImplementedException('Google OAuth provider is not configured in this environment.'),
     );
   }
 }

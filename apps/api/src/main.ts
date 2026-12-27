@@ -7,12 +7,13 @@ async function bootstrap(): Promise<void> {
   // Fail-fast env validation before loading or instantiating the Nest container
   parseEnv(process.env);
 
-  const [{ NestFactory }, { configureApp }, { AppModule }, { AppConfigService }] = await Promise.all([
-    import('@nestjs/core'),
-    import('./app.bootstrap.js'),
-    import('./app.module.js'),
-    import('./core/config/app-config.service.js'),
-  ]);
+  const [{ NestFactory }, { configureApp }, { AppModule }, { AppConfigService }] =
+    await Promise.all([
+      import('@nestjs/core'),
+      import('./app.bootstrap.js'),
+      import('./app.module.js'),
+      import('./core/config/app-config.service.js'),
+    ]);
 
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     bufferLogs: true,

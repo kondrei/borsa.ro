@@ -210,18 +210,25 @@ export class NewsletterService {
       throw new BadRequestException('Confirmation token has expired');
     }
 
-    subscriber.status = SUBSCRIBER_STATUS.CONFIRMED;
-    subscriber.confirmedAt = now;
-    subscriber.confirmTokenHash = null;
-    subscriber.confirmTokenExpiresAt = null;
+    const confirmedSubscriber = await this.dataSource.transaction(async (manager) => {
+      const confirmed = await this.subscriberRepository.confirmPendingAtomically(
+        subscriber.id,
+        tokenHash,
+        now,
+        manager,
+      );
+      if (!confirmed) {
+        throw new NotFoundException('Invalid or already used confirmation token');
+      }
 
-    const saved = await this.subscriberRepository.saveSubscriber(subscriber);
-    const reloaded = await this.subscriberRepository.findById(saved.id);
+      const reloaded = await this.subscriberRepository.findById(subscriber.id, manager);
+      return reloaded ?? subscriber;
+    });
 
     return {
       status: SUBSCRIBER_STATUS.CONFIRMED,
       message: 'Newsletter subscription confirmed.',
-      subscriber: this.newsletterMapper.toSubscriberResponse(reloaded ?? saved),
+      subscriber: this.newsletterMapper.toSubscriberResponse(confirmedSubscriber),
     };
   }
 

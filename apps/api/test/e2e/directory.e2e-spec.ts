@@ -448,9 +448,9 @@ describe('Chapter 4 Directory & Maps (e2e)', () => {
         .set('Authorization', `Bearer ${claimantB.accessToken}`)
         .expect(200);
 
-      const claimBRecord = (
-        claimantBMine.body.items as Array<{ id: number; status: string }>
-      ).find((item) => item.id === claimBId);
+      const claimBRecord = (claimantBMine.body.items as Array<{ id: number; status: string }>).find(
+        (item) => item.id === claimBId,
+      );
       expect(claimBRecord?.status).toBe('rejected');
 
       // Verify claimantA was promoted to business_owner in DB and JWT on re-login

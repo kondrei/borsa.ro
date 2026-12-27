@@ -217,9 +217,7 @@ describe('Chapter 3 Content (e2e)', () => {
         .set('Authorization', `Bearer ${contribToken}`)
         .send({
           slug: 'telegondola-borsa',
-          translations: [
-            { locale: 'en', title: 'Borsa Gondola', body: 'English only body.' },
-          ],
+          translations: [{ locale: 'en', title: 'Borsa Gondola', body: 'English only body.' }],
         })
         .expect(400);
 
@@ -230,9 +228,7 @@ describe('Chapter 3 Content (e2e)', () => {
         .send({
           slug: 'telegondola-borsa',
           unknownProp: 'nope',
-          translations: [
-            { locale: 'ro', title: 'Telegondola Borșa', body: 'Conținut în română.' },
-          ],
+          translations: [{ locale: 'ro', title: 'Telegondola Borșa', body: 'Conținut în română.' }],
         })
         .expect(400);
 
@@ -362,9 +358,7 @@ describe('Chapter 3 Content (e2e)', () => {
         .expect(409);
 
       // Archived article is no longer publicly resolvable
-      await request(server)
-        .get('/api/v1/articles/by-slug/telegondola-olimpica-borsa')
-        .expect(404);
+      await request(server).get('/api/v1/articles/by-slug/telegondola-olimpica-borsa').expect(404);
     } finally {
       await testApp.close();
     }

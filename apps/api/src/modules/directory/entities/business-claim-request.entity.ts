@@ -12,14 +12,10 @@ import { BaseEntity } from '../../../core/database/base.entity.js';
 import { BusinessListingEntity } from './business-listing.entity.js';
 
 @Entity({ name: 'business_claim_requests' })
-@Index(
-  'UQ_business_claim_requests_pending_listing_user',
-  ['businessListingId', 'claimantUserId'],
-  {
-    unique: true,
-    where: "status = 'pending' AND \"deleted_at\" IS NULL",
-  },
-)
+@Index('UQ_business_claim_requests_pending_listing_user', ['businessListingId', 'claimantUserId'], {
+  unique: true,
+  where: 'status = \'pending\' AND "deleted_at" IS NULL',
+})
 @Index('IDX_business_claim_requests_status', ['status'])
 @Index('IDX_business_claim_requests_listing_id', ['businessListingId'])
 @Index('IDX_business_claim_requests_claimant_user_id', ['claimantUserId'])

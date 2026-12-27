@@ -37,19 +37,14 @@ export class ArticleRepository {
   }
 
   private translationRepo(manager?: EntityManager): Repository<ArticleTranslationEntity> {
-    return manager
-      ? manager.getRepository(ArticleTranslationEntity)
-      : this.translationRepository;
+    return manager ? manager.getRepository(ArticleTranslationEntity) : this.translationRepository;
   }
 
   public findById(id: number, manager?: EntityManager): Promise<ArticleEntity | null> {
     return this.repo(manager).findOneBy({ id });
   }
 
-  public findByIdWithRelations(
-    id: number,
-    manager?: EntityManager,
-  ): Promise<ArticleEntity | null> {
+  public findByIdWithRelations(id: number, manager?: EntityManager): Promise<ArticleEntity | null> {
     return this.repo(manager).findOne({
       where: { id },
       relations: {

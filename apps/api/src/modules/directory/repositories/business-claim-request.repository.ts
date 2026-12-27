@@ -26,10 +26,7 @@ export class BusinessClaimRequestRepository {
     return manager ? manager.getRepository(BusinessClaimRequestEntity) : this.repository;
   }
 
-  public findById(
-    id: number,
-    manager?: EntityManager,
-  ): Promise<BusinessClaimRequestEntity | null> {
+  public findById(id: number, manager?: EntityManager): Promise<BusinessClaimRequestEntity | null> {
     return this.repo(manager).findOneBy({ id });
   }
 
@@ -45,9 +42,7 @@ export class BusinessClaimRequestRepository {
     });
   }
 
-  public async findPaginated(
-    query: ListBusinessClaimsQuery,
-  ): Promise<{
+  public async findPaginated(query: ListBusinessClaimsQuery): Promise<{
     readonly items: readonly BusinessClaimRequestEntity[];
     readonly totalItems: number;
   }> {
