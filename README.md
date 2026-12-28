@@ -6,8 +6,8 @@ Monorepo for the **Borșa.ro** platform (`apps/api` NestJS 12 backend and `@bors
 
 - `apps/api` — NestJS 12 (ESM), TypeORM 1.x, PostgreSQL 16, Zod 4.2 Standard Schema, Vitest + Testcontainers
 - `packages/shared` — Shared Zod schemas, enums, and DTO types (`@borsa/shared`)
-- `docs/AGENT_HANDOFF.md` — Architecture, chapter roadmap, and user/RBAC lifecycle guide
-- `AGENTS.md` & `.agents/skills/` — Workspace rules and chapter delivery skill for coding agents
+- `docs/AGENT_HANDOFF.md` — Architecture, ports, RBAC/lifecycle, and audit reference
+- `AGENTS.md` & `.agents/skills/` — Workspace rules and feature-delivery skill for coding agents
 
 ## Quick Start
 

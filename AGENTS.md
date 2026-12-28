@@ -1,17 +1,18 @@
 # Borșa.ro — Workspace Agent Rules
 
-Monorepo using npm workspaces: `apps/api` (NestJS 12 ESM + TypeORM 1.x + PostgreSQL 16 + Zod 4.2 Standard Schema) and `packages/shared` (`@borsa/shared`).
+Monorepo using npm workspaces: `apps/api` (NestJS 12 ESM, TypeORM 1.x, PostgreSQL 16, Zod 4.2 Standard Schema), `packages/shared` (`@borsa/shared`), and upcoming `apps/web` (Next.js).
 
 ## Context Pointers
 
-- Read [docs/AGENT_HANDOFF.md](./docs/AGENT_HANDOFF.md) before designing or modifying backend modules, database entities, auth, or user/role lifecycles.
-- Use the `borsa-chapter-delivery` skill (`.agents/skills/borsa-chapter-delivery/SKILL.md`) when implementing a backend chapter or adding a new feature module.
+- Read [docs/AGENT_HANDOFF.md](./docs/AGENT_HANDOFF.md) before changing backend modules, entities, ports, auth/RBAC, or audit logging, and before integrating `apps/web` with `apps/api`.
+- Invoke the `borsa-backend-feature` skill (`.agents/skills/borsa-backend-feature/SKILL.md`) when adding or modifying backend features, modules, endpoints, migrations, or external provider adapters.
 
-## Mandatory Rules
+## Mandatory Invariants
 
-1. **Scope lock:** Work strictly within the active chapter. Propose the file tree, entities, migrations, and ports before generating code for a new chapter.
-2. **TypeScript strictness:** Write fully typed ESM TypeScript with `.js` relative imports. Omit `any`, non-null assertions (`!`), and `console.log` (use Pino logger).
-3. **TypeORM 1.x discipline:** Keep `synchronize: false` everywhere, use object-shaped `relations` / `select` without `eager: true`, and keep zero `.query(` calls inside `apps/api/src`. Put all schema changes in reversible TypeORM migrations.
-4. **Validation & DTOs:** Define every request, query, param, and response contract in `packages/shared` using `z.strictObject(...)` and JSON-Schema-safe types (`z.iso.datetime()`). Pass schemas to `@Body({ schema })`, `@Query({ schema })`, and `@Param({ schema })`. Map entities through `*.mapper.ts`; never return entities from controllers.
-5. **Security & RBAC:** Default-deny authentication (`JwtAuthGuard` is global). Mark only intended endpoints `@Public()`. Protect privileged mutations with `@Roles(...)` and resource-level `*.policy.ts` via `@CheckPolicies(...)`. Never allow public registration to accept a `role` field.
-6. **Verification:** Before finishing any backend change, run lint, typecheck, migration cycle (`run -> revert -> run` when migrations change), tests, and static checks for `.query(` and `any`.
+1. **Shared contracts (`@borsa/shared`):** Define every request, query, param, and response contract in `packages/shared` with `z.strictObject(...)` and JSON-Schema-safe types (`z.iso.datetime()`). Pass schemas to `@Body({ schema })`, `@Query({ schema })`, and `@Param({ schema })`. Rebuild `@borsa/shared` after schema edits and regenerate `docs/openapi.json` (`npm run openapi:export`) whenever API contracts change.
+2. **TypeScript & logging:** Write strict ESM TypeScript with `.js` relative imports in `apps/api` and `packages/shared`. Use explicit types (zero `any`, zero non-null `!`) and Pino logger (zero `console.*`).
+3. **TypeORM 1.x discipline:** Keep `synchronize: false` everywhere, load relations explicitly with object-shaped `relations`/`select` (zero `eager: true`), and use TypeORM 1.x APIs or parameterized `QueryBuilder` (zero `.query(` in `apps/api/src`). Put all schema changes in reversible migrations.
+4. **Security, RBAC & DTOs:** Keep default-deny authentication (`JwtAuthGuard` is global); mark only intended endpoints `@Public()`. Protect privileged mutations with `@Roles(...)` and resource-level `*.policy.ts` via `@CheckPolicies(...)`. Map entities through `*.mapper.ts` and return DTOs only.
+5. **Ports & Adapters:** Wire external services (S3, mail, OAuth, payments) behind narrow port interfaces in `apps/api/src/common/ports/`, keeping local/mock adapters functional for dev and tests.
+6. **Frontend (`apps/web`):** Consume `@borsa/shared` schemas/types and `/api/v1` endpoints documented in `docs/openapi.json` rather than duplicating DTOs.
+7. **Verification:** Before finishing, run `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run build`, `npm run test`, static checks for `.query(`, `any`, and `console.*`, `npm run openapi:export` (when API contracts change), and migration `run -> revert -> run` (when migrations change).
