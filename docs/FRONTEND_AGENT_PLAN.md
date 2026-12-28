@@ -1,0 +1,107 @@
+# Borșa.ro — Frontend Agent Implementation Plan (`apps/web`)
+
+Authoritative specification for implementing the **Borșa.ro** frontend (`apps/web`) against the completed Phase A backend (`apps/api`) and shared contract package (`packages/shared` / `@borsa/shared`).
+
+Execute **one chapter per iteration**. Do not implement features from later chapters or modify `apps/api` unless a contract gap is explicitly approved.
+
+---
+
+## 1. Stack, Context & Monorepo Baseline
+
+- **Authoritative References:**
+  - Backend contracts & RBAC: `docs/AGENT_HANDOFF.md` and `docs/openapi.json`
+  - Visual design system: `docs/DESIGN_SYSTEM.md` and `docs/design-reference.jpg`
+- **Monorepo:** Existing `npm` workspaces monorepo (`--workspace=apps/web`, `--workspace=packages/shared`).
+- **Framework:** Next.js (App Router, React 19, TypeScript strict mode).
+- **Styling & UI:** Tailwind CSS + accessible Radix UI / shadcn/ui primitives.
+- **Contracts & Validation:** Consume `@borsa/shared` Zod 4.2+ schemas (`z.strictObject`, `EntityIdSchema`, ISO datetime strings) and inferred types directly. **Never duplicate backend DTOs in `apps/web`.**
+- **Tooling & Testing:** `oxlint` + Prettier (wired into root Husky / `lint-staged`), `tsc --noEmit`, Vitest + React Testing Library (unit/component), and Playwright (E2E).
+
+---
+
+## 2. Visual Direction — "Dark-Mode Mountain Cinema"
+
+All UI work across Chapters 1–8 MUST strictly follow **`docs/DESIGN_SYSTEM.md`** and match the aesthetic of **`docs/design-reference.jpg`** across mobile (`390px`), tablet (`768px`), and desktop (`1280px+`):
+
+- **Color & Surface System:** Deep Alpine Midnight canvas (`#090E16`), Elevated Slate (`#111827`), frosted glass panels (`rgba(15, 23, 42, 0.58)` + `backdrop-blur-md` + `1px` `white/12` border), Snow White display titles (`#F8FAFC`), and semantic status accents (Emerald open, Amber caution/`isStale`, Crimson closed/error, Alpine Sky accent).
+- **Photography & Text Blending:** Full-bleed hero banners and photo-forward cards with smooth dark gradient scrims (`from-[#090E16] via-[#090E16]/45 to-transparent`) so overlaid titles blend naturally and maintain WCAG 2.1 AA contrast.
+- **Typography:** `Plus Jakarta Sans` (display) + `Inter` (UI/body) loaded via `next/font/google` with `latin-ext` subset for Romanian diacritics (`ă, â, î, ș, ț`), fluid display titles, and `tabular-nums` for temperatures, snow depth, prices, and hours.
+- **Responsive Navigation:** Sticky translucent top navbar on desktop, compact drawer + inline search on tablet, and minimal top header + fixed frosted bottom tab bar on mobile (`md:hidden`).
+- **Memorials:** Respectful muted slate surface (`--memorial-surface`) visually distinct from commercial small ads.
+
+---
+
+## 3. Mandatory Engineering Invariants
+
+1. **Strict TypeScript:** `strict: true`, `noUncheckedIndexedAccess: true`, `noImplicitOverride: true`, `exactOptionalPropertyTypes: true`. **Zero `any`, zero `!` non-null assertions, zero `console.*`.**
+2. **Typed API Layer & RFC 9457 Errors:** Centralize all HTTP calls in `apps/web/src/lib/api/`. Parse RFC 9457 Problem Details (`type`, `title`, `status`, `detail`, `instance`) into typed UI errors, propagate `x-request-id`, and handle `429` throttling gracefully.
+3. **Auth & Session Safety:** Use Next.js Route Handlers (BFF proxy) to store JWT access and rotating refresh tokens in **HttpOnly, Secure, SameSite=Lax cookies**. Never store tokens in `localStorage` or `sessionStorage`. On refresh-reuse `401`, clear cookies and redirect cleanly to login.
+4. **i18n & Locale Fallback:** Support `ro` (default), `en`, and `it` routes/UI dictionaries (`/[locale]/...`), matching the backend's `ro`-fallback translation model.
+5. **Direct-to-S3 Media:** Upload files directly to the presigned PUT URL returned by `apps/api` (`modules/media`)—never proxy binary uploads through Next.js Route Handlers.
+6. **Feature Flags:** Gate all billing/monetization UI behind `NEXT_PUBLIC_BILLING_ENABLED` (default `false`) to match backend `BILLING_ENABLED`.
+7. **Server vs. Client Discipline:** Default to React Server Components (RSC) for data fetching, SEO metadata, and initial page renders; isolate `'use client'` to interactive leaves (forms, filters, maps, modals, uploaders).
+
+---
+
+## 4. Target Directory Structure (`apps/web/src`)
+
+```text
+apps/web/src/
+├── app/
+│   ├── globals.css              # Design tokens from docs/DESIGN_SYSTEM.md + Tailwind directives
+│   ├── [locale]/
+│   │   ├── layout.tsx           # Root localized layout, fonts, theme, Header, Footer, MobileTabBar
+│   │   ├── page.tsx             # Home (Cinematic Hero, Live Conditions, Featured Guides, Community)
+│   │   ├── (auth)/              # login, register, forgot-password, reset-password, verify-email
+│   │   ├── account/             # /users/me profile & security
+│   │   ├── articles/            # Guides, categories, tags, slug redirect handling
+│   │   ├── directory/           # Businesses, filters, interactive map, claim form
+│   │   ├── events/              # Calendar & "This Weekend" (Europe/Bucharest)
+│   │   ├── community/           # Small ads, memorials, lost & found, post creation
+│   │   ├── search/              # Unified Romanian FTS results
+│   │   ├── newsletter/          # Confirm, preferences, unsubscribe
+│   │   └── dashboard/           # Role-gated Owner, Moderator, and Admin portals
+│   └── api/
+│       └── auth/                # BFF Route Handlers (login, register, refresh, logout, me)
+├── components/
+│   ├── ui/                      # Design-system primitives (Button, Badge, GlassPanel, PhotoCard, Modal)
+│   ├── layout/                  # Header, Footer, MobileTabBar, LocaleSwitcher, PhotoHero
+│   └── features/                # Domain-specific feature components per chapter
+├── lib/
+│   ├── api/                     # Typed fetch client, RFC 9457 parser, endpoint modules
+│   ├── auth/                    # Cookie helpers, session reader, RBAC route guards
+│   ├── config/                  # Zod-validated env config (server + public)
+│   └── i18n/                    # Locale config (`ro`, `en`, `it`), dictionaries, helpers
+└── middleware.ts                # Locale detection/routing + protected route checks
+```
+
+---
+
+## 5. Chapter-by-Chapter Execution Plan (Boilerplate to Final Deploy)
+
+| Chapter                                   | Status        | Scope                                                             | Key Deliverables                                                                                                                                                                                                                                                                                                                                                                                                   | Exit Gate (Must Pass Before Next Chapter)                                                                                                                                       |
+| :---------------------------------------- | :------------ | :---------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Ch. 1: Boilerplate & Foundation**       | `Implemented` | Monorepo wiring, `docs/DESIGN_SYSTEM.md` tokens, i18n, API client | Next.js App Router scaffold in `apps/web`, root `package.json` scripts updated, CSS tokens in `globals.css`, Zod env validation (`NEXT_PUBLIC_API_URL`, `API_INTERNAL_URL`, `NEXT_PUBLIC_BILLING_ENABLED`), typed fetch client (RFC 9457 + `x-request-id`), `ro`/`en`/`it` routing shell, responsive Header/Footer/MobileTabBar, `GlassPanel`, `PhotoHero` & `PhotoCard` primitives, `/api/v1/health` status check | `npm run lint`, `typecheck`, `build`, `test` pass across `packages/shared` + `apps/web`; localized shell matches `docs/design-reference.jpg` across mobile, tablet, and desktop |
+| **Ch. 2: Auth, Sessions & Account**       | `Next`        | Identity, BFF cookies, RBAC guards, self-service                  | BFF Route Handlers (`/api/auth/login`, `register`, `refresh`, `logout`, `me`) using HttpOnly cookies, Google/Facebook OAuth entry hooks, `/account` (`/users/me`) profile page, change/forgot/reset password, email verification flows, role-aware route middleware (`member`, `business_owner`, `moderator`, `admin`)                                                                                             | Login/register/refresh-rotation/logout + protected route redirect tests pass; zero tokens in `localStorage`                                                                     |
+| **Ch. 3: Home, Conditions & Content**     | `Planned`     | Cinematic landing page, live widgets, CMS                         | Home page with full-bleed `PhotoHero`, live `ConditionSnapshot` glass cards (weather, snow, Pasul Prislop road status + `isStale` badge), Article/Category/Tag photo-editorial pages, `SlugRedirect` 301 handling, dynamic SEO metadata + OpenGraph/JSON-LD, `ro`/`en`/`it` fallback rendering                                                                                                                     | Stale condition fallback renders gracefully; 301 slug redirects resolve; SEO metadata verified                                                                                  |
+| **Ch. 4: Directory, Maps & Events**       | `Planned`     | Local businesses, geo map, calendar                               | Business directory with category/featured/bbox filters, structured `openingHours` display, split-screen interactive map view (lat/lng pins), Business claim request form, Events calendar + `Europe/Bucharest` "This Weekend" view                                                                                                                                                                                 | Bounding-box filter, claim submission, and weekend event queries pass component/integration tests                                                                               |
+| **Ch. 5: Community, Search & Newsletter** | `Planned`     | UGC, memorials, FTS, retention                                    | Community board (`small_ad` with monthly quota indicator, `memorial` with family-consent form & `--memorial-surface` styling, `lost_found`), Abuse Report modal, unified Romanian FTS search bar + results page, Newsletter signup (double opt-in), confirmation, preference & RFC 8058 unsubscribe pages                                                                                                          | Quota/consent validation errors display RFC 9457 messages; Romanian diacritic search + newsletter flows verified                                                                |
+| **Ch. 6: Media & Role Dashboards**        | `Planned`     | S3 uploader, Owner/Mod/Admin portals                              | Reusable direct-to-S3 presigned PUT uploader, Business Owner dashboard (edit listings/hours/photos), Moderator Queue & Triage UI (approve/reject/flag + abuse reports), Admin panel (users/roles/status, manual condition overrides), feature-flagged Billing UI stub                                                                                                                                              | Presigned upload flow works against mock/local adapter; RBAC hides/blocks unauthorized dashboard routes                                                                         |
+| **Ch. 7: Hardening, A11y & E2E**          | `Planned`     | Quality, security, performance                                    | Playwright E2E suite for critical journeys (auth, search, directory, community post, moderation), WCAG 2.1 AA audit (keyboard nav, contrast over photos, ARIA), CSP + security headers in `next.config`, custom `404`/`500`/error boundaries, Core Web Vitals & image optimization                                                                                                                                 | Playwright E2E green against live local `apps/api`; zero console errors; Lighthouse performance/a11y targets met                                                                |
+| **Ch. 8: CI/CD & Final Deploy**           | `Planned`     | Production build, hosting, launch                                 | Production Next.js `standalone` Dockerfile, GitHub Actions CI/CD (lint, typecheck, build, Playwright), staging/prod deployment (`eu-central-1` / Docker Compose with Caddy or Vercel), CORS & cookie domain alignment with `apps/api`, post-deploy smoke test & rollback runbook                                                                                                                                   | Clean production deploy; health + public/auth smoke tests pass; CI merge gate green on `main`                                                                                   |
+
+---
+
+## 6. Agent Execution Protocol (Per Chapter)
+
+1. **Scope Lock:** Instruct the agent to implement _only_ the current chapter strictly following `FRONTEND_AGENT_PLAN.md`, `docs/DESIGN_SYSTEM.md`, `docs/design-reference.jpg`, and `docs/AGENT_HANDOFF.md`.
+2. **Design First (Stop for Approval):** Before writing code, require the agent to output:
+   - Exact file tree under `apps/web/src/`.
+   - Exact `/api/v1/*` endpoints and `@borsa/shared` schemas it will consume.
+   - Server Component vs. Client Component boundaries and auth/RBAC handling.
+3. **Verification & Static Audit (After Approval):** Require passing output for:
+   - `npm run lint --workspace=apps/web`
+   - `npm run typecheck --workspace=apps/web`
+   - `npm run build --workspace=packages/shared && npm run build --workspace=apps/web`
+   - `npm run test --workspace=apps/web`
+   - Static scan confirming `0` matches for `\bany\b` and `console\.` in `apps/web/src`.
