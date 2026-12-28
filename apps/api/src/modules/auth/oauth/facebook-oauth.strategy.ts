@@ -23,9 +23,7 @@ export class FacebookOAuthStrategy implements OAuthProviderStrategy {
 
   public exchangeCode(_params: OAuthExchangeParams): Promise<OAuthUserProfile> {
     return Promise.reject(
-      new NotImplementedException(
-        'Facebook OAuth provider is not configured in this environment.',
-      ),
+      new NotImplementedException('Facebook OAuth provider is not configured in this environment.'),
     );
   }
 }

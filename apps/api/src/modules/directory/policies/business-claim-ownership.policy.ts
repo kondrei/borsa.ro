@@ -8,9 +8,7 @@ import { BusinessClaimRequestRepository } from '../repositories/business-claim-r
 export class BusinessClaimOwnershipPolicy extends OwnershipPolicy {
   protected override readonly bypassRoles: readonly UserRole[] = ROLE_GROUPS.MODERATION;
 
-  public constructor(
-    private readonly claimRepository: BusinessClaimRequestRepository,
-  ) {
+  public constructor(private readonly claimRepository: BusinessClaimRequestRepository) {
     super();
   }
 

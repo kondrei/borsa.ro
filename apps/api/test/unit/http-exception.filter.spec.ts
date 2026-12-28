@@ -131,4 +131,43 @@ describe('HttpExceptionFilter (RFC 9457)', () => {
       detail: 'An unexpected error occurred.',
     });
   });
+
+  it('maps Express body-parser entity.too.large to 413 Payload Too Large', () => {
+    const { host, state } = createHost();
+    const payloadError = Object.assign(new Error('request entity too large'), {
+      type: 'entity.too.large',
+      status: 413,
+      statusCode: 413,
+    });
+
+    filter.catch(payloadError, host);
+
+    expect(state.statusCode).toBe(HttpStatus.PAYLOAD_TOO_LARGE);
+    expect(state.contentType).toBe('application/problem+json');
+    expect(state.body).toMatchObject({
+      type: 'https://api.borsa.ro/problems/payload-too-large',
+      title: 'Payload Too Large',
+      status: 413,
+    });
+  });
+
+  it('maps Express body-parser entity.parse.failed to 400 Bad Request', () => {
+    const { host, state } = createHost();
+    const parseError = Object.assign(new SyntaxError('Unexpected token'), {
+      type: 'entity.parse.failed',
+      status: 400,
+      statusCode: 400,
+    });
+
+    filter.catch(parseError, host);
+
+    expect(state.statusCode).toBe(HttpStatus.BAD_REQUEST);
+    expect(state.contentType).toBe('application/problem+json');
+    expect(state.body).toMatchObject({
+      type: 'https://api.borsa.ro/problems/bad-request',
+      title: 'Bad Request',
+      status: 400,
+      detail: 'Malformed JSON request payload.',
+    });
+  });
 });

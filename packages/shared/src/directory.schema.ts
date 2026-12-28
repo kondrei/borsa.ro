@@ -226,9 +226,7 @@ export const DeleteDirectoryResourceResponseSchema = z.strictObject({
   deleted: z.literal(true),
   id: EntityIdSchema,
 });
-export type DeleteDirectoryResourceResponse = z.infer<
-  typeof DeleteDirectoryResourceResponseSchema
->;
+export type DeleteDirectoryResourceResponse = z.infer<typeof DeleteDirectoryResourceResponseSchema>;
 
 // --- Business Listings ---
 
@@ -378,9 +376,7 @@ export const TransitionBusinessStatusRequestSchema = z
       status: 'published',
     },
   });
-export type TransitionBusinessStatusRequest = z.infer<
-  typeof TransitionBusinessStatusRequestSchema
->;
+export type TransitionBusinessStatusRequest = z.infer<typeof TransitionBusinessStatusRequestSchema>;
 
 export const ListBusinessesQuerySchema = z
   .strictObject({

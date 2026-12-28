@@ -142,7 +142,7 @@ export class BusinessClaimsService {
       assertBusinessClaimStatusTransition(claim.status, input.decision);
 
       if (input.decision === BUSINESS_CLAIM_STATUS.APPROVED) {
-        const listing = await this.businessListingRepository.findById(
+        const listing = await this.businessListingRepository.findByIdForUpdate(
           claim.businessListingId,
           manager,
         );

@@ -7,20 +7,12 @@ const ALLOWED_TRANSITIONS: Readonly<Record<ArticleStatus, readonly ArticleStatus
   [ARTICLE_STATUS.ARCHIVED]: [],
 };
 
-export function canTransitionArticleStatus(
-  from: ArticleStatus,
-  to: ArticleStatus,
-): boolean {
+export function canTransitionArticleStatus(from: ArticleStatus, to: ArticleStatus): boolean {
   return ALLOWED_TRANSITIONS[from].includes(to);
 }
 
-export function assertArticleStatusTransition(
-  from: ArticleStatus,
-  to: ArticleStatus,
-): void {
+export function assertArticleStatusTransition(from: ArticleStatus, to: ArticleStatus): void {
   if (!canTransitionArticleStatus(from, to)) {
-    throw new ConflictException(
-      `Illegal article status transition from "${from}" to "${to}".`,
-    );
+    throw new ConflictException(`Illegal article status transition from "${from}" to "${to}".`);
   }
 }

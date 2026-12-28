@@ -71,6 +71,29 @@ export class SubscriberRepository {
     return this.getSubscriberRepo(manager).create(data);
   }
 
+  public async confirmPendingAtomically(
+    id: number,
+    confirmTokenHash: string,
+    confirmedAt: Date,
+    manager?: EntityManager,
+  ): Promise<boolean> {
+    const result = await this.getSubscriberRepo(manager)
+      .createQueryBuilder()
+      .update(SubscriberEntity)
+      .set({
+        status: 'confirmed',
+        confirmedAt,
+        confirmTokenHash: null,
+        confirmTokenExpiresAt: null,
+      })
+      .where('id = :id', { id })
+      .andWhere('confirm_token_hash = :confirmTokenHash', { confirmTokenHash })
+      .andWhere('status = :pendingStatus', { pendingStatus: 'pending_confirmation' })
+      .execute();
+
+    return (result.affected ?? 0) === 1;
+  }
+
   public async upsertPreferences(
     subscriberId: number,
     preferences: readonly { readonly topic: NewsletterTopic; readonly enabled: boolean }[],

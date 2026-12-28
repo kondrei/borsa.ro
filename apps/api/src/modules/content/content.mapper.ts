@@ -40,9 +40,7 @@ export class ContentMapper {
     };
   }
 
-  public toTranslationResponse(
-    entity: ArticleTranslationEntity,
-  ): ArticleTranslationResponse {
+  public toTranslationResponse(entity: ArticleTranslationEntity): ArticleTranslationResponse {
     return {
       id: entity.id,
       locale: entity.locale,

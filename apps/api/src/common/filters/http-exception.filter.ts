@@ -53,7 +53,42 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
-function extractValidationErrors(payload: Record<string, unknown>): ProblemDetailsErrorItem[] | undefined {
+function mapBodyParserError(exception: unknown): {
+  readonly status: number;
+  readonly detail: string;
+} | null {
+  if (!isRecord(exception)) {
+    return null;
+  }
+
+  const errorType = typeof exception['type'] === 'string' ? exception['type'] : undefined;
+  const rawStatus =
+    typeof exception['status'] === 'number'
+      ? exception['status']
+      : typeof exception['statusCode'] === 'number'
+        ? exception['statusCode']
+        : undefined;
+
+  if (errorType === 'entity.too.large' || rawStatus === HttpStatus.PAYLOAD_TOO_LARGE) {
+    return {
+      status: HttpStatus.PAYLOAD_TOO_LARGE,
+      detail: 'Request payload exceeds the maximum allowed size.',
+    };
+  }
+
+  if (errorType === 'entity.parse.failed') {
+    return {
+      status: HttpStatus.BAD_REQUEST,
+      detail: 'Malformed JSON request payload.',
+    };
+  }
+
+  return null;
+}
+
+function extractValidationErrors(
+  payload: Record<string, unknown>,
+): ProblemDetailsErrorItem[] | undefined {
   const issues = payload['errors'] ?? payload['issues'];
   if (Array.isArray(issues)) {
     const mapped: ProblemDetailsErrorItem[] = [];
@@ -142,8 +177,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const request = ctx.getRequest<RequestWithCorrelationId>();
     const response = ctx.getResponse<Response>();
 
-    const requestId =
-      request.correlationId ?? request.header(CORRELATION_ID_HEADER) ?? 'unknown';
+    const requestId = request.correlationId ?? request.header(CORRELATION_ID_HEADER) ?? 'unknown';
     const instance = request.originalUrl || request.url || '/';
 
     let status: number = HttpStatus.INTERNAL_SERVER_ERROR;
@@ -176,6 +210,12 @@ export class HttpExceptionFilter implements ExceptionFilter {
       const mapped = mapTypeOrmError(exception);
       status = mapped.status;
       detail = mapped.detail;
+    } else {
+      const bodyParserError = mapBodyParserError(exception);
+      if (bodyParserError) {
+        status = bodyParserError.status;
+        detail = bodyParserError.detail;
+      }
     }
 
     const { slug, title } = getStatusMetadata(status);

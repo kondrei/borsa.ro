@@ -1,9 +1,6 @@
 import type { OAuthProvider } from '@borsa/shared';
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
-import {
-  OAUTH_STRATEGIES_TOKEN,
-  type OAuthProviderStrategy,
-} from './oauth-provider.strategy.js';
+import { OAUTH_STRATEGIES_TOKEN, type OAuthProviderStrategy } from './oauth-provider.strategy.js';
 
 @Injectable()
 export class OAuthStrategyRegistry {

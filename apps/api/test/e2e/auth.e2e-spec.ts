@@ -337,9 +337,7 @@ describe('Chapter 2 Auth & RBAC (e2e)', () => {
     try {
       const server = instance.app.getHttpServer();
 
-      const statusRes = await request(server)
-        .get('/api/v1/auth/oauth/google/status')
-        .expect(200);
+      const statusRes = await request(server).get('/api/v1/auth/oauth/google/status').expect(200);
       expect(statusRes.body).toEqual({ provider: 'google', configured: false });
 
       const callbackRes = await request(server)

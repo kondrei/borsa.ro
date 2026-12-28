@@ -4,10 +4,7 @@ import type { ArticleTranslationEntity } from '../../src/modules/content/entitie
 import type { ArticleEntity } from '../../src/modules/content/entities/article.entity.js';
 import type { SlugRedirectEntity } from '../../src/modules/content/entities/slug-redirect.entity.js';
 
-function buildTranslation(
-  locale: 'ro' | 'en' | 'it',
-  title: string,
-): ArticleTranslationEntity {
+function buildTranslation(locale: 'ro' | 'en' | 'it', title: string): ArticleTranslationEntity {
   const now = new Date('2026-06-01T10:00:00.000Z');
   return {
     id: locale === 'ro' ? 1 : locale === 'en' ? 2 : 3,

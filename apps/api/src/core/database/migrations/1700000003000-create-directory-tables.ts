@@ -287,7 +287,13 @@ export class CreateDirectoryTables1700000003000 implements MigrationInterface {
           },
           { name: 'business_listing_id', type: 'integer', isNullable: false },
           { name: 'claimant_user_id', type: 'integer', isNullable: false },
-          { name: 'status', type: 'varchar', length: '32', default: "'pending'", isNullable: false },
+          {
+            name: 'status',
+            type: 'varchar',
+            length: '32',
+            default: "'pending'",
+            isNullable: false,
+          },
           { name: 'evidence_note', type: 'text', isNullable: false },
           { name: 'evidence_media_id', type: 'integer', isNullable: true },
           { name: 'reviewed_by_user_id', type: 'integer', isNullable: true },
@@ -345,7 +351,7 @@ export class CreateDirectoryTables1700000003000 implements MigrationInterface {
         name: 'UQ_business_claim_requests_pending_listing_user',
         columnNames: ['business_listing_id', 'claimant_user_id'],
         isUnique: true,
-        where: "status = 'pending' AND \"deleted_at\" IS NULL",
+        where: 'status = \'pending\' AND "deleted_at" IS NULL',
       }),
     );
     await queryRunner.createIndex(

@@ -14,6 +14,8 @@
     "migration:revert": "npm run typeorm -- migration:revert",
     "migration:generate": "npm run typeorm -- migration:generate",
     "seed": "tsx src/core/database/seeds/seed.ts",
+    "openapi:export": "npm run build && node dist/core/openapi/export-openapi.js",
+    "postman:sync": "npm run build && node dist/core/openapi/sync-postman.js",
     "test": "vitest run",
     "test:unit": "vitest run test/unit",
     "test:e2e": "vitest run test/e2e"

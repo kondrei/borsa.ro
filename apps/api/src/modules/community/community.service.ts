@@ -20,6 +20,7 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { DataSource } from 'typeorm';
 import { type AuditLogEventPayload, DOMAIN_EVENT } from '../../common/events/domain-events.js';
 import { createPaginatedResult } from '../../common/pagination/paginated-result.js';
 import { MEDIA_READ_PORT, type MediaReadPort } from '../../common/ports/media-read.port.js';
@@ -107,6 +108,7 @@ function toMemorialConsentRecord(input: MemorialConsentInput, now: Date): Memori
 @Injectable()
 export class CommunityService {
   public constructor(
+    private readonly dataSource: DataSource,
     private readonly communityPostRepository: CommunityPostRepository,
     private readonly communityPostMapper: CommunityPostMapper,
     @Inject(MEDIA_READ_PORT)
@@ -174,21 +176,6 @@ export class CommunityService {
       );
     }
 
-    if (input.kind === COMMUNITY_POST_KIND.SMALL_AD) {
-      const { start, end } = getBucharestMonthWindow(now);
-      const monthlyCount = await this.communityPostRepository.countSmallAdsInWindow(
-        user.id,
-        start,
-        end,
-      );
-      const limit = this.appConfigService.communityMonthlySmallAdLimit;
-      if (monthlyCount >= limit) {
-        throw new UnprocessableEntityException(
-          `Monthly small ad quota (${limit}) exceeded for the current calendar month.`,
-        );
-      }
-    }
-
     if (input.mediaAssetId !== undefined && input.mediaAssetId !== null) {
       const mediaExists = await this.mediaReadPort.existsById(input.mediaAssetId);
       if (!mediaExists) {
@@ -200,22 +187,51 @@ export class CommunityService {
       ? COMMUNITY_POST_STATUS.PENDING_REVIEW
       : COMMUNITY_POST_STATUS.DRAFT;
 
-    const created = await this.communityPostRepository.createAndSave({
-      authorId: user.id,
-      kind: input.kind,
-      status,
-      title: input.title,
-      body: input.body,
-      priceRon: input.priceRon ?? null,
-      locationLabel: input.locationLabel ?? null,
-      mediaAssetId: input.mediaAssetId ?? null,
-      contactName: input.contact?.contactName ?? null,
-      contactPhone: input.contact?.contactPhone ?? null,
-      contactEmail: input.contact?.contactEmail ?? null,
-      memorialConsent: input.memorialConsent
-        ? toMemorialConsentRecord(input.memorialConsent, now)
-        : null,
-      submittedAt: input.submitForReview ? now : null,
+    const created = await this.dataSource.transaction(async (manager) => {
+      if (input.kind === COMMUNITY_POST_KIND.SMALL_AD) {
+        await manager
+          .createQueryBuilder()
+          .select('u.id', 'id')
+          .from('users', 'u')
+          .where('u.id = :userId', { userId: user.id })
+          .setLock('pessimistic_write')
+          .getRawOne<{ id: number }>();
+
+        const { start, end } = getBucharestMonthWindow(now);
+        const monthlyCount = await this.communityPostRepository.countSmallAdsInWindow(
+          user.id,
+          start,
+          end,
+          manager,
+        );
+        const limit = this.appConfigService.communityMonthlySmallAdLimit;
+        if (monthlyCount >= limit) {
+          throw new UnprocessableEntityException(
+            `Monthly small ad quota (${limit}) exceeded for the current calendar month.`,
+          );
+        }
+      }
+
+      return this.communityPostRepository.createAndSave(
+        {
+          authorId: user.id,
+          kind: input.kind,
+          status,
+          title: input.title,
+          body: input.body,
+          priceRon: input.priceRon ?? null,
+          locationLabel: input.locationLabel ?? null,
+          mediaAssetId: input.mediaAssetId ?? null,
+          contactName: input.contact?.contactName ?? null,
+          contactPhone: input.contact?.contactPhone ?? null,
+          contactEmail: input.contact?.contactEmail ?? null,
+          memorialConsent: input.memorialConsent
+            ? toMemorialConsentRecord(input.memorialConsent, now)
+            : null,
+          submittedAt: input.submitForReview ? now : null,
+        },
+        manager,
+      );
     });
 
     await this.emitAudit({
