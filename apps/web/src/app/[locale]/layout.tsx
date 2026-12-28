@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { AuthProvider } from '@/components/features/auth/auth-provider';
 import { Footer, Header, LocaleGeoDetector, MobileTabBar } from '@/components/layout';
+import { getServerSession } from '@/lib/auth/server-session';
 import { CONTENT_LOCALES, getDictionary, isSupportedLocale } from '@/lib/i18n';
 
 const inter = Inter({
@@ -53,16 +55,21 @@ export default async function LocaleLayout({
     notFound();
   }
 
-  const dictionary = getDictionary(locale);
+  const [dictionary, initialUser] = await Promise.all([
+    Promise.resolve(getDictionary(locale)),
+    getServerSession(),
+  ]);
 
   return (
     <html lang={locale} className={`${inter.variable} ${plusJakartaSans.variable} dark`}>
       <body className="flex min-h-dvh flex-col bg-[var(--bg-canvas)] text-primary antialiased">
-        <LocaleGeoDetector currentLocale={locale} />
-        <Header locale={locale} dictionary={dictionary} />
-        <main className="flex-1">{children}</main>
-        <Footer locale={locale} dictionary={dictionary} />
-        <MobileTabBar locale={locale} dictionary={dictionary} />
+        <AuthProvider initialUser={initialUser}>
+          <LocaleGeoDetector currentLocale={locale} />
+          <Header locale={locale} dictionary={dictionary} />
+          <main className="flex-1">{children}</main>
+          <Footer locale={locale} dictionary={dictionary} />
+          <MobileTabBar locale={locale} dictionary={dictionary} />
+        </AuthProvider>
       </body>
     </html>
   );

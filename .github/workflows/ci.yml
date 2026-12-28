@@ -1,4 +1,4 @@
-name: Backend CI
+name: CI
 
 on:
   push:
@@ -13,6 +13,11 @@ jobs:
   static-and-unit:
     name: Static Checks, Build & Unit Tests
     runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_API_URL: http://localhost:3001
+      API_INTERNAL_URL: http://localhost:3001
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      NEXT_PUBLIC_BILLING_ENABLED: 'false'
     steps:
       - uses: actions/checkout@v4
 
@@ -29,7 +34,7 @@ jobs:
           ! grep -rn "\.query(" apps/api/src
           ! grep -rn "synchronize:[[:space:]]*true" apps/api/src
           ! grep -rn "eager:[[:space:]]*true" apps/api/src
-          ! grep -rn "console\.\(log\|warn\|error\|info\|debug\)" apps/api/src packages/shared/src
+          ! grep -rn "console\.\(log\|warn\|error\|info\|debug\)" apps/api/src packages/shared/src apps/web/src
 
       - name: Lint
         run: npm run lint
@@ -43,11 +48,22 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Cache Next.js build
+        uses: actions/cache@v4
+        with:
+          path: apps/web/.next/cache
+          key: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('apps/web/src/**', 'packages/shared/src/**') }}
+          restore-keys: |
+            nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+
       - name: Build workspaces
         run: npm run build
 
-      - name: Unit tests
+      - name: API unit tests
         run: npm run test:unit --workspace=apps/api
+
+      - name: Web unit & component tests
+        run: npm run test --workspace=apps/web
 
   db-drill-and-e2e:
     name: Migration Drill, Seed Idempotency & E2E Tests

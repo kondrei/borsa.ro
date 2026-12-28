@@ -16,6 +16,9 @@ export interface ShellDictionary {
     openMenu: string;
     closeMenu: string;
     primaryNavigation: string;
+    signIn: string;
+    account: string;
+    signOut: string;
   };
   mobileTabs: {
     home: string;
@@ -122,6 +125,9 @@ export const roDictionary: ShellDictionary = {
     openMenu: 'Deschide meniul',
     closeMenu: 'Închide meniul',
     primaryNavigation: 'Navigare principală',
+    signIn: 'Autentificare',
+    account: 'Contul meu',
+    signOut: 'Deconectare',
   },
   mobileTabs: {
     home: 'Acasă',

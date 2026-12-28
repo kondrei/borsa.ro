@@ -86,6 +86,25 @@
     );
   }
 
+  .alpine-scrim-top {
+    background-image: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--bg-canvas) 70%, transparent) 0%,
+      color-mix(in srgb, var(--bg-canvas) 20%, transparent) 32%,
+      transparent 55%
+    );
+  }
+
+  .alpine-scrim-backdrop {
+    background-image: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--bg-canvas) 48%, transparent) 0%,
+      color-mix(in srgb, var(--bg-canvas) 24%, transparent) 26%,
+      color-mix(in srgb, var(--bg-canvas) 72%, transparent) 68%,
+      var(--bg-canvas) 100%
+    );
+  }
+
   .alpine-card-scrim {
     background-image: linear-gradient(
       to top,

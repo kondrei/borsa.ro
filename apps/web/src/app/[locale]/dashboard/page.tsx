@@ -1,0 +1,37 @@
+import { USER_ROLE } from '@borsa/shared';
+import { notFound } from 'next/navigation';
+import type { ReactNode } from 'react';
+import { RoleDashboardScaffold } from '@/components/features/dashboard/role-dashboard-scaffold';
+import { requireRoles } from '@/lib/auth/server-session';
+import { getAuthDictionary, isSupportedLocale } from '@/lib/i18n';
+
+export const dynamic = 'force-dynamic';
+
+export interface DashboardPageProps {
+  params: Promise<{ locale: string }>;
+}
+
+export default async function DashboardHubPage({
+  params,
+}: Readonly<DashboardPageProps>): Promise<ReactNode> {
+  const { locale } = await params;
+  if (!isSupportedLocale(locale)) {
+    notFound();
+  }
+
+  const user = await requireRoles(
+    locale,
+    [USER_ROLE.BUSINESS_OWNER, USER_ROLE.MODERATOR, USER_ROLE.ADMIN],
+    `/${locale}/dashboard`,
+  );
+  const dictionary = getAuthDictionary(locale);
+
+  return (
+    <RoleDashboardScaffold
+      locale={locale}
+      dictionary={dictionary}
+      user={user}
+      title={dictionary.dashboardScaffold.hubTitle}
+    />
+  );
+}

@@ -18,6 +18,9 @@ export const enDictionary: ShellDictionary = {
     openMenu: 'Open navigation menu',
     closeMenu: 'Close navigation menu',
     primaryNavigation: 'Primary navigation',
+    signIn: 'Sign in',
+    account: 'My account',
+    signOut: 'Sign out',
   },
   mobileTabs: {
     home: 'Home',
