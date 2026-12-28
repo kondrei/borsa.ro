@@ -1,0 +1,115 @@
+@import 'tailwindcss';
+
+:root {
+  --bg-canvas: #090e16;
+  --bg-surface: #111827;
+  --bg-surface-hover: #1a2436;
+  --glass-bg: rgba(15, 23, 42, 0.58);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --accent-alpine: #38bdf8;
+  --accent-warm: #f59e0b;
+  --status-open: #22c55e;
+  --status-warn: #f59e0b;
+  --status-closed: #ef4444;
+  --memorial-surface: #141923;
+}
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-surface-hover: var(--bg-surface-hover);
+  --color-primary: var(--text-primary);
+  --color-secondary: var(--text-secondary);
+  --color-muted: var(--text-muted);
+  --color-alpine: var(--accent-alpine);
+  --color-warm: var(--accent-warm);
+  --color-status-open: var(--status-open);
+  --color-status-warn: var(--status-warn);
+  --color-status-closed: var(--status-closed);
+  --color-memorial: var(--memorial-surface);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display:
+    var(--font-plus-jakarta-sans), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+}
+
+@layer utilities {
+  .alpine-glass {
+    background-color: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .alpine-scrim-bottom {
+    background-image: linear-gradient(
+      to top,
+      var(--bg-canvas) 0%,
+      color-mix(in srgb, var(--bg-canvas) 45%, transparent) 48%,
+      transparent 100%
+    );
+  }
+
+  .alpine-scrim-left {
+    background-image: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--bg-canvas) 75%, transparent) 0%,
+      color-mix(in srgb, var(--bg-canvas) 25%, transparent) 52%,
+      transparent 100%
+    );
+  }
+
+  .alpine-card-scrim {
+    background-image: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--bg-canvas) 95%, transparent) 0%,
+      color-mix(in srgb, var(--bg-canvas) 45%, transparent) 48%,
+      transparent 100%
+    );
+  }
+
+  .status-glow-open {
+    box-shadow: 0 0 12px color-mix(in srgb, var(--status-open) 75%, transparent);
+  }
+
+  .status-glow-warn {
+    box-shadow: 0 0 12px color-mix(in srgb, var(--status-warn) 70%, transparent);
+  }
+
+  .status-glow-closed {
+    box-shadow: 0 0 12px color-mix(in srgb, var(--status-closed) 70%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alpine-glass {
+    transition: none;
+  }
+}
