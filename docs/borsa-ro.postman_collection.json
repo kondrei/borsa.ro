@@ -103,11 +103,55 @@
       "value": ""
     },
     {
+      "key": "categoryTempSlug",
+      "value": ""
+    },
+    {
+      "key": "categoryTempNameRo",
+      "value": ""
+    },
+    {
+      "key": "category2Slug",
+      "value": ""
+    },
+    {
+      "key": "category2NameRo",
+      "value": ""
+    },
+    {
+      "key": "category2NameEn",
+      "value": ""
+    },
+    {
+      "key": "category2UpdatedNameRo",
+      "value": ""
+    },
+    {
       "key": "tag1Id",
       "value": ""
     },
     {
       "key": "tag2Id",
+      "value": ""
+    },
+    {
+      "key": "tagTempSlug",
+      "value": ""
+    },
+    {
+      "key": "tagTempName",
+      "value": ""
+    },
+    {
+      "key": "tag2Slug",
+      "value": ""
+    },
+    {
+      "key": "tag2Name",
+      "value": ""
+    },
+    {
+      "key": "tag2UpdatedName",
       "value": ""
     },
     {
@@ -200,7 +244,71 @@
                 "type": "text/javascript",
                 "exec": [
                   "const runId = String(Date.now());",
+                  "const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];",
+                  "const slugify = (text) => text.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');",
+                  "const catTopics = [",
+                  "  { ro: 'Drumeții', en: 'Hiking' },",
+                  "  { ro: 'Schi și Zăpadă', en: 'Ski and Snow' },",
+                  "  { ro: 'Tradiții', en: 'Traditions' },",
+                  "  { ro: 'Gastronomie', en: 'Gastronomy' },",
+                  "  { ro: 'Cazare', en: 'Accommodation' },",
+                  "  { ro: 'Cultură Locală', en: 'Local Culture' },",
+                  "  { ro: 'Cicloturism', en: 'Cycling' },",
+                  "  { ro: 'Alpinism', en: 'Mountaineering' },",
+                  "  { ro: 'Natură și Faună', en: 'Nature and Wildlife' },",
+                  "  { ro: 'Evenimente', en: 'Events' },",
+                  "  { ro: 'Patrimoniu', en: 'Heritage' },",
+                  "  { ro: 'Aventură', en: 'Adventure' },",
+                  "  { ro: 'Relaxare', en: 'Relaxation' },",
+                  "  { ro: 'Fotografie', en: 'Photography' },",
+                  "  { ro: 'Ecoturism', en: 'Ecotourism' },",
+                  "  { ro: 'Meșteșuguri', en: 'Crafts' },",
+                  "  { ro: 'Turism Rural', en: 'Rural Tourism' },",
+                  "  { ro: 'Refugii Montane', en: 'Mountain Shelters' }",
+                  "];",
+                  "const places = [",
+                  "  'Borșa', 'Munții Rodnei', 'Pasul Prislop', 'Valea Vișeului', 'Vârful Pietrosu',",
+                  "  'Maramureș', 'Pârtia Olimpică', 'Cascada Cailor', 'Lacul Iezer', 'Vârful Gargalău',",
+                  "  'Poiana Știol', 'Băile Borșa', 'Valea Țâșla', 'Creasta Rodnei', 'Vârful Ineu',",
+                  "  'Complex Turistic', 'Valea Fântâna', 'Izvorul Bistriței', 'Munții Maramureșului', 'Șaua Știol'",
+                  "];",
+                  "const seasons = ['Primăvară', 'Vară', 'Toamnă', 'Iarnă', 'Alpin', 'Panoramic', 'Tradițional', 'Montan', 'Sălbatic', 'Nordic'];",
+                  "const tagSubjects = [",
+                  "  'Cascada Cailor', 'Lacul Iezer', 'Pârtia Olimpică', 'Telegondola Borșa', 'Pasul Prislop',",
+                  "  'Vârful Pietrosu', 'Poiana Știol', 'Creasta Rodnei', 'Băile Borșa', 'Izvorul Bistriței',",
+                  "  'Mănăstirea Prislop', 'Stația Meteo Iezer', 'Stâna de Munte', 'Poteca Molidului', 'Valea Țâșla',",
+                  "  'Ghețarul Pietrosu', 'Rezervația Rodna', 'Fântâna Stanchii', 'Telescaun Runc-Știol', 'Traseul Albastru'",
+                  "];",
+                  "const topic1 = pick(catTopics);",
+                  "const place1 = pick(places);",
+                  "const catTempNameRo = `${topic1.ro} ${place1} ${pick(seasons)}`;",
+                  "const topic2 = pick(catTopics);",
+                  "const place2 = pick(places);",
+                  "const season2 = pick(seasons);",
+                  "let season3 = pick(seasons);",
+                  "if (season3 === season2) { season3 = seasons[(seasons.indexOf(season2) + 1) % seasons.length]; }",
+                  "const cat2NameRo = `${topic2.ro} — ${place2} (${season2})`;",
+                  "const cat2NameEn = `${topic2.en} — ${place2} (${season2})`;",
+                  "const cat2UpdatedNameRo = `${topic2.ro} în ${place2} — ${season3}`;",
+                  "const tagTempName = `${pick(tagSubjects)} ${pick(seasons)}`;",
+                  "const tagSubject2 = pick(tagSubjects);",
+                  "const tagSeason2 = pick(seasons);",
+                  "let tagSeason3 = pick(seasons);",
+                  "if (tagSeason3 === tagSeason2) { tagSeason3 = seasons[(seasons.indexOf(tagSeason2) + 1) % seasons.length]; }",
+                  "const tag2Name = `${tagSubject2} — ${tagSeason2}`;",
+                  "const tag2UpdatedName = `${tagSubject2} — ${tagSeason3}`;",
                   "pm.collectionVariables.set('runId', runId);",
+                  "pm.collectionVariables.set('categoryTempSlug', slugify(catTempNameRo));",
+                  "pm.collectionVariables.set('categoryTempNameRo', catTempNameRo);",
+                  "pm.collectionVariables.set('category2Slug', slugify(`${topic2.ro}-${place2}-${season3}`));",
+                  "pm.collectionVariables.set('category2NameRo', cat2NameRo);",
+                  "pm.collectionVariables.set('category2NameEn', cat2NameEn);",
+                  "pm.collectionVariables.set('category2UpdatedNameRo', cat2UpdatedNameRo);",
+                  "pm.collectionVariables.set('tagTempSlug', slugify(tagTempName));",
+                  "pm.collectionVariables.set('tagTempName', tagTempName);",
+                  "pm.collectionVariables.set('tag2Slug', slugify(tag2UpdatedName));",
+                  "pm.collectionVariables.set('tag2Name', tag2Name);",
+                  "pm.collectionVariables.set('tag2UpdatedName', tag2UpdatedName);",
                   "pm.collectionVariables.set('memberEmail', `demo.member.${runId}@borsa.ro`);",
                   "pm.collectionVariables.set('moderatorEmail', `demo.mod.${runId}@borsa.ro`);",
                   "pm.collectionVariables.set('claimantEmail', `demo.owner.${runId}@borsa.ro`);",
@@ -1406,7 +1514,7 @@
             "url": "{{baseUrl}}/api/v1/categories",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"slug\": \"cat-temp-{{runId}}\",\n  \"nameRo\": \"Categorie Temporară\",\n  \"sortOrder\": 99\n}"
+              "raw": "{\n  \"slug\": \"{{categoryTempSlug}}\",\n  \"nameRo\": \"{{categoryTempNameRo}}\",\n  \"sortOrder\": 99\n}"
             }
           }
         },
@@ -1463,7 +1571,7 @@
             "url": "{{baseUrl}}/api/v1/categories",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"slug\": \"turism-{{runId}}\",\n  \"nameRo\": \"Turism Borșa\",\n  \"nameEn\": \"Borșa Tourism\",\n  \"descriptionRo\": \"Trasee montane și obiective turistice.\",\n  \"sortOrder\": 1\n}"
+              "raw": "{\n  \"slug\": \"{{category2Slug}}\",\n  \"nameRo\": \"{{category2NameRo}}\",\n  \"nameEn\": \"{{category2NameEn}}\",\n  \"descriptionRo\": \"Trasee montane, obiective turistice și recomandări locale din Borșa.\",\n  \"sortOrder\": 1\n}"
             }
           }
         },
@@ -1495,7 +1603,7 @@
             "url": "{{baseUrl}}/api/v1/categories/{{category2Id}}",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nameRo\": \"Turism și Drumeții Borșa\"\n}"
+              "raw": "{\n  \"nameRo\": \"{{category2UpdatedNameRo}}\"\n}"
             }
           }
         },
@@ -1550,7 +1658,7 @@
             "url": "{{baseUrl}}/api/v1/tags",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"slug\": \"tag-temp-{{runId}}\",\n  \"name\": \"Tag Temporar\"\n}"
+              "raw": "{\n  \"slug\": \"{{tagTempSlug}}\",\n  \"name\": \"{{tagTempName}}\"\n}"
             }
           }
         },
@@ -1605,7 +1713,7 @@
             "url": "{{baseUrl}}/api/v1/tags",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"slug\": \"muntii-rodnei-{{runId}}\",\n  \"name\": \"Munții Rodnei\"\n}"
+              "raw": "{\n  \"slug\": \"{{tag2Slug}}\",\n  \"name\": \"{{tag2Name}}\"\n}"
             }
           }
         },
@@ -1635,7 +1743,7 @@
             "url": "{{baseUrl}}/api/v1/tags/{{tag2Id}}",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Munții Rodnei — Maramureș\"\n}"
+              "raw": "{\n  \"name\": \"{{tag2UpdatedName}}\"\n}"
             }
           }
         },
@@ -1749,7 +1857,7 @@
             "url": "{{baseUrl}}/api/v1/articles",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"slug\": \"cascada-cailor-{{runId}}\",\n  \"categoryId\": {{category2Id}},\n  \"coverMediaId\": {{media2Id}},\n  \"tagIds\": [{{tag2Id}}],\n  \"translations\": [\n    {\n      \"locale\": \"ro\",\n      \"title\": \"Cascada Cailor din Borșa — Ghid complet\",\n      \"excerpt\": \"Traseu, telescaun și sfaturi pentru vizitatori.\",\n      \"body\": \"Cascada Cailor din Munții Rodnei este una dintre cele mai frumoase atracții din Borșa, Maramureș.\"\n    }\n  ]\n}"
+              "raw": "{\n  \"slug\": \"cascada-cailor-{{runId}}\",\n  \"categoryId\": {{category2Id}},\n  \"coverMediaId\": {{media2Id}},\n  \"tagIds\": [{{tag2Id}}],\n  \"translations\": [\n    {\n      \"locale\": \"ro\",\n      \"title\": \"Cascada Cailor din Borșa — Ghid complet pentru drumeți\",\n      \"excerpt\": \"Tot ce trebuie să știi despre traseul spre cea mai înaltă cascadă din România: acces cu telescaunul, durata parcursului, echipament recomandat și sfaturi de sezon.\",\n      \"body\": \"Situată în inima Munților Rodnei, la o altitudine de aproximativ 1.300 de metri, Cascada Cailor este una dintre cele mai spectaculoase căderi de apă din România, cu o înălțime totală de aproape 90 de metri dispusă în mai multe trepte stâncoase.\\n\\nAccesul pornește din Complexul Turistic Borșa, unde turiștii pot alege între urcarea cu telescaunul Runc-Știol (aproximativ 15 minute, cu panorame largi spre crestele Maramureșului) sau parcurgerea integrală pe jos a potecii marcate cu triunghi roșu, care durează în jur de o oră și jumătate.\\n\\nDe la stația superioară a telescaunului, traseul continuă pe o potecă ușoară prin pădure de molid și poieni alpine, fiind accesibil și familiilor cu copii timp de 25–30 de minute. Primăvara și la începutul verii, odată cu topirea zăpezilor de pe Podul Cailor, debitul cascadei atinge punctul maxim și oferă un spectacol impresionant.\\n\\nRecomandări practice: purtați încălțăminte cu talpă aderentă (pietrele din apropierea cascadei pot fi alunecoase), luați o jachetă rezistentă la vânt chiar și în lunile calde și verificați programul de funcționare al telescaunului înainte de plecare.\",\n      \"seoTitle\": \"Cascada Cailor din Borșa — Traseu, Telescaun și Sfaturi\",\n      \"seoDescription\": \"Ghid complet pentru vizitarea Cascadei Cailor din Borșa, Munții Rodnei: acces, durată traseu, program telescaun și recomandări de echipament.\"\n    }\n  ]\n}"
             }
           }
         },
@@ -1781,7 +1889,7 @@
             "url": "{{baseUrl}}/api/v1/articles/{{article2Id}}",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"translations\": [\n    {\n      \"locale\": \"ro\",\n      \"title\": \"Cascada Cailor din Borșa — Ghid Complet 2026\",\n      \"excerpt\": \"Traseu actualizat, telescaun și sfaturi pentru turiști.\",\n      \"body\": \"Cascada Cailor din Munții Rodnei este o destinație de neratat în Borșa, Maramureș.\"\n    }\n  ]\n}"
+              "raw": "{\n  \"translations\": [\n    {\n      \"locale\": \"ro\",\n      \"title\": \"Cascada Cailor din Borșa — Ghid Complet 2026\",\n      \"excerpt\": \"Traseu actualizat, program telescaun Runc-Știol, legătura spre Șaua Știol și sfaturi esențiale pentru o zi reușită în Munții Rodnei.\",\n      \"body\": \"Situată pe versantul nordic al Munților Rodnei, la o altitudine de aproximativ 1.300 de metri, Cascada Cailor rămâne emblema naturală a orașului Borșa. Apa izvorâtă din circul glaciar al Podului Cailor se prăvale pe versantul abrupt de calcar în trepte succesive de aproape 90 de metri, creând un cadru spectaculos în orice anotimp.\\n\\nCum ajungi la Cascada Cailor:\\nDin Complexul Turistic Borșa ai două variante principale. Cea mai rapidă este urcarea cu telescaunul Runc-Știol (circa 15 minute), urmată de o plimbare lejeră de 25–30 de minute pe poteca marcată cu triunghi roșu. Pentru drumeții care preferă urcarea pe jos, traseul complet din stațiune durează aproximativ 1 oră și 30 de minute, cu o diferență de nivel moderată prin pădure de conifere.\\n\\nContinuarea traseului spre Lacul Știol:\\nDacă ai timp și condiție fizică bună, poți continua urcarea din zona cascadei spre Poiana și Lacul Știol (izvorul Bistriței Aurii), aflat la 1.670 m altitudine. De aici se deschid perspective panoramice spre Vârful Gargalău și creasta principală a Munților Rodnei.\\n\\nSfaturi utile pentru vizitatori:\\n- Încălțăminte de drumeție cu profil aderent, obligatorie după ploaie sau primăvara devreme.\\n- Haină impermeabilă și un strat călduros, deoarece temperatura scade rapid lângă căderea de apă.\\n- Apă și gustări la pachet; la baza telescaunului găsești și cabane cu preparate tradiționale maramureșene.\\n- Respectă regulile Parcului Național Munții Rodnei: rămâi pe potecile marcate și nu lăsa deșeuri pe traseu.\",\n      \"seoTitle\": \"Cascada Cailor din Borșa — Ghid Complet 2026\",\n      \"seoDescription\": \"Descoperă traseul actualizat spre Cascada Cailor din Borșa, accesul cu telescaunul, continuarea spre Lacul Știol și sfaturi practice pentru Munții Rodnei.\"\n    }\n  ]\n}"
             }
           }
         },

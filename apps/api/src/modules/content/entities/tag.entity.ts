@@ -4,6 +4,7 @@ import { ArticleEntity } from './article.entity.js';
 
 @Entity({ name: 'tags' })
 @Index('UQ_tags_slug', ['slug'], { unique: true, where: '"deleted_at" IS NULL' })
+@Index('UQ_tags_name', ['name'], { unique: true, where: '"deleted_at" IS NULL' })
 export class TagEntity extends BaseEntity {
   @Column({ type: 'varchar', length: 160 })
   public slug!: string;

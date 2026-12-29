@@ -25,7 +25,7 @@
       "npx oxlint",
       "npx prettier --write"
     ],
-    "*.{json,md,yml}": [
+    "*.{json,md,yml,css}": [
       "npx prettier --write"
     ]
   },

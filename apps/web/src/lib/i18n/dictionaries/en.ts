@@ -211,6 +211,8 @@ export const enDictionary: ShellDictionary = {
     categoriesLabel: 'Categories',
     tagsLabel: 'Tags',
     clearFilters: 'Clear filters',
+    showMore: 'Load more',
+    showLess: 'Show less',
     emptyTitle: 'No published articles match this selection',
     emptyDetail: 'Try another category or tag, or check back soon for new mountain guides.',
     unavailableTitle: 'Editorial content is temporarily unavailable',

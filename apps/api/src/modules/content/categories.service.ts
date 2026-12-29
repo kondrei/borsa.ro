@@ -28,6 +28,11 @@ export class CategoriesService {
       throw new ConflictException(`Category slug "${input.slug}" is already in use.`);
     }
 
+    const nameExists = await this.categoryRepository.existsByNameRo(input.nameRo);
+    if (nameExists) {
+      throw new ConflictException(`Category name "${input.nameRo}" is already in use.`);
+    }
+
     const created = await this.categoryRepository.createAndSave({
       slug: input.slug,
       nameRo: input.nameRo,
@@ -54,7 +59,11 @@ export class CategoriesService {
       category.slug = input.slug;
     }
 
-    if (input.nameRo !== undefined) {
+    if (input.nameRo !== undefined && input.nameRo !== category.nameRo) {
+      const nameExists = await this.categoryRepository.existsByNameRo(input.nameRo);
+      if (nameExists) {
+        throw new ConflictException(`Category name "${input.nameRo}" is already in use.`);
+      }
       category.nameRo = input.nameRo;
     }
     if (input.nameEn !== undefined) {

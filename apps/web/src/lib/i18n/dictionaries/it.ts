@@ -211,6 +211,8 @@ export const itDictionary: ShellDictionary = {
     categoriesLabel: 'Categorie',
     tagsLabel: 'Tag',
     clearFilters: 'Reimposta filtri',
+    showMore: 'Carica altri',
+    showLess: 'Mostra meno',
     emptyTitle: 'Nessun articolo pubblicato per questa selezione',
     emptyDetail: 'Prova un’altra categoria o un altro tag, oppure torna presto per nuove guide.',
     unavailableTitle: 'Contenuti editoriali temporaneamente non disponibili',
