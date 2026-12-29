@@ -45,6 +45,10 @@ export class CategoryRepository {
     return this.repo(manager).existsBy({ slug });
   }
 
+  public existsByNameRo(nameRo: string, manager?: EntityManager): Promise<boolean> {
+    return this.repo(manager).existsBy({ nameRo });
+  }
+
   public createAndSave(
     input: CreateCategoryInput,
     manager?: EntityManager,

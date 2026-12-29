@@ -4,6 +4,7 @@ import { ArticleEntity } from './article.entity.js';
 
 @Entity({ name: 'categories' })
 @Index('UQ_categories_slug', ['slug'], { unique: true, where: '"deleted_at" IS NULL' })
+@Index('UQ_categories_name_ro', ['nameRo'], { unique: true, where: '"deleted_at" IS NULL' })
 @Index('IDX_categories_sort_order', ['sortOrder'])
 export class CategoryEntity extends BaseEntity {
   @Column({ type: 'varchar', length: 160 })

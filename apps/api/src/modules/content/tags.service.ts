@@ -28,6 +28,11 @@ export class TagsService {
       throw new ConflictException(`Tag slug "${input.slug}" is already in use.`);
     }
 
+    const nameExists = await this.tagRepository.existsByName(input.name);
+    if (nameExists) {
+      throw new ConflictException(`Tag name "${input.name}" is already in use.`);
+    }
+
     const created = await this.tagRepository.createAndSave({
       slug: input.slug,
       name: input.name,
@@ -50,7 +55,11 @@ export class TagsService {
       tag.slug = input.slug;
     }
 
-    if (input.name !== undefined) {
+    if (input.name !== undefined && input.name !== tag.name) {
+      const nameExists = await this.tagRepository.existsByName(input.name);
+      if (nameExists) {
+        throw new ConflictException(`Tag name "${input.name}" is already in use.`);
+      }
       tag.name = input.name;
     }
 

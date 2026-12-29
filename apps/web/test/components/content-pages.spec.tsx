@@ -1,5 +1,5 @@
 import type { ArticleResponse, CategoryResponse, TagResponse } from '@borsa/shared';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ArticleBody, ContentFilters } from '@/components/features/content';
 import { getDictionary } from '@/lib/i18n';
@@ -202,6 +202,91 @@ describe('<ContentFilters> & <ArticleBody>', () => {
       '/ro/ghid?category=trasee&tag=muntii-rodnei',
     );
     expect(screen.getByText(dictionary.content.clearFilters)).toHaveAttribute('href', '/ro/ghid');
+    expect(screen.queryByTestId('categories-load-more')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('tags-load-more')).not.toBeInTheDocument();
+  });
+
+  it('truncates long category and tag lists with load more / show less and keeps active items visible', () => {
+    const dictionary = getDictionary('ro');
+    const categories: CategoryResponse[] = Array.from({ length: 14 }, (_, index) => ({
+      id: index + 1,
+      slug: `category-${index + 1}`,
+      nameRo: `Categoria ${index + 1}`,
+      nameEn: `Category ${index + 1}`,
+      nameIt: `Categoria ${index + 1}`,
+      descriptionRo: null,
+      sortOrder: index + 1,
+      createdAt: '2026-01-01T10:00:00.000Z',
+      updatedAt: '2026-01-01T10:00:00.000Z',
+    }));
+    const tags: TagResponse[] = Array.from({ length: 16 }, (_, index) => ({
+      id: index + 1,
+      slug: `tag-${index + 1}`,
+      name: `Eticheta ${index + 1}`,
+      createdAt: '2026-01-01T10:00:00.000Z',
+      updatedAt: '2026-01-01T10:00:00.000Z',
+    }));
+
+    render(
+      <ContentFilters
+        locale="ro"
+        dictionary={dictionary}
+        categories={categories}
+        tags={tags}
+        activeCategorySlug="category-13"
+        activeTagSlug="tag-15"
+        initialCategoriesLimit={4}
+        initialTagsLimit={5}
+        loadMoreStep={6}
+      />,
+    );
+
+    // Initial categories: first 4 + active category-13 => 5 visible, 9 remaining
+    expect(screen.getByText('Categoria 1')).toBeInTheDocument();
+    expect(screen.getByText('Categoria 4')).toBeInTheDocument();
+    expect(screen.queryByText('Categoria 5')).not.toBeInTheDocument();
+    expect(screen.getByText('Categoria 13')).toBeInTheDocument();
+    expect(screen.getByTestId('categories-load-more')).toHaveTextContent(
+      `${dictionary.content.showMore} (+9)`,
+    );
+
+    // Initial tags: first 5 + active tag-15 => 6 visible, 10 remaining
+    expect(screen.getByText('Eticheta 1')).toBeInTheDocument();
+    expect(screen.getByText('Eticheta 5')).toBeInTheDocument();
+    expect(screen.queryByText('Eticheta 6')).not.toBeInTheDocument();
+    expect(screen.getByText('Eticheta 15')).toBeInTheDocument();
+    expect(screen.getByTestId('tags-load-more')).toHaveTextContent(
+      `${dictionary.content.showMore} (+10)`,
+    );
+
+    // Click load more for categories (+6 => limit 10 + active 13 => 11 visible, 3 remaining)
+    fireEvent.click(screen.getByTestId('categories-load-more'));
+    expect(screen.getByText('Categoria 10')).toBeInTheDocument();
+    expect(screen.queryByText('Categoria 11')).not.toBeInTheDocument();
+    expect(screen.getByTestId('categories-load-more')).toHaveTextContent(
+      `${dictionary.content.showMore} (+3)`,
+    );
+    expect(screen.getByTestId('categories-show-less')).toBeInTheDocument();
+
+    // Click load more again => all 14 categories visible, load more disappears
+    fireEvent.click(screen.getByTestId('categories-load-more'));
+    expect(screen.getByText('Categoria 14')).toBeInTheDocument();
+    expect(screen.queryByTestId('categories-load-more')).not.toBeInTheDocument();
+
+    // Click show less => collapses back to initial limit (plus active item)
+    fireEvent.click(screen.getByTestId('categories-show-less'));
+    expect(screen.queryByText('Categoria 5')).not.toBeInTheDocument();
+    expect(screen.getByText('Categoria 13')).toBeInTheDocument();
+    expect(screen.getByTestId('categories-load-more')).toHaveTextContent(
+      `${dictionary.content.showMore} (+9)`,
+    );
+    expect(screen.queryByTestId('categories-show-less')).not.toBeInTheDocument();
+
+    // Click load more for tags (+6 => limit 11 + active 15 => 12 visible, 4 remaining)
+    fireEvent.click(screen.getByTestId('tags-load-more'));
+    expect(screen.getByText('Eticheta 11')).toBeInTheDocument();
+    expect(screen.queryByText('Eticheta 12')).not.toBeInTheDocument();
+    expect(screen.getByTestId('tags-show-less')).toBeInTheDocument();
   });
 
   it('safely renders structured markdown and strips unsafe javascript: links', () => {

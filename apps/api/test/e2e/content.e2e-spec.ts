@@ -194,6 +194,78 @@ describe('Chapter 3 Content (e2e)', () => {
       const tagId = tagRes.body.id as number;
       expect(typeof tagId).toBe('number');
 
+      // Duplicate category nameRo on create -> 409
+      await request(server)
+        .post('/api/v1/categories')
+        .set('Authorization', `Bearer ${modToken}`)
+        .send({ slug: 'turism-alt', nameRo: 'Turism' })
+        .expect(409);
+
+      // Create second category, duplicate nameRo on update -> 409, soft-delete frees nameRo
+      const tempCatRes = await request(server)
+        .post('/api/v1/categories')
+        .set('Authorization', `Bearer ${modToken}`)
+        .send({ slug: 'natura', nameRo: 'Natură' })
+        .expect(201);
+      const tempCatId = tempCatRes.body.id as number;
+
+      await request(server)
+        .patch(`/api/v1/categories/${tempCatId}`)
+        .set('Authorization', `Bearer ${modToken}`)
+        .send({ nameRo: 'Turism' })
+        .expect(409);
+
+      await request(server)
+        .delete(`/api/v1/categories/${tempCatId}`)
+        .set('Authorization', `Bearer ${modToken}`)
+        .expect(200);
+
+      const reusedCatRes = await request(server)
+        .post('/api/v1/categories')
+        .set('Authorization', `Bearer ${modToken}`)
+        .send({ slug: 'natura-nou', nameRo: 'Natură' })
+        .expect(201);
+      await request(server)
+        .delete(`/api/v1/categories/${reusedCatRes.body.id as number}`)
+        .set('Authorization', `Bearer ${modToken}`)
+        .expect(200);
+
+      // Duplicate tag name on create -> 409
+      await request(server)
+        .post('/api/v1/tags')
+        .set('Authorization', `Bearer ${modToken}`)
+        .send({ slug: 'schi-alt', name: 'Schi' })
+        .expect(409);
+
+      // Create second tag, duplicate name on update -> 409, soft-delete frees name
+      const tempTagRes = await request(server)
+        .post('/api/v1/tags')
+        .set('Authorization', `Bearer ${modToken}`)
+        .send({ slug: 'drumetii', name: 'Drumeții' })
+        .expect(201);
+      const tempTagId = tempTagRes.body.id as number;
+
+      await request(server)
+        .patch(`/api/v1/tags/${tempTagId}`)
+        .set('Authorization', `Bearer ${modToken}`)
+        .send({ name: 'Schi' })
+        .expect(409);
+
+      await request(server)
+        .delete(`/api/v1/tags/${tempTagId}`)
+        .set('Authorization', `Bearer ${modToken}`)
+        .expect(200);
+
+      const reusedTagRes = await request(server)
+        .post('/api/v1/tags')
+        .set('Authorization', `Bearer ${modToken}`)
+        .send({ slug: 'drumetii-nou', name: 'Drumeții' })
+        .expect(201);
+      await request(server)
+        .delete(`/api/v1/tags/${reusedTagRes.body.id as number}`)
+        .set('Authorization', `Bearer ${modToken}`)
+        .expect(200);
+
       // Public categories & tags list
       const categoriesList = await request(server).get('/api/v1/categories').expect(200);
       expect(categoriesList.body.items).toHaveLength(1);

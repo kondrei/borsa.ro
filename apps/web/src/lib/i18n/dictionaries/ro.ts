@@ -204,6 +204,8 @@ export interface ShellDictionary {
     categoriesLabel: string;
     tagsLabel: string;
     clearFilters: string;
+    showMore: string;
+    showLess: string;
     emptyTitle: string;
     emptyDetail: string;
     unavailableTitle: string;
@@ -453,6 +455,8 @@ export const roDictionary: ShellDictionary = {
     categoriesLabel: 'Categorii',
     tagsLabel: 'Etichete',
     clearFilters: 'Resetează filtrele',
+    showMore: 'Încarcă mai multe',
+    showLess: 'Arată mai puține',
     emptyTitle: 'Nu există articole publicate pentru această selecție',
     emptyDetail: 'Încearcă o altă categorie, o altă etichetă sau revino curând pentru ghiduri noi.',
     unavailableTitle: 'Conținutul editorial este temporar indisponibil',

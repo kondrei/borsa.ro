@@ -44,6 +44,10 @@ export class TagRepository {
     return this.repo(manager).existsBy({ slug });
   }
 
+  public existsByName(name: string, manager?: EntityManager): Promise<boolean> {
+    return this.repo(manager).existsBy({ name });
+  }
+
   public createAndSave(input: CreateTagInput, manager?: EntityManager): Promise<TagEntity> {
     const repository = this.repo(manager);
     const entity = repository.create({

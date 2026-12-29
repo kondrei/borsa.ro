@@ -34,6 +34,7 @@ import { CreateSearchIndexesAndNewsletterTables1700000005000 } from './migration
 import { CreateCommunityAndModerationTables1700000006000 } from './migrations/1700000006000-create-community-and-moderation-tables.js';
 import { CreateBillingTables1700000007000 } from './migrations/1700000007000-create-billing-tables.js';
 import { CreateUserActionTokensTable1700000008000 } from './migrations/1700000008000-create-user-action-tokens-table.js';
+import { AddUniqueCategoryAndTagNames1700000009000 } from './migrations/1700000009000-add-unique-category-and-tag-names.js';
 import { SystemMetadataEntity } from './seeds/system-metadata.entity.js';
 
 export const DATABASE_ENTITIES = [
@@ -75,6 +76,7 @@ export const DATABASE_MIGRATIONS = [
   CreateCommunityAndModerationTables1700000006000,
   CreateBillingTables1700000007000,
   CreateUserActionTokensTable1700000008000,
+  AddUniqueCategoryAndTagNames1700000009000,
 ] as const;
 
 export function buildDataSourceOptions(env: {
