@@ -1,0 +1,222 @@
+{
+  "description": "Borșa.ro Atmospheric Hero Photo Manifest (12 AI starter assets — swap 1:1 with local Borșa photographer photos)",
+  "targetDirectory": "apps/web/public/images/heroes",
+  "items": [
+    {
+      "id": "slopes-snow-night-winter",
+      "src": "/images/heroes/slopes-snow-night-winter.jpg",
+      "screenKey": "home",
+      "weathers": ["snow", "cloudy"],
+      "timesOfDay": ["night", "dusk"],
+      "seasons": ["winter"],
+      "focalPoint": "55% 45%",
+      "scrimStrength": "light",
+      "credit": {
+        "isAiPlaceholder": true
+      },
+      "alt": {
+        "ro": "Pârtia Olimpică din Borșa iluminată nocturn în timpul unei ninsori de iarnă",
+        "en": "Illuminated Olympic ski slope and wooden chalets in Borșa on a snowy winter night",
+        "it": "Pista Olimpica di Borșa illuminata di notte durante una nevicata invernale"
+      }
+    },
+    {
+      "id": "pietrosul-clear-day-winter",
+      "src": "/images/heroes/pietrosul-clear-day-winter.jpg",
+      "screenKey": "conditions",
+      "weathers": ["clear", "snow"],
+      "timesOfDay": ["day"],
+      "seasons": ["winter"],
+      "focalPoint": "50% 40%",
+      "scrimStrength": "strong",
+      "credit": {
+        "isAiPlaceholder": true
+      },
+      "alt": {
+        "ro": "Vârful Pietrosul Rodnei acoperit de zăpadă într-o zi senină de iarnă",
+        "en": "Snow-capped Pietrosul Rodnei peaks on a crisp sunny winter day",
+        "it": "Vette innevate del Pietrosul Rodnei in una limpida giornata invernale"
+      }
+    },
+    {
+      "id": "cascada-clear-day-summer",
+      "src": "/images/heroes/cascada-clear-day-summer.jpg",
+      "screenKey": "guides",
+      "weathers": ["clear"],
+      "timesOfDay": ["day"],
+      "seasons": ["summer", "spring"],
+      "focalPoint": "50% 42%",
+      "scrimStrength": "strong",
+      "credit": {
+        "isAiPlaceholder": true
+      },
+      "alt": {
+        "ro": "Cascada Cailor și pajiștile alpine din Munții Rodnei într-o zi însorită de vară",
+        "en": "Cascada Cailor waterfall and green alpine meadows near Borșa on a sunny summer day",
+        "it": "Cascata Cailor e prati alpini sui Monti Rodna in una giornata estiva soleggiata"
+      }
+    },
+    {
+      "id": "prislop-rain-day-all",
+      "src": "/images/heroes/prislop-rain-day-all.jpg",
+      "screenKey": "conditions",
+      "weathers": ["rain", "fog_mist", "cloudy"],
+      "timesOfDay": ["day", "dawn"],
+      "seasons": ["spring", "summer", "autumn"],
+      "focalPoint": "55% 50%",
+      "scrimStrength": "medium",
+      "credit": {
+        "isAiPlaceholder": true
+      },
+      "alt": {
+        "ro": "Drumul montan prin Pasul Prislop pe ploaie ușoară și ceață alpină",
+        "en": "Winding Pasul Prislop mountain road in light rain and drifting alpine mist",
+        "it": "Strada alpina del Passo Prislop sotto pioggia leggera e nebbia"
+      }
+    },
+    {
+      "id": "valley-clear-dusk-autumn",
+      "src": "/images/heroes/valley-clear-dusk-autumn.jpg",
+      "screenKey": "category",
+      "weathers": ["clear", "cloudy"],
+      "timesOfDay": ["dusk", "dawn"],
+      "seasons": ["autumn", "spring"],
+      "focalPoint": "50% 50%",
+      "scrimStrength": "medium",
+      "credit": {
+        "isAiPlaceholder": true
+      },
+      "alt": {
+        "ro": "Valea Borșei și case tradiționale din lemn la apus de toamnă",
+        "en": "Borșa valley and wooden chalets at golden hour dusk in autumn",
+        "it": "Valle di Borșa e chalet in legno al tramonto autunnale"
+      }
+    },
+    {
+      "id": "rodna-clear-night-all",
+      "src": "/images/heroes/rodna-clear-night-all.jpg",
+      "screenKey": "guides",
+      "weathers": ["clear"],
+      "timesOfDay": ["night"],
+      "seasons": ["spring", "summer", "autumn", "winter"],
+      "focalPoint": "50% 52%",
+      "scrimStrength": "light",
+      "credit": {
+        "isAiPlaceholder": true
+      },
+      "alt": {
+        "ro": "Noapte senină și înstelată deasupra Munților Rodnei și luminilor din Borșa",
+        "en": "Clear starry night over the Rodna Mountains and twinkling lights of Borșa valley",
+        "it": "Notte stellata sui Monti Rodna e le luci della valle di Borșa"
+      }
+    },
+    {
+      "id": "prislop-snow-day-winter",
+      "src": "/images/heroes/prislop-snow-day-winter.jpg",
+      "screenKey": "home",
+      "weathers": ["snow", "cloudy"],
+      "timesOfDay": ["day"],
+      "seasons": ["winter"],
+      "focalPoint": "52% 55%",
+      "scrimStrength": "strong",
+      "credit": {
+        "isAiPlaceholder": true
+      },
+      "alt": {
+        "ro": "Drumul prin Pasul Prislop pe ninsoare ușoară de iarnă",
+        "en": "Pasul Prislop mountain pass road during winter daytime snowfall",
+        "it": "Passo Prislop durante una nevicata diurna invernale"
+      }
+    },
+    {
+      "id": "borsa-rain-night-all",
+      "src": "/images/heroes/borsa-rain-night-all.jpg",
+      "screenKey": "home",
+      "weathers": ["rain", "storm"],
+      "timesOfDay": ["night"],
+      "seasons": ["spring", "summer", "autumn", "winter"],
+      "focalPoint": "50% 50%",
+      "scrimStrength": "light",
+      "credit": {
+        "isAiPlaceholder": true
+      },
+      "alt": {
+        "ro": "Stradă liniștită din Borșa într-o noapte ploioasă cu lumini calde",
+        "en": "Quiet village street and wooden chalets in Borșa on a rainy night",
+        "it": "Strada di Borșa in una notte piovosa con luci calde"
+      }
+    },
+    {
+      "id": "rodna-clear-day-spring",
+      "src": "/images/heroes/rodna-clear-day-spring.jpg",
+      "screenKey": "category",
+      "weathers": ["clear", "cloudy"],
+      "timesOfDay": ["day"],
+      "seasons": ["spring", "summer"],
+      "focalPoint": "50% 45%",
+      "scrimStrength": "strong",
+      "credit": {
+        "isAiPlaceholder": true
+      },
+      "alt": {
+        "ro": "Pajiști alpine cu brândușe de primăvară și creste înzăpezite în Munții Rodnei",
+        "en": "Sunny spring alpine meadows with wildflowers below Rodna Mountain peaks",
+        "it": "Prati alpini primaverili fioriti sotto le vette dei Monti Rodna"
+      }
+    },
+    {
+      "id": "slopes-fog-day-winter",
+      "src": "/images/heroes/slopes-fog-day-winter.jpg",
+      "screenKey": "tag",
+      "weathers": ["fog_mist", "cloudy", "snow"],
+      "timesOfDay": ["day", "dawn"],
+      "seasons": ["winter"],
+      "focalPoint": "50% 48%",
+      "scrimStrength": "strong",
+      "credit": {
+        "isAiPlaceholder": true
+      },
+      "alt": {
+        "ro": "Pârtia Olimpică și telegondola din Borșa în ceață alpină de iarnă",
+        "en": "Olympic ski slope and gondola towers in Borșa shrouded in winter alpine fog",
+        "it": "Pista Olimpica e cabinovia di Borșa avvolte nella nebbia invernale"
+      }
+    },
+    {
+      "id": "pietrosul-clear-dawn-summer",
+      "src": "/images/heroes/pietrosul-clear-dawn-summer.jpg",
+      "screenKey": "tag",
+      "weathers": ["clear", "fog_mist"],
+      "timesOfDay": ["dawn", "dusk"],
+      "seasons": ["summer", "spring", "autumn"],
+      "focalPoint": "50% 45%",
+      "scrimStrength": "medium",
+      "credit": {
+        "isAiPlaceholder": true
+      },
+      "alt": {
+        "ro": "Răsărit de soare peste Vârful Pietrosul Rodnei și Lacul Iezer",
+        "en": "Sunrise dawn over Pietrosul Rodnei peak and glacial lake Iezer",
+        "it": "Alba sul picco Pietrosul Rodnei e sul lago glaciale Iezer"
+      }
+    },
+    {
+      "id": "chalets-storm-dusk-autumn",
+      "src": "/images/heroes/chalets-storm-dusk-autumn.jpg",
+      "screenKey": "guides",
+      "weathers": ["storm", "rain", "cloudy"],
+      "timesOfDay": ["dusk", "day"],
+      "seasons": ["autumn", "summer", "spring"],
+      "focalPoint": "50% 50%",
+      "scrimStrength": "light",
+      "credit": {
+        "isAiPlaceholder": true
+      },
+      "alt": {
+        "ro": "Nori de furtună la amurg deasupra caselor tradiționale din Borșa",
+        "en": "Approaching mountain storm at dusk over traditional wooden houses in Borșa",
+        "it": "Temporale in arrivo al crepuscolo sopra le case in legno di Borșa"
+      }
+    }
+  ]
+}

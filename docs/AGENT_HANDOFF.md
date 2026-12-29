@@ -26,7 +26,7 @@ Core backend capabilities (Ch. 1–9) are implemented and verified in `apps/api`
 ### Active Focus Areas (Post-Phase A)
 
 1. **Backend features & real provider adapters:** Replace mock/stub adapters (`MediaStoragePort`, `MailProviderPort`, OAuth strategies, `PaymentGatewayPort`) with production implementations behind validated env config, and add new domain modules/endpoints as needed.
-2. **Frontend (`apps/web`):** Build the Next.js app consuming `@borsa/shared` Zod schemas/types and `/api/v1` endpoints defined in `docs/openapi.json`.
+2. **Frontend (`apps/web`):** Next.js App Router portal consuming `@borsa/shared` Zod schemas/types and `/api/v1` endpoints defined in `docs/openapi.json`. Chapters 1–3 (`Boilerplate & Foundation`, `Auth, Sessions & Account`, `Home, Conditions & Content` including `<AtmosphericHero>`, `/conditii`, `/ghid`, `SlugRedirect`, and SEO/JSON-LD) are implemented; **Chapter 4 (`Directory, Maps & Events`)** is next (see `docs/FRONTEND_AGENT_PLAN.md`).
 3. **Production hardening & ops:** Deployment configuration, observability, secrets/env management, and CI/CD hardening.
 
 ---

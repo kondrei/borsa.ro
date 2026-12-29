@@ -77,21 +77,74 @@
     );
   }
 
+  .alpine-scrim-bottom-light {
+    background-image: linear-gradient(
+      to top,
+      var(--bg-canvas) 0%,
+      color-mix(in srgb, var(--bg-canvas) 16%, transparent) 22%,
+      transparent 44%
+    );
+  }
+
+  .alpine-scrim-bottom-medium {
+    background-image: linear-gradient(
+      to top,
+      var(--bg-canvas) 0%,
+      color-mix(in srgb, var(--bg-canvas) 24%, transparent) 24%,
+      transparent 48%
+    );
+  }
+
+  .alpine-scrim-bottom-strong {
+    background-image: linear-gradient(
+      to top,
+      var(--bg-canvas) 0%,
+      color-mix(in srgb, var(--bg-canvas) 34%, transparent) 26%,
+      transparent 52%
+    );
+  }
+
   .alpine-scrim-left {
     background-image: linear-gradient(
       to right,
-      color-mix(in srgb, var(--bg-canvas) 75%, transparent) 0%,
-      color-mix(in srgb, var(--bg-canvas) 25%, transparent) 52%,
-      transparent 100%
+      color-mix(in srgb, var(--bg-canvas) 45%, transparent) 0%,
+      color-mix(in srgb, var(--bg-canvas) 14%, transparent) 35%,
+      transparent 60%
+    );
+  }
+
+  .alpine-scrim-left-light {
+    background-image: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--bg-canvas) 22%, transparent) 0%,
+      color-mix(in srgb, var(--bg-canvas) 6%, transparent) 28%,
+      transparent 50%
+    );
+  }
+
+  .alpine-scrim-left-medium {
+    background-image: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--bg-canvas) 32%, transparent) 0%,
+      color-mix(in srgb, var(--bg-canvas) 10%, transparent) 30%,
+      transparent 54%
+    );
+  }
+
+  .alpine-scrim-left-strong {
+    background-image: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--bg-canvas) 44%, transparent) 0%,
+      color-mix(in srgb, var(--bg-canvas) 15%, transparent) 34%,
+      transparent 58%
     );
   }
 
   .alpine-scrim-top {
     background-image: linear-gradient(
       to bottom,
-      color-mix(in srgb, var(--bg-canvas) 70%, transparent) 0%,
-      color-mix(in srgb, var(--bg-canvas) 20%, transparent) 32%,
-      transparent 55%
+      color-mix(in srgb, var(--bg-canvas) 32%, transparent) 0%,
+      transparent 22%
     );
   }
 

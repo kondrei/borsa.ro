@@ -16,8 +16,8 @@ export interface HeaderProps {
 
 export function Header({ locale, dictionary }: Readonly<HeaderProps>): ReactNode {
   const navItems: readonly MobileNavItem[] = [
-    { id: 'conditions', label: dictionary.nav.conditions, href: `/${locale}#conditions` },
-    { id: 'guides', label: dictionary.nav.guides, href: `/${locale}#showcase` },
+    { id: 'conditions', label: dictionary.nav.conditions, href: `/${locale}/conditii` },
+    { id: 'guides', label: dictionary.nav.guides, href: `/${locale}/ghid` },
     { id: 'directory', label: dictionary.nav.directory, href: `/${locale}#showcase` },
     { id: 'community', label: dictionary.nav.community, href: `/${locale}#showcase` },
     { id: 'events', label: dictionary.nav.events, href: `/${locale}#showcase` },
