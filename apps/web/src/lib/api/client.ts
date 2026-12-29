@@ -13,6 +13,7 @@ export interface ApiFetchOptions<TResponse> {
   baseUrl?: string | undefined;
   timeoutMs?: number | undefined;
   cache?: RequestCache | undefined;
+  next?: NextFetchRequestConfig | undefined;
   signal?: AbortSignal | undefined;
   schema?: z.ZodType<TResponse> | undefined;
 }
@@ -128,6 +129,9 @@ export async function apiFetch<TResponse = unknown>(
     }
     if (options.cache !== undefined) {
       fetchInit.cache = options.cache;
+    }
+    if (options.next !== undefined) {
+      fetchInit.next = options.next;
     }
 
     const response = await fetch(url, fetchInit);

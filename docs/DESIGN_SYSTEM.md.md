@@ -45,7 +45,12 @@ Define these semantic tokens in `apps/web/src/app/globals.css` (do not scatter a
   - Apply two smooth overlays so the photo melts seamlessly into the page and keeps text legible:
     1. Bottom canvas fade: `bg-gradient-to-t from-[#090E16] via-[#090E16]/45 to-transparent`
     2. Left text-readability scrim: `bg-gradient-to-r from-[#090E16]/75 via-[#090E16]/25 to-transparent`
-- **Inner-Page Blended Hero (`PageHero` — Mandatory Across All Chapters):**
+- **Dynamic Atmospheric Hero (`<AtmosphericHero>` — Ch. 3+):**
+  - Reusable component (`apps/web/src/components/hero/atmospheric-hero.tsx`) backed by `apps/web/public/images/heroes/heroes-manifest.json` and `apps/web/src/lib/atmosphere/` (`resolve-atmosphere.ts`, `hero-registry.ts`).
+  - Automatically adapts to Borșa's live `Europe/Bucharest` time of day (`dawn`/`day`/`dusk`/`night`), season (`winter`/`spring`/`summer`/`autumn`), and live `ConditionSnapshot` weather (`clear`/`cloudy`/`rain`/`snow`/`fog_mist`/`storm`), prioritizing `timeOfDay` so night views always select night/twilight imagery while assigning a distinct photo per `screenKey` (`home`, `conditions`, `guides`, `category`, `tag`, plus `directory`, `events`, `community`, `search`, `account`).
+  - Uses calibrated translucent adaptive scrims (`alpine-scrim-bottom-light/medium/strong`, `alpine-scrim-left-light/medium/strong`, and subtle `alpine-scrim-top`) plus a soft text drop shadow so hero photography stays bright and vivid while blending smoothly into `--bg-canvas` (`#090E16`).
+  - Displays a bottom-right photographer credit pill only when `credit.photographerName` is present and `credit.isAiPlaceholder` is not `true`.
+- **Inner-Page Blended Hero (`PageHero` — Auth, Account & Dashboards):**
   - Every inner route (auth, account, articles, directory, events, community, search, newsletter, dashboards, unauthorized, and error boundaries) MUST render a blended alpine hero via `PageHero` (`apps/web/src/components/layout/page-hero.tsx`), extending `-mt-16` behind the sticky translucent header and dissolving seamlessly into `--bg-canvas` (`#090E16`).
   - **`variant="backdrop"`:** Use for centered cards, forms, account, dashboards, and status pages. The hero photo spans the top atmospheric zone with `alpine-scrim-top` + `alpine-scrim-backdrop` so it melts smoothly behind frosted dark cards (`bg-[var(--bg-surface)]/85 backdrop-blur-xl`).
   - **`variant="banner"`:** Use for editorial, directory, events, community, and search pages. Renders a compact full-bleed title banner with `alpine-scrim-top`, `alpine-scrim-bottom`, and `alpine-scrim-left` above the main content grid.
