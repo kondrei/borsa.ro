@@ -18,6 +18,9 @@ export const itDictionary: ShellDictionary = {
     openMenu: 'Apri menu di navigazione',
     closeMenu: 'Chiudi menu di navigazione',
     primaryNavigation: 'Navigazione principale',
+    signIn: 'Accedi',
+    account: 'Il mio account',
+    signOut: 'Esci',
   },
   mobileTabs: {
     home: 'Home',

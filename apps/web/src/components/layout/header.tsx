@@ -5,6 +5,7 @@ import { buttonClassName } from '@/components/ui/button';
 import { Container } from '@/components/ui/container';
 import type { ContentLocale } from '@/lib/i18n/config';
 import type { ShellDictionary } from '@/lib/i18n/get-dictionary';
+import { HeaderAuthControl } from './header-auth-control';
 import { LocaleSwitcher } from './locale-switcher';
 import { MobileNavDrawer, type MobileNavItem } from './mobile-nav-drawer';
 
@@ -85,6 +86,14 @@ export function Header({ locale, dictionary }: Readonly<HeaderProps>): ReactNode
           >
             {dictionary.nav.addListingCta}
           </Link>
+
+          {/* Desktop account / sign-in trigger */}
+          <HeaderAuthControl
+            locale={locale}
+            signInLabel={dictionary.nav.signIn}
+            accountLabel={dictionary.nav.account}
+            className="hidden lg:inline-flex"
+          />
 
           {/* Desktop pipe-separated RO | EN | IT switcher */}
           <LocaleSwitcher

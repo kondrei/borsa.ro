@@ -1,9 +1,10 @@
 'use client';
 
-import { Menu, X } from 'lucide-react';
+import { Menu, User, X } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { useAuth } from '@/components/features/auth/auth-provider';
 import { buttonClassName } from '@/components/ui/button';
 import type { ContentLocale } from '@/lib/i18n/config';
 import type { ShellDictionary } from '@/lib/i18n/get-dictionary';
@@ -27,6 +28,7 @@ export function MobileNavDrawer({
   items,
 }: Readonly<MobileNavDrawerProps>): ReactNode {
   const [isOpen, setIsOpen] = useState(false);
+  const { user } = useAuth();
 
   useEffect(() => {
     if (!isOpen) {
@@ -117,6 +119,17 @@ export function MobileNavDrawer({
                     variant="pill"
                   />
                 </div>
+
+                <Link
+                  href={user ? `/${locale}/account` : `/${locale}/auth/login`}
+                  onClick={() => {
+                    setIsOpen(false);
+                  }}
+                  className={buttonClassName('outline', 'md', 'w-full')}
+                >
+                  <User className="h-4 w-4" aria-hidden="true" />
+                  {user ? user.displayName : dictionary.nav.signIn}
+                </Link>
 
                 <Link
                   href={`/${locale}#showcase`}

@@ -1,0 +1,55 @@
+'use client';
+
+import { User } from 'lucide-react';
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+import { useAuth } from '@/components/features/auth/auth-provider';
+import { buttonClassName } from '@/components/ui/button';
+import type { ContentLocale } from '@/lib/i18n/config';
+
+export interface HeaderAuthControlProps {
+  locale: ContentLocale;
+  signInLabel: string;
+  accountLabel: string;
+  className?: string | undefined;
+}
+
+export function HeaderAuthControl({
+  locale,
+  signInLabel,
+  accountLabel,
+  className,
+}: Readonly<HeaderAuthControlProps>): ReactNode {
+  const { user } = useAuth();
+
+  if (user) {
+    return (
+      <Link
+        href={`/${locale}/account`}
+        aria-label={accountLabel}
+        className={buttonClassName(
+          'ghost',
+          'sm',
+          `max-w-[9rem] rounded-xl text-primary hover:bg-white/10 ${className ?? ''}`,
+        )}
+      >
+        <User className="h-3.5 w-3.5 shrink-0 text-[var(--accent-alpine)]" aria-hidden="true" />
+        <span className="truncate">{user.displayName}</span>
+      </Link>
+    );
+  }
+
+  return (
+    <Link
+      href={`/${locale}/auth/login`}
+      className={buttonClassName(
+        'ghost',
+        'sm',
+        `whitespace-nowrap rounded-xl text-secondary hover:text-primary ${className ?? ''}`,
+      )}
+    >
+      <User className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      <span>{signInLabel}</span>
+    </Link>
+  );
+}

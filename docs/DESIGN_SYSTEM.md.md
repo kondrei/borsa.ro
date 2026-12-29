@@ -45,6 +45,11 @@ Define these semantic tokens in `apps/web/src/app/globals.css` (do not scatter a
   - Apply two smooth overlays so the photo melts seamlessly into the page and keeps text legible:
     1. Bottom canvas fade: `bg-gradient-to-t from-[#090E16] via-[#090E16]/45 to-transparent`
     2. Left text-readability scrim: `bg-gradient-to-r from-[#090E16]/75 via-[#090E16]/25 to-transparent`
+- **Inner-Page Blended Hero (`PageHero` — Mandatory Across All Chapters):**
+  - Every inner route (auth, account, articles, directory, events, community, search, newsletter, dashboards, unauthorized, and error boundaries) MUST render a blended alpine hero via `PageHero` (`apps/web/src/components/layout/page-hero.tsx`), extending `-mt-16` behind the sticky translucent header and dissolving seamlessly into `--bg-canvas` (`#090E16`).
+  - **`variant="backdrop"`:** Use for centered cards, forms, account, dashboards, and status pages. The hero photo spans the top atmospheric zone with `alpine-scrim-top` + `alpine-scrim-backdrop` so it melts smoothly behind frosted dark cards (`bg-[var(--bg-surface)]/85 backdrop-blur-xl`).
+  - **`variant="banner"`:** Use for editorial, directory, events, community, and search pages. Renders a compact full-bleed title banner with `alpine-scrim-top`, `alpine-scrim-bottom`, and `alpine-scrim-left` above the main content grid.
+  - Use entity cover photos when available (e.g. article or business `MediaAsset`), and fall back to thematic presets from `PAGE_HERO_IMAGES`.
 - **Photo-Forward Cards (Guides, Directory, Events, Categories):**
   - Rounded full-bleed photo container (`rounded-2xl overflow-hidden aspect-[4/3] sm:aspect-[16/10] relative group`).
   - Subtle image zoom on hover (`group-hover:scale-105 transition-transform duration-500 ease-out`, disabled under `prefers-reduced-motion`).
@@ -74,7 +79,7 @@ Design mobile-first and verify all three breakpoints (`390px`, `768px`, `1280px+
 - **Long-Form Articles:** Constrain prose width to `max-w-3xl`, increase line-height (`leading-relaxed`), and use `#E2E8F0` (soft off-white, not pure `#FFFFFF`) for long paragraphs to prevent dark-mode eye fatigue.
 - **Live Conditions (`ConditionSnapshot`):** Show a subtle pulsing status dot (`open` = emerald, `caution` = amber, `closed` = red) and timestamp. If `isStale: true`, display an amber "Date din cache" badge without breaking the card layout.
 - **Memorial Notices (`anunțuri de deces`):** Render on `--memorial-surface` with hairline muted borders, restrained typography, and zero bright neon glows, badges, or promotional accents.
-- **Forms, Auth & Dashboards (Owner / Moderator / Admin):** Use dark surface cards (`--bg-surface`), crisp `1px` borders (`--glass-border`), clear sky-blue focus rings (`focus-visible:ring-2 focus-visible:ring-sky-400`), and inline RFC 9457 error banners with `x-request-id` support.
+- **Forms, Auth & Dashboards (Owner / Moderator / Admin):** Wrap pages in `PageHero` (`variant="backdrop"`) and use frosted dark surface cards (`bg-[var(--bg-surface)]/85 backdrop-blur-xl`), crisp `1px` borders (`--glass-border`), clear sky-blue focus rings (`focus-visible:ring-2 focus-visible:ring-sky-400`), and inline RFC 9457 error banners with `x-request-id` support.
 
 ## 7. Accessibility & Performance Guardrails
 

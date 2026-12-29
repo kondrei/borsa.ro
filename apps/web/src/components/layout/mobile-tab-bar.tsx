@@ -16,6 +16,8 @@ export interface MobileTabBarProps {
 export function MobileTabBar({ locale, dictionary }: Readonly<MobileTabBarProps>): ReactNode {
   const pathname = usePathname();
   const isHome = pathname === `/${locale}` || pathname === `/${locale}/`;
+  const isAccount =
+    pathname.startsWith(`/${locale}/account`) || pathname.startsWith(`/${locale}/auth`);
 
   const tabs = [
     {
@@ -53,9 +55,9 @@ export function MobileTabBar({ locale, dictionary }: Readonly<MobileTabBarProps>
     {
       key: 'account',
       label: dictionary.mobileTabs.account,
-      href: `/${locale}#conditions`,
+      href: `/${locale}/account`,
       icon: User,
-      active: false,
+      active: isAccount,
       highlighted: false,
     },
   ] as const;

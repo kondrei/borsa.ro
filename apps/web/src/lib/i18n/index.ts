@@ -18,3 +18,4 @@ export {
   type NegotiateVisitorLocaleResult,
 } from './config';
 export { getDictionary, type ShellDictionary } from './get-dictionary';
+export { getAuthDictionary, type AuthDictionary } from './auth-dictionary';

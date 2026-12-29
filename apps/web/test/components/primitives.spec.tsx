@@ -1,5 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { AuthShell } from '@/components/features/auth/auth-shell';
+import { PAGE_HERO_IMAGES, PageHero } from '@/components/layout';
 import { GlassPanel, PhotoCard } from '@/components/ui';
 
 describe('Base Dark-Mode Mountain Cinema primitives', () => {
@@ -40,5 +42,53 @@ describe('Base Dark-Mode Mountain Cinema primitives', () => {
 
     const link = screen.getByRole('link', { name: /Pârtia Olimpică/i });
     expect(link).toHaveAttribute('href', '/ro#conditions');
+  });
+
+  it('renders PageHero in backdrop variant with blended hero image and foreground content', () => {
+    render(
+      <PageHero variant="backdrop" imageSrc={PAGE_HERO_IMAGES.chalets}>
+        <h1>Contul meu</h1>
+      </PageHero>,
+    );
+
+    expect(screen.getByTestId('page-hero-backdrop')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Contul meu' })).toBeInTheDocument();
+  });
+
+  it('renders PageHero in banner variant with eyebrow, title, subtitle, and children', () => {
+    render(
+      <PageHero
+        variant="banner"
+        eyebrow="Ghid Turistic"
+        title="Munții Rodnei"
+        subtitle="Trasee și condiții actualizate din Borșa."
+        imageSrc={PAGE_HERO_IMAGES.trails}
+        imageAlt="Munții Rodnei"
+      >
+        <p>Lista traseelor</p>
+      </PageHero>,
+    );
+
+    expect(screen.getByText('Ghid Turistic')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Munții Rodnei' })).toBeInTheDocument();
+    expect(screen.getByText('Trasee și condiții actualizate din Borșa.')).toBeInTheDocument();
+    expect(screen.getByText('Lista traseelor')).toBeInTheDocument();
+  });
+
+  it('renders AuthShell inside a blended PageHero backdrop', () => {
+    render(
+      <AuthShell
+        locale="ro"
+        title="Autentificare"
+        subtitle="Intră în contul tău Borșa.ro."
+        backLabel="Înapoi la Borșa.ro"
+      >
+        <p>Formular</p>
+      </AuthShell>,
+    );
+
+    expect(screen.getByTestId('page-hero-backdrop')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Autentificare' })).toBeInTheDocument();
+    expect(screen.getByText('Formular')).toBeInTheDocument();
   });
 });

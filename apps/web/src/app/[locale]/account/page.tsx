@@ -1,0 +1,49 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import type { ReactNode } from 'react';
+import { AccountDashboard } from '@/components/features/account/account-dashboard';
+import { getOAuthProviderStatuses, requireAuth } from '@/lib/auth/server-session';
+import { getAuthDictionary, isSupportedLocale } from '@/lib/i18n';
+
+export const dynamic = 'force-dynamic';
+
+export interface AccountPageProps {
+  params: Promise<{ locale: string }>;
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const dictionary = getAuthDictionary(locale);
+  return {
+    title: dictionary.account.title,
+    description: dictionary.account.subtitle,
+  };
+}
+
+export default async function AccountPage({
+  params,
+}: Readonly<AccountPageProps>): Promise<ReactNode> {
+  const { locale } = await params;
+  if (!isSupportedLocale(locale)) {
+    notFound();
+  }
+
+  const user = await requireAuth(locale, `/${locale}/account`);
+  const [dictionary, oauthStatuses] = await Promise.all([
+    Promise.resolve(getAuthDictionary(locale)),
+    getOAuthProviderStatuses(),
+  ]);
+
+  return (
+    <AccountDashboard
+      locale={locale}
+      dictionary={dictionary}
+      initialUser={user}
+      oauthStatuses={oauthStatuses}
+    />
+  );
+}
