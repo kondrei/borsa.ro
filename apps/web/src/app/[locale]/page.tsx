@@ -5,10 +5,11 @@ import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { ConditionsStrip } from '@/components/features/conditions';
 import { ArticleCard } from '@/components/features/content';
+import { EventCard } from '@/components/features/events';
 import { AtmosphericHero } from '@/components/hero';
 import { JsonLdScript } from '@/components/seo/json-ld-script';
 import { Container, PhotoCard } from '@/components/ui';
-import { getConditionsOverview, listPublishedArticles } from '@/lib/api';
+import { getConditionsOverview, listPublishedArticles, listThisWeekendEvents } from '@/lib/api';
 import { resolveAtmosphere, selectHeroForScreen } from '@/lib/atmosphere';
 import { getDictionary, isSupportedLocale } from '@/lib/i18n';
 import { buildLocalizedMetadata, buildWebSiteJsonLd } from '@/lib/seo';
@@ -56,9 +57,10 @@ export default async function HomePage({
   const hasDevOverride =
     process.env.NODE_ENV !== 'production' && resolvedSearch.atmosphere !== undefined;
 
-  const [conditionsResult, articlesResult] = await Promise.all([
+  const [conditionsResult, articlesResult, weekendEventsResult] = await Promise.all([
     getConditionsOverview({ noStore: hasDevOverride }),
     listPublishedArticles({ locale, page: 1, limit: 4 }),
+    listThisWeekendEvents({ locale, page: 1, limit: 3 }),
   ]);
 
   const overview = conditionsResult.ok ? conditionsResult.data : null;
@@ -68,6 +70,7 @@ export default async function HomePage({
   });
 
   const featuredArticles = articlesResult?.items ?? [];
+  const weekendEvents = weekendEventsResult?.items ?? [];
   const { cards } = dictionary.home;
 
   const portalHighlights = [
@@ -92,16 +95,16 @@ export default async function HomePage({
       title: cards.stays.title,
       imageSrc: '/images/card-cazare-pensiuni.jpg',
       imageAlt: cards.stays.alt,
-      href: `/${locale}/ghid`,
-      badge: dictionary.content.comingSoonBadge,
+      href: `/${locale}/firme?businessType=accommodation`,
+      badge: dictionary.nav.directory,
     },
     {
       key: 'classifiedsEvents',
       title: cards.classifiedsEvents.title,
       imageSrc: '/images/card-community-events.jpg',
       imageAlt: cards.classifiedsEvents.alt,
-      href: `/${locale}/ghid`,
-      badge: dictionary.content.comingSoonBadge,
+      href: `/${locale}/evenimente`,
+      badge: dictionary.nav.events,
     },
   ];
 
@@ -203,6 +206,44 @@ export default async function HomePage({
               ))}
             </div>
           )}
+
+          {weekendEvents.length > 0 ? (
+            <div className="mt-10">
+              <div className="mb-4 flex items-end justify-between gap-4">
+                <div>
+                  <h2 className="font-display text-xl md:text-2xl font-semibold tracking-tight text-slate-50">
+                    {dictionary.events.homeWeekendHeading}
+                  </h2>
+                  <p className="mt-1 text-sm text-secondary">
+                    {dictionary.events.homeWeekendSubtitle}
+                  </p>
+                </div>
+                <Link
+                  href={`/${locale}/evenimente`}
+                  className="inline-flex shrink-0 items-center gap-1.5 text-xs sm:text-sm font-semibold text-[var(--accent-alpine)] transition-colors hover:text-sky-300"
+                >
+                  <span>{dictionary.events.viewAllEvents}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+                {weekendEvents.map((eventItem) => (
+                  <EventCard
+                    key={eventItem.id}
+                    event={eventItem}
+                    locale={locale}
+                    labels={{
+                      categoryLabel: dictionary.events.categories[eventItem.category],
+                      featuredBadge: dictionary.events.featuredBadge,
+                      allDayLabel: dictionary.events.allDayLabel,
+                      cancelledLabel: dictionary.events.statuses.cancelled,
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
+          ) : null}
         </Container>
       </section>
     </div>
