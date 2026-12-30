@@ -2,6 +2,8 @@
 
 Authoritative architecture, RBAC, ports, and audit reference for `apps/api`, `@borsa/shared`, and `apps/web` integration.
 
+> **Docs Progress Reminder:** Whenever a prompt instructs you to read instructions from `docs/`, **always update current progress and structure** in the `docs/` files (`docs/FRONTEND_AGENT_PLAN.md`, `docs/AGENT_HANDOFF.md`, `docs/DESIGN_SYSTEM.md.md`, `docs/bor_a_ro_ui_visual_design_system.md`) before completing your work.
+
 ---
 
 ## 1. System Baseline (Phase A Complete)
@@ -26,7 +28,7 @@ Core backend capabilities (Ch. 1–9) are implemented and verified in `apps/api`
 ### Active Focus Areas (Post-Phase A)
 
 1. **Backend features & real provider adapters:** Replace mock/stub adapters (`MediaStoragePort`, `MailProviderPort`, OAuth strategies, `PaymentGatewayPort`) with production implementations behind validated env config, and add new domain modules/endpoints as needed.
-2. **Frontend (`apps/web`):** Next.js App Router portal consuming `@borsa/shared` Zod schemas/types and `/api/v1` endpoints defined in `docs/openapi.json`. Chapters 1–3 (`Boilerplate & Foundation`, `Auth, Sessions & Account`, `Home, Conditions & Content` including `<AtmosphericHero>`, `/conditii`, `/ghid`, `SlugRedirect`, and SEO/JSON-LD) are implemented; **Chapter 4 (`Directory, Maps & Events`)** is next (see `docs/FRONTEND_AGENT_PLAN.md`).
+2. **Frontend (`apps/web`):** Next.js App Router portal consuming `@borsa/shared` Zod schemas/types and `/api/v1` endpoints defined in `docs/openapi.json`. Chapters 1–4 (`Boilerplate & Foundation`, `Auth, Sessions & Account`, `Home, Conditions & Content`, and `Directory, Maps & Events` including `/firme`, `/firme/[slug]`, Leaflet bounding-box map, `openingHours`, BFF `/api/directory/claims/*`, `/evenimente`, `/evenimente/[slug]`, `.ics` export, and SEO/JSON-LD) are implemented; **Chapter 5 (`Community, Search & Newsletter`)** is next (see `docs/FRONTEND_AGENT_PLAN.md`).
 3. **Production hardening & ops:** Deployment configuration, observability, secrets/env management, and CI/CD hardening.
 
 ---

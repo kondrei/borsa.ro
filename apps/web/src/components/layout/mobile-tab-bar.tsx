@@ -26,6 +26,7 @@ export function MobileTabBar({ locale, labels }: Readonly<MobileTabBarProps>): R
   const isHome = pathname === `/${locale}` || pathname === `/${locale}/`;
   const isAccount =
     pathname.startsWith(`/${locale}/account`) || pathname.startsWith(`/${locale}/auth`);
+  const isEvents = pathname.startsWith(`/${locale}/evenimente`);
 
   const tabs = [
     {
@@ -55,9 +56,9 @@ export function MobileTabBar({ locale, labels }: Readonly<MobileTabBarProps>): R
     {
       key: 'events',
       label: labels.events,
-      href: `/${locale}#conditions`,
+      href: `/${locale}/evenimente`,
       icon: Calendar,
-      active: false,
+      active: isEvents,
       highlighted: false,
     },
     {

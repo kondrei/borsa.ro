@@ -210,9 +210,11 @@ export interface AuthenticatedBackendCallOptions<TResponse> {
   readonly method: HttpMethod;
   readonly backendPath: string;
   readonly instance: string;
+  readonly query?: Record<string, string | number | boolean | undefined> | undefined;
   readonly body?: unknown;
   readonly schema: z.ZodType<TResponse>;
   readonly mapResponse?: ((data: TResponse) => unknown) | undefined;
+  readonly clearCookiesOnForbidden?: boolean | undefined;
 }
 
 /**
@@ -246,9 +248,12 @@ export async function executeAuthenticatedBffCall<TResponse>(
   let rotatedAuth: AuthResponse | null = null;
   let activeAccessToken = accessToken;
 
+  const clearCookiesOnForbidden = options.clearCookiesOnForbidden ?? true;
+
   const invokeBackend = async (token: string) =>
     apiFetch<TResponse>(options.backendPath, {
       method: options.method,
+      query: options.query,
       body: options.body,
       headers: buildBackendForwardHeaders(request, token),
       requestId,
@@ -270,7 +275,8 @@ export async function executeAuthenticatedBffCall<TResponse>(
     } catch (error: unknown) {
       const isUnauthorized = error instanceof ApiProblemError && error.status === 401;
       if (!isUnauthorized || !refreshToken) {
-        const shouldClear = error instanceof ApiProblemError && error.status === 403;
+        const shouldClear =
+          clearCookiesOnForbidden && error instanceof ApiProblemError && error.status === 403;
         return problemFromError(error, options.instance, requestId, {
           clearCookies: shouldClear,
           authAction: shouldClear ? 'account_suspended' : undefined,

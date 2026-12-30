@@ -7,6 +7,8 @@ export {
 export {
   buildArticleJsonLd,
   buildBreadcrumbJsonLd,
+  buildEventJsonLd,
+  buildLocalBusinessJsonLd,
   buildWebSiteJsonLd,
   serializeJsonLd,
   type BreadcrumbItem,

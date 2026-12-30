@@ -235,6 +235,174 @@ export interface ShellDictionary {
     portalExploreSubtitle: string;
     comingSoonBadge: string;
   };
+  directory: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    filtersLabel: string;
+    categoriesLabel: string;
+    allTypes: string;
+    featuredOnly: string;
+    verifiedOnly: string;
+    clearFilters: string;
+    clearBounds: string;
+    activeBoundsNotice: string;
+    searchThisArea: string;
+    listViewLabel: string;
+    mapViewLabel: string;
+    viewToggleLabel: string;
+    featuredBadge: string;
+    verifiedBadge: string;
+    claimedBadge: string;
+    noCoordinatesLabel: string;
+    resultsCountLabel: string;
+    emptyTitle: string;
+    emptyDetail: string;
+    unavailableTitle: string;
+    unavailableDetail: string;
+    backToDirectory: string;
+    mapPopupCta: string;
+    mapUnavailableTitle: string;
+    mapUnavailableDetail: string;
+    mapRegionLabel: string;
+    openInMapsLabel: string;
+    openInOsmLabel: string;
+    locationContactHeading: string;
+    aboutHeading: string;
+    placeLinkedLabel: string;
+    elevationSuffix: string;
+    phoneLabel: string;
+    emailLabel: string;
+    websiteLabel: string;
+    priceTierLabel: string;
+    fallbackLocaleBannerTitle: string;
+    fallbackLocaleBannerDetail: string;
+    paginationNavLabel: string;
+    breadcrumbs: {
+      home: string;
+      directory: string;
+    };
+    businessTypes: {
+      accommodation: string;
+      restaurant: string;
+      cafe: string;
+      producer: string;
+      rental: string;
+      tour_guide: string;
+      shop: string;
+      wellness: string;
+      service: string;
+      other: string;
+    };
+    openingHours: {
+      heading: string;
+      timezoneNote: string;
+      openNow: string;
+      closedNow: string;
+      unspecified: string;
+      open24h: string;
+      closedDay: string;
+      closesAtPrefix: string;
+      opensAtPrefix: string;
+      todayBadge: string;
+      days: {
+        mon: string;
+        tue: string;
+        wed: string;
+        thu: string;
+        fri: string;
+        sat: string;
+        sun: string;
+      };
+    };
+    claim: {
+      heading: string;
+      description: string;
+      alreadyOwnedTitle: string;
+      alreadyOwnedDetail: string;
+      signInPrompt: string;
+      signInCta: string;
+      evidenceLabel: string;
+      evidencePlaceholder: string;
+      evidenceHint: string;
+      evidenceMinLengthError: string;
+      submitCta: string;
+      submittingCta: string;
+      submitSuccessTitle: string;
+      submitSuccessDetail: string;
+      withdrawCta: string;
+      withdrawingCta: string;
+      withdrawSuccess: string;
+      existingClaimLabel: string;
+      reviewNoteLabel: string;
+      requestIdLabel: string;
+      rateLimitPrefix: string;
+      rateLimitSecondsSuffix: string;
+      statuses: {
+        pending: string;
+        approved: string;
+        rejected: string;
+        withdrawn: string;
+      };
+    };
+  };
+  events: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    tabWeekend: string;
+    tabUpcoming: string;
+    weekendTimezoneNote: string;
+    categoriesLabel: string;
+    allCategories: string;
+    featuredOnly: string;
+    fromLabel: string;
+    toLabel: string;
+    applyDatesCta: string;
+    clearFilters: string;
+    featuredBadge: string;
+    allDayLabel: string;
+    emptyWeekendTitle: string;
+    emptyWeekendDetail: string;
+    emptyUpcomingTitle: string;
+    emptyUpcomingDetail: string;
+    unavailableTitle: string;
+    unavailableDetail: string;
+    backToEvents: string;
+    scheduleHeading: string;
+    whenLabel: string;
+    venueLabel: string;
+    timezoneLabel: string;
+    ticketsCta: string;
+    addToCalendarCta: string;
+    aboutHeading: string;
+    fallbackLocaleBannerTitle: string;
+    fallbackLocaleBannerDetail: string;
+    paginationNavLabel: string;
+    homeWeekendHeading: string;
+    homeWeekendSubtitle: string;
+    viewAllEvents: string;
+    breadcrumbs: {
+      home: string;
+      events: string;
+    };
+    categories: {
+      festival: string;
+      concert: string;
+      sport: string;
+      cultural: string;
+      market: string;
+      community: string;
+      guided_tour: string;
+      other: string;
+    };
+    statuses: {
+      draft: string;
+      published: string;
+      cancelled: string;
+      archived: string;
+    };
+  };
   seo: {
     homeTitle: string;
     homeDescription: string;
@@ -242,6 +410,10 @@ export interface ShellDictionary {
     conditionsDescription: string;
     guidesTitle: string;
     guidesDescription: string;
+    directoryTitle: string;
+    directoryDescription: string;
+    eventsTitle: string;
+    eventsDescription: string;
   };
 }
 
@@ -488,6 +660,185 @@ export const roDictionary: ShellDictionary = {
     portalExploreSubtitle: 'Repere alpine, servicii locale și viață comunitară în Maramureș.',
     comingSoonBadge: 'În curând',
   },
+  directory: {
+    eyebrow: 'Director Local Borșa',
+    title: 'Firme & Servicii în Borșa',
+    subtitle:
+      'Pensiuni, restaurante, închirieri de schi, ghizi montani și producători locali verificați din Borșa și împrejurimi.',
+    filtersLabel: 'Filtre director',
+    categoriesLabel: 'Tip activitate',
+    allTypes: 'Toate',
+    featuredOnly: 'Recomandate',
+    verifiedOnly: 'Verificate',
+    clearFilters: 'Resetează filtrele',
+    clearBounds: 'Resetează zona hărții',
+    activeBoundsNotice: 'Filtrat după zona selectată pe hartă',
+    searchThisArea: 'Caută în această zonă',
+    listViewLabel: 'Listă',
+    mapViewLabel: 'Hartă',
+    viewToggleLabel: 'Comută între listă și hartă',
+    featuredBadge: 'Recomandat',
+    verifiedBadge: 'Verificat',
+    claimedBadge: 'Administrat de proprietar',
+    noCoordinatesLabel: 'Adresă fără coordonate pe hartă',
+    resultsCountLabel: 'rezultate',
+    emptyTitle: 'Nicio firmă găsită pentru această selecție',
+    emptyDetail:
+      'Încearcă un alt tip de activitate, extinde zona de pe hartă sau resetează filtrele.',
+    unavailableTitle: 'Directorul local este temporar indisponibil',
+    unavailableDetail: 'Nu am putut încărca firmele în acest moment. Reîncearcă mai târziu.',
+    backToDirectory: 'Înapoi la Firme & Servicii',
+    mapPopupCta: 'Vezi detalii',
+    mapUnavailableTitle: 'Harta nu a putut fi încărcată',
+    mapUnavailableDetail: 'Verifică conexiunea sau folosește lista de firme de alături.',
+    mapRegionLabel: 'Harta interactivă a firmelor din Borșa',
+    openInMapsLabel: 'Deschide în Google Maps',
+    openInOsmLabel: 'Deschide în OpenStreetMap',
+    locationContactHeading: 'Locație & Contact',
+    aboutHeading: 'Despre',
+    placeLinkedLabel: 'Zonă / Reper asociat',
+    elevationSuffix: 'm altitudine',
+    phoneLabel: 'Telefon',
+    emailLabel: 'Email',
+    websiteLabel: 'Website',
+    priceTierLabel: 'Nivel preț',
+    fallbackLocaleBannerTitle: 'Descriere afișată în limba română',
+    fallbackLocaleBannerDetail:
+      'Traducerea acestei fișe nu este încă disponibilă; afișăm versiunea originală în română.',
+    paginationNavLabel: 'Paginare firme',
+    breadcrumbs: {
+      home: 'Acasă',
+      directory: 'Firme & Servicii',
+    },
+    businessTypes: {
+      accommodation: 'Cazare & Pensiuni',
+      restaurant: 'Restaurante',
+      cafe: 'Cafenele',
+      producer: 'Producători locali',
+      rental: 'Închirieri echipament',
+      tour_guide: 'Ghizi montani',
+      shop: 'Magazine',
+      wellness: 'Wellness & Spa',
+      service: 'Servicii',
+      other: 'Altele',
+    },
+    openingHours: {
+      heading: 'Program de funcționare',
+      timezoneNote: 'Ora locală Borșa (Europe/Bucharest)',
+      openNow: 'Deschis acum',
+      closedNow: 'Închis',
+      unspecified: 'Program nespecificat',
+      open24h: 'Deschis non-stop (00:00 – 24:00)',
+      closedDay: 'Închis',
+      closesAtPrefix: 'Închide la',
+      opensAtPrefix: 'Deschide la',
+      todayBadge: 'Astăzi',
+      days: {
+        mon: 'Luni',
+        tue: 'Marți',
+        wed: 'Miercuri',
+        thu: 'Joi',
+        fri: 'Vineri',
+        sat: 'Sâmbătă',
+        sun: 'Duminică',
+      },
+    },
+    claim: {
+      heading: 'Revendică această firmă',
+      description:
+        'Ești proprietarul sau administratorul acestei afaceri? Trimite o cerere de revendicare pentru a gestiona datele și programul.',
+      alreadyOwnedTitle: 'Listing administrat',
+      alreadyOwnedDetail: 'Această firmă este deja asociată unui cont verificat de proprietar.',
+      signInPrompt:
+        'Autentifică-te în contul tău Borșa.ro pentru a trimite o cerere de revendicare.',
+      signInCta: 'Autentifică-te pentru a revendica',
+      evidenceLabel: 'Notă justificativă (CUI, funcție, date de contact)',
+      evidencePlaceholder:
+        'Ex: Sunt administratorul pensiunii, CUI RO12345678, telefon de contact verificabil...',
+      evidenceHint: 'Minim 10 caractere. Cererea va fi verificată de un moderator.',
+      evidenceMinLengthError: 'Nota justificativă trebuie să conțină cel puțin 10 caractere.',
+      submitCta: 'Trimite cererea de revendicare',
+      submittingCta: 'Se trimite...',
+      submitSuccessTitle: 'Cererea de revendicare a fost trimisă',
+      submitSuccessDetail:
+        'Echipa de moderare va verifica datele transmise și te va notifica după aprobare.',
+      withdrawCta: 'Retrage cererea',
+      withdrawingCta: 'Se retrage...',
+      withdrawSuccess: 'Cererea de revendicare a fost retrasă.',
+      existingClaimLabel: 'Cererea ta curentă',
+      reviewNoteLabel: 'Notă moderator',
+      requestIdLabel: 'ID cerere',
+      rateLimitPrefix: 'Prea multe cereri. Reîncearcă în',
+      rateLimitSecondsSuffix: 'secunde.',
+      statuses: {
+        pending: 'În așteptare',
+        approved: 'Aprobată',
+        rejected: 'Respinsă',
+        withdrawn: 'Retrasă',
+      },
+    },
+  },
+  events: {
+    eyebrow: 'Calendar Local Borșa',
+    title: 'Evenimente în Borșa',
+    subtitle:
+      'Festivaluri, concerte, competiții alpine, târguri locale și ture ghidate în Munții Rodnei.',
+    tabWeekend: 'Acest weekend',
+    tabUpcoming: 'Toate viitoare',
+    weekendTimezoneNote: 'Weekend calculat pe fusul orar al României (Europe/Bucharest)',
+    categoriesLabel: 'Categorie',
+    allCategories: 'Toate categoriile',
+    featuredOnly: 'Recomandate',
+    fromLabel: 'De la data',
+    toLabel: 'Până la data',
+    applyDatesCta: 'Aplică',
+    clearFilters: 'Resetează filtrele',
+    featuredBadge: 'Recomandat',
+    allDayLabel: 'Toată ziua',
+    emptyWeekendTitle: 'Niciun eveniment programat în acest weekend',
+    emptyWeekendDetail:
+      'Consultă toate evenimentele viitoare sau revino curând pentru noutăți din Borșa.',
+    emptyUpcomingTitle: 'Niciun eveniment găsit pentru această selecție',
+    emptyUpcomingDetail: 'Încearcă o altă categorie sau ajustează intervalul de date.',
+    unavailableTitle: 'Calendarul de evenimente este temporar indisponibil',
+    unavailableDetail: 'Nu am putut încărca evenimentele în acest moment. Reîncearcă mai târziu.',
+    backToEvents: 'Înapoi la Evenimente',
+    scheduleHeading: 'Program & Locație',
+    whenLabel: 'Când',
+    venueLabel: 'Locație',
+    timezoneLabel: 'Fus orar: Europe/Bucharest',
+    ticketsCta: 'Bilete / Detalii oficiale',
+    addToCalendarCta: 'Adaugă în calendar (.ics)',
+    aboutHeading: 'Detalii eveniment',
+    fallbackLocaleBannerTitle: 'Eveniment afișat în limba română',
+    fallbackLocaleBannerDetail:
+      'Traducerea acestui eveniment nu este încă disponibilă; afișăm versiunea originală în română.',
+    paginationNavLabel: 'Paginare evenimente',
+    homeWeekendHeading: 'În acest weekend în Borșa',
+    homeWeekendSubtitle:
+      'Evenimente și activități locale selectate pentru acest final de săptămână.',
+    viewAllEvents: 'Vezi calendarul complet',
+    breadcrumbs: {
+      home: 'Acasă',
+      events: 'Evenimente',
+    },
+    categories: {
+      festival: 'Festival',
+      concert: 'Concert',
+      sport: 'Sport & Schi',
+      cultural: 'Cultural',
+      market: 'Târg local',
+      community: 'Comunitate',
+      guided_tour: 'Tur ghidat',
+      other: 'Altele',
+    },
+    statuses: {
+      draft: 'Ciornă',
+      published: 'Confirmat',
+      cancelled: 'Anulat',
+      archived: 'Arhivat',
+    },
+  },
   seo: {
     homeTitle: 'BORȘA.RO — Trăiește Muntele | Condiții Live & Ghid Turistic',
     homeDescription:
@@ -498,5 +849,11 @@ export const roDictionary: ShellDictionary = {
     guidesTitle: 'Ghid Turistic & Articole din Borșa, Maramureș',
     guidesDescription:
       'Trasee montane spre Pietrosul Rodnei și Cascada Cailor, ghiduri de iarnă și articole despre Borșa.',
+    directoryTitle: 'Firme, Cazare & Servicii în Borșa, Maramureș',
+    directoryDescription:
+      'Descoperă pensiuni, restaurante, închirieri de schi, ghizi montani și servicii locale verificate din Borșa cu hartă interactivă și program live.',
+    eventsTitle: 'Evenimente în Borșa — Acest Weekend & Calendar Local',
+    eventsDescription:
+      'Află ce se întâmplă în acest weekend în Borșa: festivaluri, competiții alpine, târguri tradiționale și ture ghidate în Munții Rodnei.',
   },
 };

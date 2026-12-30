@@ -2,6 +2,8 @@
 
 Use `docs/design-reference.jpg` as the visual north star and enforce the tokens, blending rules, and responsive patterns below across all `apps/web` chapters.
 
+> **Docs Progress Reminder:** Whenever a prompt instructs you to read instructions from `docs/`, **always update current progress and structure** in the `docs/` files before finishing.
+
 ## 1. Core Aesthetic Philosophy
 
 - **Photography is the hero; UI chrome stays quiet.** Use a deep midnight-navy/charcoal canvas so alpine photography, warm chalet lights, and live status indicators pop without eye strain.
@@ -75,6 +77,7 @@ Design mobile-first and verify all three breakpoints (`390px`, `768px`, `1280px+
 - **Live Conditions (`ConditionSnapshot`):** Show a subtle pulsing status dot (`open` = emerald, `caution` = amber, `closed` = red) and timestamp. If `isStale: true`, display an amber "Date din cache" badge without breaking the card layout.
 - **Memorial Notices (`anunțuri de deces`):** Render on `--memorial-surface` with hairline muted borders, restrained typography, and zero bright neon glows, badges, or promotional accents.
 - **Forms, Auth & Dashboards (Owner / Moderator / Admin):** Use dark surface cards (`--bg-surface`), crisp `1px` borders (`--glass-border`), clear sky-blue focus rings (`focus-visible:ring-2 focus-visible:ring-sky-400`), and inline RFC 9457 error banners with `x-request-id` support.
+- **Interactive Geo Maps (Directory & Event Venues):** Load Leaflet dynamically (`ssr: false`) with dark-filtered OpenStreetMap tiles (`tile.openstreetmap.org`) matching `--bg-canvas` (`#090E16`), custom `.borsa-leaflet-container` / `.borsa-leaflet-popup` overrides in `globals.css`, warm amber pins (`--accent-warm`) for `isFeatured` listings, and alpine sky pins (`--accent-alpine`) for standard listings.
 
 ## 7. Accessibility & Performance Guardrails
 

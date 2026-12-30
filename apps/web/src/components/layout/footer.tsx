@@ -49,12 +49,15 @@ export function Footer({ locale, dictionary }: Readonly<FooterProps>): ReactNode
                 </Link>
               </li>
               <li>
-                <Link href={`/${locale}#showcase`} className="hover:text-primary transition-colors">
+                <Link href={`/${locale}/firme`} className="hover:text-primary transition-colors">
                   {dictionary.nav.directory}
                 </Link>
               </li>
               <li>
-                <Link href={`/${locale}#showcase`} className="hover:text-primary transition-colors">
+                <Link
+                  href={`/${locale}/evenimente`}
+                  className="hover:text-primary transition-colors"
+                >
                   {dictionary.nav.events}
                 </Link>
               </li>
