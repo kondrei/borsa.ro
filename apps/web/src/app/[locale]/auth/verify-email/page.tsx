@@ -46,7 +46,14 @@ export default async function VerifyEmailPage({
       backLabel={dictionary.common.backToHome}
       heroImageSrc={PAGE_HERO_IMAGES.chalets}
     >
-      <VerifyEmailView locale={locale} dictionary={dictionary} token={token} />
+      <VerifyEmailView
+        locale={locale}
+        dictionary={{
+          common: dictionary.common,
+          verifyEmail: dictionary.verifyEmail,
+        }}
+        token={token}
+      />
     </AuthShell>
   );
 }

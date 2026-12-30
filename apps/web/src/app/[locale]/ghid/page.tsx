@@ -124,7 +124,15 @@ export default async function GuidesPage({
         <Container className="space-y-6">
           <ContentFilters
             locale={locale}
-            dictionary={dictionary}
+            labels={{
+              categoriesLabel: dictionary.content.categoriesLabel,
+              tagsLabel: dictionary.content.tagsLabel,
+              clearFilters: dictionary.content.clearFilters,
+              allCategories: dictionary.content.allCategories,
+              allTags: dictionary.content.allTags,
+              showMore: dictionary.content.showMore,
+              showLess: dictionary.content.showLess,
+            }}
             categories={categories}
             tags={tags}
             activeCategorySlug={categorySlug}
@@ -164,13 +172,12 @@ export default async function GuidesPage({
           ) : (
             <>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-                {articlesResult.items.map((article, index) => (
+                {articlesResult.items.map((article) => (
                   <ArticleCard
                     key={article.id}
                     article={article}
                     locale={locale}
                     dictionary={dictionary}
-                    priority={index < 3}
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   />
                 ))}

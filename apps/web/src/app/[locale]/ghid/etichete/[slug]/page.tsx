@@ -152,13 +152,12 @@ export default async function TagPage({
           ) : (
             <>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-                {articlesResult.items.map((article, index) => (
+                {articlesResult.items.map((article) => (
                   <ArticleCard
                     key={article.id}
                     article={article}
                     locale={locale}
                     dictionary={dictionary}
-                    priority={index < 3}
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   />
                 ))}

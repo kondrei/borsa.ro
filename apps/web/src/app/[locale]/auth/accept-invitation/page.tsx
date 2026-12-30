@@ -46,7 +46,15 @@ export default async function AcceptInvitationPage({
       backLabel={dictionary.common.backToHome}
       heroImageSrc={PAGE_HERO_IMAGES.community}
     >
-      <AcceptInvitationForm locale={locale} dictionary={dictionary} token={token} />
+      <AcceptInvitationForm
+        locale={locale}
+        dictionary={{
+          common: dictionary.common,
+          acceptInvitation: dictionary.acceptInvitation,
+          register: { passwordHint: dictionary.register.passwordHint },
+        }}
+        token={token}
+      />
     </AuthShell>
   );
 }

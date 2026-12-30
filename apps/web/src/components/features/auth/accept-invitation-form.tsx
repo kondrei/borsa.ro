@@ -24,9 +24,13 @@ import {
   type FieldErrorMap,
 } from './form-errors';
 
+export type AcceptInvitationFormDictionary = Pick<AuthDictionary, 'common' | 'acceptInvitation'> & {
+  register: Pick<AuthDictionary['register'], 'passwordHint'>;
+};
+
 export interface AcceptInvitationFormProps {
   locale: ContentLocale;
-  dictionary: AuthDictionary;
+  dictionary: AcceptInvitationFormDictionary;
   token: string | undefined;
 }
 

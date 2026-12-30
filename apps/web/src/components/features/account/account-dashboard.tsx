@@ -54,9 +54,16 @@ import {
 
 type AccountTab = 'profile' | 'security' | 'sessions';
 
+export type AccountDashboardDictionary = Pick<
+  AuthDictionary,
+  'common' | 'roles' | 'statuses' | 'account'
+> & {
+  register: Pick<AuthDictionary['register'], 'passwordHint'>;
+};
+
 export interface AccountDashboardProps {
   locale: ContentLocale;
-  dictionary: AuthDictionary;
+  dictionary: AccountDashboardDictionary;
   initialUser: AuthUserResponse;
   oauthStatuses: Record<OAuthProvider, boolean>;
 }
@@ -111,6 +118,10 @@ export function AccountDashboard({
   const [sessionsError, setSessionsError] = useState<ApiProblemError | null>(null);
   const [revokingSessionId, setRevokingSessionId] = useState<number | null>(null);
   const [sessionNotice, setSessionNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    setUser(initialUser);
+  }, [initialUser, setUser]);
 
   useEffect(() => {
     setDisplayName(activeUser.displayName);

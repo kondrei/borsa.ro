@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { parsePublicEnv, parseServerEnv } from '@/lib/config';
+import {
+  DEFAULT_CANONICAL_SITE_URL,
+  parsePublicEnv,
+  parseServerEnv,
+  resolveSiteOrigin,
+} from '@/lib/config';
 
 describe('Environment config validation', () => {
   it('parses valid public env with NEXT_PUBLIC_BILLING_ENABLED defaulting to false', () => {
@@ -64,5 +69,44 @@ describe('Environment config validation', () => {
         NEXT_PUBLIC_BILLING_ENABLED: 'yes',
       }),
     ).toThrow(/NEXT_PUBLIC_BILLING_ENABLED/);
+  });
+
+  it('validates production site origin and rejects localhost unless explicitly allowed', () => {
+    expect(
+      resolveSiteOrigin({
+        siteUrl: 'https://borsa.ro/',
+        nodeEnv: 'production',
+      }),
+    ).toBe('https://borsa.ro');
+
+    expect(() =>
+      resolveSiteOrigin({
+        siteUrl: 'http://localhost:3000',
+        nodeEnv: 'production',
+        allowLocalhostInProduction: false,
+      }),
+    ).toThrow(/loopback\/localhost URLs are forbidden in production/i);
+
+    expect(() =>
+      resolveSiteOrigin({
+        siteUrl: '',
+        nodeEnv: 'production',
+      }),
+    ).toThrow(/Invalid production NEXT_PUBLIC_SITE_URL/);
+
+    expect(
+      resolveSiteOrigin({
+        siteUrl: 'http://localhost:3000/',
+        nodeEnv: 'production',
+        allowLocalhostInProduction: true,
+      }),
+    ).toBe('http://localhost:3000');
+
+    expect(
+      resolveSiteOrigin({
+        siteUrl: undefined,
+        nodeEnv: 'test',
+      }),
+    ).toBe(DEFAULT_CANONICAL_SITE_URL);
   });
 });

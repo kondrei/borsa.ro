@@ -59,7 +59,14 @@ export default async function RegisterPage({
       backLabel={dictionary.common.backToHome}
       heroImageSrc={PAGE_HERO_IMAGES.trails}
     >
-      <RegisterForm locale={locale} dictionary={dictionary} nextPath={rawNext} />
+      <RegisterForm
+        locale={locale}
+        dictionary={{
+          common: dictionary.common,
+          register: dictionary.register,
+        }}
+        nextPath={rawNext}
+      />
     </AuthShell>
   );
 }

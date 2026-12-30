@@ -5,15 +5,23 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import type { ContentLocale } from '@/lib/i18n/config';
-import type { ShellDictionary } from '@/lib/i18n/get-dictionary';
 import { cn } from '@/lib/utils/cn';
+
+export interface MobileTabBarLabels {
+  readonly home: string;
+  readonly search: string;
+  readonly post: string;
+  readonly events: string;
+  readonly account: string;
+  readonly navLabel: string;
+}
 
 export interface MobileTabBarProps {
   locale: ContentLocale;
-  dictionary: ShellDictionary;
+  labels: MobileTabBarLabels;
 }
 
-export function MobileTabBar({ locale, dictionary }: Readonly<MobileTabBarProps>): ReactNode {
+export function MobileTabBar({ locale, labels }: Readonly<MobileTabBarProps>): ReactNode {
   const pathname = usePathname();
   const isHome = pathname === `/${locale}` || pathname === `/${locale}/`;
   const isAccount =
@@ -22,7 +30,7 @@ export function MobileTabBar({ locale, dictionary }: Readonly<MobileTabBarProps>
   const tabs = [
     {
       key: 'home',
-      label: dictionary.mobileTabs.home,
+      label: labels.home,
       href: `/${locale}`,
       icon: Home,
       active: isHome,
@@ -30,7 +38,7 @@ export function MobileTabBar({ locale, dictionary }: Readonly<MobileTabBarProps>
     },
     {
       key: 'search',
-      label: dictionary.mobileTabs.search,
+      label: labels.search,
       href: `/${locale}#showcase`,
       icon: Search,
       active: false,
@@ -38,7 +46,7 @@ export function MobileTabBar({ locale, dictionary }: Readonly<MobileTabBarProps>
     },
     {
       key: 'post',
-      label: dictionary.mobileTabs.post,
+      label: labels.post,
       href: `/${locale}#showcase`,
       icon: PlusCircle,
       active: false,
@@ -46,7 +54,7 @@ export function MobileTabBar({ locale, dictionary }: Readonly<MobileTabBarProps>
     },
     {
       key: 'events',
-      label: dictionary.mobileTabs.events,
+      label: labels.events,
       href: `/${locale}#conditions`,
       icon: Calendar,
       active: false,
@@ -54,7 +62,7 @@ export function MobileTabBar({ locale, dictionary }: Readonly<MobileTabBarProps>
     },
     {
       key: 'account',
-      label: dictionary.mobileTabs.account,
+      label: labels.account,
       href: `/${locale}/account`,
       icon: User,
       active: isAccount,
@@ -64,7 +72,7 @@ export function MobileTabBar({ locale, dictionary }: Readonly<MobileTabBarProps>
 
   return (
     <nav
-      aria-label={dictionary.mobileTabs.label}
+      aria-label={labels.navLabel}
       className="fixed inset-x-0 bottom-0 z-40 border-t border-white/12 bg-[rgba(15,23,42,0.78)] pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
     >
       <ul className="grid grid-cols-5 items-center px-1 py-1.5">

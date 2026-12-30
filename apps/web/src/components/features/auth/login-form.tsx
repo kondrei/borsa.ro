@@ -24,9 +24,11 @@ import {
   type FieldErrorMap,
 } from './form-errors';
 
+export type LoginFormDictionary = Pick<AuthDictionary, 'common' | 'notices' | 'login'>;
+
 export interface LoginFormProps {
   locale: ContentLocale;
-  dictionary: AuthDictionary;
+  dictionary: LoginFormDictionary;
   nextPath?: string | undefined;
   notice?: AuthNoticeCode | undefined;
   oauthStatuses: Record<OAuthProvider, boolean>;

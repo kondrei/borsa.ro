@@ -66,14 +66,19 @@ const SAMPLE_OVERVIEW: ConditionOverviewResponse = {
 };
 
 describe('<ConditionsStrip>', () => {
-  it('renders open/caution/closed status indicators and amber stale badge when isStale is true', () => {
+  it('renders single-DOM open/caution/closed indicators and amber stale badge without responsive duplication', () => {
     const dictionary = getDictionary('ro');
-    render(<ConditionsStrip overview={SAMPLE_OVERVIEW} locale="ro" dictionary={dictionary} />);
+    const { container } = render(
+      <ConditionsStrip overview={SAMPLE_OVERVIEW} locale="ro" dictionary={dictionary} />,
+    );
 
-    expect(screen.getAllByTestId('condition-status-dot-open').length).toBeGreaterThan(0);
-    expect(screen.getAllByText(dictionary.conditions.staleBadge).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/45 cm/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/DESCHIS/).length).toBeGreaterThan(0);
+    expect(screen.getAllByTestId('condition-status-dot-open')).toHaveLength(1);
+    expect(screen.getAllByText(dictionary.conditions.staleBadge)).toHaveLength(1);
+    expect(screen.getAllByText(/PASUL PRISLOP/)).toHaveLength(1);
+    expect(screen.getAllByText(/45 cm/)).toHaveLength(1);
+    expect(screen.getAllByText(/DESCHIS/)).toHaveLength(1);
+    expect(container.querySelectorAll('a')).toHaveLength(3);
+    expect(container.querySelectorAll('img')).toHaveLength(1);
   });
 
   it('renders closed status indicator when Pasul Prislop road is closed', () => {

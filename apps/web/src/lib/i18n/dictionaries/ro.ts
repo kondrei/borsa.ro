@@ -257,7 +257,7 @@ export const roDictionary: ShellDictionary = {
     directory: 'Firme & Servicii',
     community: 'Comunitate',
     events: 'Evenimente',
-    searchPlaceholder: 'Search',
+    searchPlaceholder: 'Căutare',
     addListingCta: '+ Adaugă Anunț',
     addShortCta: '+ Adaugă',
     openMenu: 'Deschide meniul',
@@ -351,7 +351,8 @@ export const roDictionary: ShellDictionary = {
       explore: 'Explorează',
       platform: 'Platformă',
     },
-    chapterNote: 'Fundație Dark-Mode Mountain Cinema · Next.js App Router + @borsa/shared',
+    chapterNote:
+      'Informații locale actualizate din Borșa și Munții Rodnei — condiții alpine, ghiduri turistice și repere comunitare.',
   },
   atmosphere: {
     photoCreditPrefix: 'Foto',

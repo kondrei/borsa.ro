@@ -14,9 +14,11 @@ import {
   type FieldErrorMap,
 } from './form-errors';
 
+export type ForgotPasswordFormDictionary = Pick<AuthDictionary, 'common' | 'forgotPassword'>;
+
 export interface ForgotPasswordFormProps {
   locale: ContentLocale;
-  dictionary: AuthDictionary;
+  dictionary: ForgotPasswordFormDictionary;
 }
 
 export function ForgotPasswordForm({

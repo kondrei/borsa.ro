@@ -64,7 +64,11 @@ export default async function LoginPage({
     >
       <LoginForm
         locale={locale}
-        dictionary={dictionary}
+        dictionary={{
+          common: dictionary.common,
+          notices: dictionary.notices,
+          login: dictionary.login,
+        }}
         nextPath={rawNext}
         notice={notice}
         oauthStatuses={oauthStatuses}

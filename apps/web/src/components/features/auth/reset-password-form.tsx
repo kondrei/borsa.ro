@@ -23,9 +23,13 @@ import {
   type FieldErrorMap,
 } from './form-errors';
 
+export type ResetPasswordFormDictionary = Pick<AuthDictionary, 'common' | 'resetPassword'> & {
+  register: Pick<AuthDictionary['register'], 'passwordHint'>;
+};
+
 export interface ResetPasswordFormProps {
   locale: ContentLocale;
-  dictionary: AuthDictionary;
+  dictionary: ResetPasswordFormDictionary;
   token: string | undefined;
 }
 

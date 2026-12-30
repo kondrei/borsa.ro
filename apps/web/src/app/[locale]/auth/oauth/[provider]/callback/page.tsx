@@ -56,7 +56,10 @@ export default async function OAuthCallbackPage({
     >
       <OAuthCallbackView
         locale={locale}
-        dictionary={dictionary}
+        dictionary={{
+          common: dictionary.common,
+          oauthCallback: dictionary.oauthCallback,
+        }}
         provider={parsedProvider.data}
         code={code}
         state={state}

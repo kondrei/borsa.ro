@@ -107,7 +107,8 @@ export const enDictionary: ShellDictionary = {
       explore: 'Explore',
       platform: 'Platform',
     },
-    chapterNote: 'Dark-Mode Mountain Cinema Foundation · Next.js App Router + @borsa/shared',
+    chapterNote:
+      'Up-to-date local information from Borșa and the Rodna Mountains — live alpine conditions, travel guides, and community highlights.',
   },
   atmosphere: {
     photoCreditPrefix: 'Photo',

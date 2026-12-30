@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { getPublicEnv } from '@/lib/config';
+import { getSiteOrigin } from '@/lib/config';
 import { CONTENT_LOCALES, DEFAULT_CONTENT_LOCALE, type ContentLocale } from '@/lib/i18n';
 
 export interface BuildLocalizedMetadataInput {
@@ -23,16 +23,8 @@ const OG_LOCALE_MAP: Record<ContentLocale, string> = {
   it: 'it_IT',
 };
 
-function getSafeSiteOrigin(): string {
-  try {
-    return getPublicEnv().NEXT_PUBLIC_SITE_URL;
-  } catch {
-    return 'https://borsa.ro';
-  }
-}
-
 export function buildAbsoluteLocalizedUrl(locale: ContentLocale, pathname: string): string {
-  const origin = getSafeSiteOrigin().replace(/\/+$/, '');
+  const origin = getSiteOrigin().replace(/\/+$/, '');
   const normalizedPath =
     pathname === '' || pathname === '/' ? '' : pathname.startsWith('/') ? pathname : `/${pathname}`;
   return `${origin}/${locale}${normalizedPath}`;
@@ -42,7 +34,7 @@ export function buildAbsoluteAssetUrl(assetPath: string): string {
   if (assetPath.startsWith('http://') || assetPath.startsWith('https://')) {
     return assetPath;
   }
-  const origin = getSafeSiteOrigin().replace(/\/+$/, '');
+  const origin = getSiteOrigin().replace(/\/+$/, '');
   const normalized = assetPath.startsWith('/') ? assetPath : `/${assetPath}`;
   return `${origin}${normalized}`;
 }

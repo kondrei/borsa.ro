@@ -14,13 +14,25 @@ export interface HeaderAuthControlProps {
   className?: string | undefined;
 }
 
+const AUTH_SLOT_CLASSES = 'w-[8.5rem] h-8 shrink-0 justify-center';
+
 export function HeaderAuthControl({
   locale,
   signInLabel,
   accountLabel,
   className,
 }: Readonly<HeaderAuthControlProps>): ReactNode {
-  const { user } = useAuth();
+  const { user, isHydrating } = useAuth();
+
+  if (isHydrating && !user) {
+    return (
+      <span
+        aria-hidden="true"
+        data-testid="header-auth-skeleton"
+        className={`inline-flex items-center rounded-xl border border-white/8 bg-white/[0.04] ${AUTH_SLOT_CLASSES} ${className ?? ''}`}
+      />
+    );
+  }
 
   if (user) {
     return (
@@ -30,7 +42,7 @@ export function HeaderAuthControl({
         className={buttonClassName(
           'ghost',
           'sm',
-          `max-w-[9rem] rounded-xl text-primary hover:bg-white/10 ${className ?? ''}`,
+          `${AUTH_SLOT_CLASSES} rounded-xl text-primary hover:bg-white/10 ${className ?? ''}`,
         )}
       >
         <User className="h-3.5 w-3.5 shrink-0 text-[var(--accent-alpine)]" aria-hidden="true" />
@@ -45,11 +57,11 @@ export function HeaderAuthControl({
       className={buttonClassName(
         'ghost',
         'sm',
-        `whitespace-nowrap rounded-xl text-secondary hover:text-primary ${className ?? ''}`,
+        `${AUTH_SLOT_CLASSES} whitespace-nowrap rounded-xl text-secondary hover:text-primary ${className ?? ''}`,
       )}
     >
       <User className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-      <span>{signInLabel}</span>
+      <span className="truncate">{signInLabel}</span>
     </Link>
   );
 }

@@ -7,7 +7,6 @@ import { createPortal } from 'react-dom';
 import { useAuth } from '@/components/features/auth/auth-provider';
 import { buttonClassName } from '@/components/ui/button';
 import type { ContentLocale } from '@/lib/i18n/config';
-import type { ShellDictionary } from '@/lib/i18n/get-dictionary';
 import { LocaleSwitcher } from './locale-switcher';
 
 export interface MobileNavItem {
@@ -16,15 +15,26 @@ export interface MobileNavItem {
   href: string;
 }
 
+export interface MobileNavDrawerLabels {
+  readonly brandName: string;
+  readonly primaryNavigation: string;
+  readonly openMenu: string;
+  readonly closeMenu: string;
+  readonly localeSwitcherLabel: string;
+  readonly localeNames: Readonly<Record<ContentLocale, string>>;
+  readonly signIn: string;
+  readonly addListingCta: string;
+}
+
 export interface MobileNavDrawerProps {
   locale: ContentLocale;
-  dictionary: ShellDictionary;
+  labels: MobileNavDrawerLabels;
   items: readonly MobileNavItem[];
 }
 
 export function MobileNavDrawer({
   locale,
-  dictionary,
+  labels,
   items,
 }: Readonly<MobileNavDrawerProps>): ReactNode {
   const [isOpen, setIsOpen] = useState(false);
@@ -57,12 +67,12 @@ export function MobileNavDrawer({
           <dialog
             open
             aria-modal="true"
-            aria-label={dictionary.nav.primaryNavigation}
+            aria-label={labels.primaryNavigation}
             className="fixed inset-0 z-[60] m-0 h-dvh max-h-none w-screen max-w-none border-0 bg-transparent p-0 lg:hidden"
           >
             <button
               type="button"
-              aria-label={dictionary.nav.closeMenu}
+              aria-label={labels.closeMenu}
               onClick={() => {
                 setIsOpen(false);
               }}
@@ -75,11 +85,11 @@ export function MobileNavDrawer({
             >
               <div className="flex items-center justify-between border-b border-white/10 pb-4">
                 <span className="font-display text-base font-bold tracking-[0.14em] text-primary">
-                  {dictionary.brand.name}
+                  {labels.brandName}
                 </span>
                 <button
                   type="button"
-                  aria-label={dictionary.nav.closeMenu}
+                  aria-label={labels.closeMenu}
                   onClick={() => {
                     setIsOpen(false);
                   }}
@@ -89,10 +99,7 @@ export function MobileNavDrawer({
                 </button>
               </div>
 
-              <nav
-                aria-label={dictionary.nav.primaryNavigation}
-                className="mt-6 flex flex-col gap-1.5"
-              >
+              <nav aria-label={labels.primaryNavigation} className="mt-6 flex flex-col gap-1.5">
                 {items.map((item) => (
                   <Link
                     key={item.id}
@@ -110,12 +117,12 @@ export function MobileNavDrawer({
               <div className="mt-auto space-y-4 border-t border-white/10 pt-5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-secondary">
-                    {dictionary.localeSwitcher.label}
+                    {labels.localeSwitcherLabel}
                   </span>
                   <LocaleSwitcher
                     currentLocale={locale}
-                    ariaLabel={dictionary.localeSwitcher.label}
-                    localeNames={dictionary.localeSwitcher.names}
+                    ariaLabel={labels.localeSwitcherLabel}
+                    localeNames={labels.localeNames}
                     variant="pill"
                   />
                 </div>
@@ -128,7 +135,7 @@ export function MobileNavDrawer({
                   className={buttonClassName('outline', 'md', 'w-full')}
                 >
                   <User className="h-4 w-4" aria-hidden="true" />
-                  {user ? user.displayName : dictionary.nav.signIn}
+                  {user ? user.displayName : labels.signIn}
                 </Link>
 
                 <Link
@@ -138,7 +145,7 @@ export function MobileNavDrawer({
                   }}
                   className={buttonClassName('primary', 'md', 'w-full')}
                 >
-                  {dictionary.nav.addListingCta}
+                  {labels.addListingCta}
                 </Link>
               </div>
             </div>
@@ -153,7 +160,7 @@ export function MobileNavDrawer({
         type="button"
         aria-expanded={isOpen}
         aria-controls="borsa-mobile-drawer"
-        aria-label={isOpen ? dictionary.nav.closeMenu : dictionary.nav.openMenu}
+        aria-label={isOpen ? labels.closeMenu : labels.openMenu}
         onClick={() => {
           setIsOpen((prev) => !prev);
         }}

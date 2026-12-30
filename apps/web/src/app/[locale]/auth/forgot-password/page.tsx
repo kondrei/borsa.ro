@@ -42,7 +42,13 @@ export default async function ForgotPasswordPage({
       backHref={`/${locale}/auth/login`}
       heroImageSrc={PAGE_HERO_IMAGES.slopes}
     >
-      <ForgotPasswordForm locale={locale} dictionary={dictionary} />
+      <ForgotPasswordForm
+        locale={locale}
+        dictionary={{
+          common: dictionary.common,
+          forgotPassword: dictionary.forgotPassword,
+        }}
+      />
     </AuthShell>
   );
 }
