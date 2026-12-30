@@ -10,9 +10,11 @@ import type { ContentLocale } from '@/lib/i18n/config';
 import { useAuth } from './auth-provider';
 import { normalizeUnknownError } from './form-errors';
 
+export type VerifyEmailDictionary = Pick<AuthDictionary, 'common' | 'verifyEmail'>;
+
 export interface VerifyEmailViewProps {
   locale: ContentLocale;
-  dictionary: AuthDictionary;
+  dictionary: VerifyEmailDictionary;
   token: string | undefined;
 }
 

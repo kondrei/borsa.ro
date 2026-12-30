@@ -1,13 +1,8 @@
 import type { MetadataRoute } from 'next';
-import { getPublicEnv } from '@/lib/config';
+import { getSiteOrigin } from '@/lib/config';
 
 export default function robots(): MetadataRoute.Robots {
-  let siteUrl = 'https://borsa.ro';
-  try {
-    siteUrl = getPublicEnv().NEXT_PUBLIC_SITE_URL;
-  } catch {
-    siteUrl = 'https://borsa.ro';
-  }
+  const siteUrl = getSiteOrigin();
 
   return {
     rules: [

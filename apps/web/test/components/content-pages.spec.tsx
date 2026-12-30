@@ -189,7 +189,15 @@ describe('<ContentFilters> & <ArticleBody>', () => {
     render(
       <ContentFilters
         locale="ro"
-        dictionary={dictionary}
+        labels={{
+          categoriesLabel: dictionary.content.categoriesLabel,
+          tagsLabel: dictionary.content.tagsLabel,
+          clearFilters: dictionary.content.clearFilters,
+          allCategories: dictionary.content.allCategories,
+          allTags: dictionary.content.allTags,
+          showMore: dictionary.content.showMore,
+          showLess: dictionary.content.showLess,
+        }}
         categories={categories}
         tags={tags}
         activeCategorySlug="trasee"
@@ -230,7 +238,15 @@ describe('<ContentFilters> & <ArticleBody>', () => {
     render(
       <ContentFilters
         locale="ro"
-        dictionary={dictionary}
+        labels={{
+          categoriesLabel: dictionary.content.categoriesLabel,
+          tagsLabel: dictionary.content.tagsLabel,
+          clearFilters: dictionary.content.clearFilters,
+          allCategories: dictionary.content.allCategories,
+          allTags: dictionary.content.allTags,
+          showMore: dictionary.content.showMore,
+          showLess: dictionary.content.showLess,
+        }}
         categories={categories}
         tags={tags}
         activeCategorySlug="category-13"

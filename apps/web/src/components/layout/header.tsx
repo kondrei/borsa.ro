@@ -23,6 +23,17 @@ export function Header({ locale, dictionary }: Readonly<HeaderProps>): ReactNode
     { id: 'events', label: dictionary.nav.events, href: `/${locale}#showcase` },
   ];
 
+  const drawerLabels = {
+    brandName: dictionary.brand.name,
+    primaryNavigation: dictionary.nav.primaryNavigation,
+    openMenu: dictionary.nav.openMenu,
+    closeMenu: dictionary.nav.closeMenu,
+    localeSwitcherLabel: dictionary.localeSwitcher.label,
+    localeNames: dictionary.localeSwitcher.names,
+    signIn: dictionary.nav.signIn,
+    addListingCta: dictionary.nav.addListingCta,
+  } as const;
+
   return (
     <header className="sticky top-0 z-40 h-16 border-b border-white/10 bg-[var(--bg-canvas)]/70 backdrop-blur-md">
       <Container className="flex h-full items-center justify-between gap-3">
@@ -51,40 +62,33 @@ export function Header({ locale, dictionary }: Readonly<HeaderProps>): ReactNode
           </nav>
         </div>
 
-        {/* Tablet centered inline dark-glass search */}
-        <div className="hidden md:flex lg:hidden flex-1 max-w-xs items-center mx-2">
-          <div
+        {/* Single responsive search + right controls across mobile, tablet, and desktop */}
+        <div className="flex flex-1 items-center justify-end gap-2 sm:gap-2.5 lg:flex-none">
+          {/* Single responsive search control: icon on mobile, centered glass pill on tablet, inline glass pill on desktop */}
+          <Link
+            href={`/${locale}#showcase`}
             role="search"
             aria-label={dictionary.nav.searchPlaceholder}
-            className="alpine-glass flex h-9 w-full items-center gap-2 rounded-xl px-3 text-xs text-muted"
+            className="order-1 inline-flex h-9 w-9 items-center justify-center rounded-xl text-secondary transition-colors hover:bg-white/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-alpine)] md:alpine-glass md:mx-auto md:w-full md:max-w-xs md:flex-1 md:justify-start md:gap-2 md:px-3 md:text-xs md:text-muted lg:mx-0 lg:w-36 lg:flex-none xl:w-44"
           >
-            <Search className="h-3.5 w-3.5 shrink-0 text-muted" aria-hidden="true" />
-            <span className="truncate">{dictionary.nav.searchPlaceholder}</span>
-          </div>
-        </div>
+            <Search
+              className="h-4 w-4 md:h-3.5 md:w-3.5 shrink-0 md:text-muted"
+              aria-hidden="true"
+            />
+            <span className="hidden md:inline truncate">{dictionary.nav.searchPlaceholder}</span>
+          </Link>
 
-        {/* Right controls across desktop / tablet / mobile */}
-        <div className="flex items-center gap-2 sm:gap-2.5">
-          {/* Desktop dark-glass search */}
-          <div
-            role="search"
-            aria-label={dictionary.nav.searchPlaceholder}
-            className="alpine-glass hidden lg:flex h-9 w-36 xl:w-44 items-center gap-2 rounded-xl px-3 text-xs text-muted"
-          >
-            <Search className="h-3.5 w-3.5 shrink-0 text-muted" aria-hidden="true" />
-            <span className="truncate">{dictionary.nav.searchPlaceholder}</span>
-          </div>
-
-          {/* Desktop frosted "+ Adaugă Anunț" button */}
+          {/* Single frosted "+ Adaugă" / "+ Adaugă Anunț" CTA (after drawer on tablet, before auth on desktop) */}
           <Link
             href={`/${locale}#showcase`}
             className={buttonClassName(
               'glass',
               'sm',
-              'hidden lg:inline-flex whitespace-nowrap rounded-xl text-primary',
+              'order-3 lg:order-2 hidden md:inline-flex whitespace-nowrap rounded-xl text-primary',
             )}
           >
-            {dictionary.nav.addListingCta}
+            <span className="lg:hidden">{dictionary.nav.addShortCta}</span>
+            <span className="hidden lg:inline">{dictionary.nav.addListingCta}</span>
           </Link>
 
           {/* Desktop account / sign-in trigger */}
@@ -92,7 +96,7 @@ export function Header({ locale, dictionary }: Readonly<HeaderProps>): ReactNode
             locale={locale}
             signInLabel={dictionary.nav.signIn}
             accountLabel={dictionary.nav.account}
-            className="hidden lg:inline-flex"
+            className="order-3 hidden lg:inline-flex"
           />
 
           {/* Desktop pipe-separated RO | EN | IT switcher */}
@@ -100,32 +104,13 @@ export function Header({ locale, dictionary }: Readonly<HeaderProps>): ReactNode
             currentLocale={locale}
             ariaLabel={dictionary.localeSwitcher.label}
             localeNames={dictionary.localeSwitcher.names}
-            className="hidden lg:inline-flex ml-1"
+            className="order-4 hidden lg:inline-flex ml-1"
           />
 
-          {/* Mobile minimal search icon */}
-          <Link
-            href={`/${locale}#showcase`}
-            aria-label={dictionary.nav.searchPlaceholder}
-            className="inline-flex md:hidden h-9 w-9 items-center justify-center rounded-xl text-secondary transition-colors hover:bg-white/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-alpine)]"
-          >
-            <Search className="h-4 w-4" aria-hidden="true" />
-          </Link>
-
           {/* Hamburger drawer trigger (mobile & tablet — placed before "+ Adaugă" on tablet) */}
-          <MobileNavDrawer locale={locale} dictionary={dictionary} items={navItems} />
-
-          {/* Tablet frosted "+ Adaugă" pill */}
-          <Link
-            href={`/${locale}#showcase`}
-            className={buttonClassName(
-              'glass',
-              'sm',
-              'hidden md:inline-flex lg:hidden whitespace-nowrap rounded-xl text-primary',
-            )}
-          >
-            {dictionary.nav.addShortCta}
-          </Link>
+          <div className="order-2 lg:hidden">
+            <MobileNavDrawer locale={locale} labels={drawerLabels} items={navItems} />
+          </div>
         </div>
       </Container>
     </header>

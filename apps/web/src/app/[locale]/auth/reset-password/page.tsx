@@ -47,7 +47,15 @@ export default async function ResetPasswordPage({
       backHref={`/${locale}/auth/login`}
       heroImageSrc={PAGE_HERO_IMAGES.slopes}
     >
-      <ResetPasswordForm locale={locale} dictionary={dictionary} token={token} />
+      <ResetPasswordForm
+        locale={locale}
+        dictionary={{
+          common: dictionary.common,
+          resetPassword: dictionary.resetPassword,
+          register: { passwordHint: dictionary.register.passwordHint },
+        }}
+        token={token}
+      />
     </AuthShell>
   );
 }

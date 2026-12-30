@@ -153,13 +153,12 @@ export default async function HomePage({
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
-                  {featuredArticles.map((article, index) => (
+                  {featuredArticles.map((article) => (
                     <ArticleCard
                       key={article.id}
                       article={article}
                       locale={locale}
                       dictionary={dictionary}
-                      priority={index < 2}
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                     />
                   ))}
@@ -192,14 +191,13 @@ export default async function HomePage({
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
-              {portalHighlights.map((card, index) => (
+              {portalHighlights.map((card) => (
                 <PhotoCard
                   key={card.key}
                   title={card.title}
                   imageSrc={card.imageSrc}
                   imageAlt={card.imageAlt}
                   href={card.href}
-                  priority={index < 2}
                   sizes="(max-width: 1024px) 50vw, 25vw"
                 />
               ))}

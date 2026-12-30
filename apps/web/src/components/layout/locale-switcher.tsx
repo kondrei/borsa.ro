@@ -27,7 +27,7 @@ export type LocaleSwitcherVariant = 'inline' | 'pill';
 export interface LocaleSwitcherProps {
   currentLocale: ContentLocale;
   ariaLabel: string;
-  localeNames: Record<ContentLocale, string>;
+  localeNames: Readonly<Record<ContentLocale, string>>;
   variant?: LocaleSwitcherVariant | undefined;
   className?: string | undefined;
 }

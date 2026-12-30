@@ -110,4 +110,19 @@ describe('i18n locale resolution and dictionary fallback', () => {
     expect(roDict.nav.conditions).toBe('Condiții Live');
     expect(enDict.nav.conditions).toBe('Live Conditions');
   });
+
+  it('uses localized search labels and public-facing footer copy across ro, en, and it', () => {
+    const roDict = getDictionary('ro');
+    const enDict = getDictionary('en');
+    const itDict = getDictionary('it');
+
+    expect(roDict.nav.searchPlaceholder).toBe('Căutare');
+    expect(enDict.nav.searchPlaceholder).toBe('Search');
+    expect(itDict.nav.searchPlaceholder).toBe('Cerca');
+
+    for (const dict of [roDict, enDict, itDict]) {
+      expect(dict.footer.chapterNote).not.toMatch(/Next\.js|@borsa\/shared|Mountain Cinema/i);
+      expect(dict.footer.chapterNote.trim().length).toBeGreaterThan(20);
+    }
+  });
 });

@@ -5,7 +5,7 @@ import { ChevronDown, ChevronUp, Tag, X } from 'lucide-react';
 import Link from 'next/link';
 import { type ReactNode, useState } from 'react';
 import { GlassPanel } from '@/components/ui/glass-panel';
-import type { ContentLocale, ShellDictionary } from '@/lib/i18n';
+import type { ContentLocale } from '@/lib/i18n/config';
 import { cn } from '@/lib/utils/cn';
 import { getLocalizedCategoryName } from './article-card';
 
@@ -13,9 +13,19 @@ export const DEFAULT_INITIAL_CATEGORIES = 8;
 export const DEFAULT_INITIAL_TAGS = 10;
 export const DEFAULT_LOAD_MORE_STEP = 10;
 
+export interface ContentFiltersLabels {
+  readonly categoriesLabel: string;
+  readonly tagsLabel: string;
+  readonly clearFilters: string;
+  readonly allCategories: string;
+  readonly allTags: string;
+  readonly showMore: string;
+  readonly showLess: string;
+}
+
 export interface ContentFiltersProps {
   locale: ContentLocale;
-  dictionary: ShellDictionary;
+  labels: ContentFiltersLabels;
   categories: readonly CategoryResponse[];
   tags: readonly TagResponse[];
   activeCategorySlug?: string | undefined;
@@ -71,7 +81,7 @@ function selectVisibleItems<T extends { slug: string }>(
 
 export function ContentFilters({
   locale,
-  dictionary,
+  labels,
   categories,
   tags,
   activeCategorySlug,
@@ -106,7 +116,7 @@ export function ContentFilters({
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-              {dictionary.content.categoriesLabel}
+              {labels.categoriesLabel}
             </p>
             {hasFilters ? (
               <Link
@@ -115,7 +125,7 @@ export function ContentFilters({
                 className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-sky-300 transition-colors hover:bg-white/10 hover:text-primary"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
-                {dictionary.content.clearFilters}
+                {labels.clearFilters}
               </Link>
             ) : null}
           </div>
@@ -131,7 +141,7 @@ export function ContentFilters({
                   : 'border-white/12 bg-white/5 text-secondary hover:bg-white/10 hover:text-primary',
               )}
             >
-              {dictionary.content.allCategories}
+              {labels.allCategories}
             </Link>
 
             {visibleCategories.map((category) => {
@@ -161,7 +171,7 @@ export function ContentFilters({
                 data-testid="categories-load-more"
               >
                 <span>
-                  {dictionary.content.showMore} (+{remainingCategories})
+                  {labels.showMore} (+{remainingCategories})
                 </span>
                 <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -174,7 +184,7 @@ export function ContentFilters({
                 className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/12 bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:bg-white/10 hover:text-primary"
                 data-testid="categories-show-less"
               >
-                <span>{dictionary.content.showLess}</span>
+                <span>{labels.showLess}</span>
                 <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             ) : null}
@@ -185,7 +195,7 @@ export function ContentFilters({
       {tags.length > 0 ? (
         <div className="space-y-2 border-t border-white/10 pt-3">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-            {dictionary.content.tagsLabel}
+            {labels.tagsLabel}
           </p>
           <div className="flex flex-wrap gap-2">
             <Link
@@ -198,7 +208,7 @@ export function ContentFilters({
                   : 'border-white/10 bg-white/[0.03] text-muted hover:bg-white/10 hover:text-primary',
               )}
             >
-              {dictionary.content.allTags}
+              {labels.allTags}
             </Link>
 
             {visibleTags.map((tag) => {
@@ -229,7 +239,7 @@ export function ContentFilters({
                 data-testid="tags-load-more"
               >
                 <span>
-                  {dictionary.content.showMore} (+{remainingTags})
+                  {labels.showMore} (+{remainingTags})
                 </span>
                 <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -242,7 +252,7 @@ export function ContentFilters({
                 className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs font-medium text-muted transition-colors hover:bg-white/10 hover:text-primary"
                 data-testid="tags-show-less"
               >
-                <span>{dictionary.content.showLess}</span>
+                <span>{labels.showLess}</span>
                 <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             ) : null}

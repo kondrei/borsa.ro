@@ -12,9 +12,11 @@ import type { ContentLocale } from '@/lib/i18n/config';
 import { useAuth } from './auth-provider';
 import { normalizeUnknownError } from './form-errors';
 
+export type OAuthCallbackDictionary = Pick<AuthDictionary, 'common' | 'oauthCallback'>;
+
 export interface OAuthCallbackViewProps {
   locale: ContentLocale;
-  dictionary: AuthDictionary;
+  dictionary: OAuthCallbackDictionary;
   provider: OAuthProvider;
   code: string | undefined;
   state: string | undefined;

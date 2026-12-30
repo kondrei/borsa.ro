@@ -17,9 +17,11 @@ import {
   type FieldErrorMap,
 } from './form-errors';
 
+export type RegisterFormDictionary = Pick<AuthDictionary, 'common' | 'register'>;
+
 export interface RegisterFormProps {
   locale: ContentLocale;
-  dictionary: AuthDictionary;
+  dictionary: RegisterFormDictionary;
   nextPath?: string | undefined;
 }
 

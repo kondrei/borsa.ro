@@ -89,6 +89,64 @@ export function getServerEnv(): ServerEnv {
   });
 }
 
+export const DEFAULT_CANONICAL_SITE_URL = 'https://borsa.ro';
+
+export interface ResolveSiteOriginOptions {
+  readonly siteUrl?: string | undefined;
+  readonly nodeEnv?: string | undefined;
+  readonly allowLocalhostInProduction?: boolean | undefined;
+}
+
+function isLoopbackHost(urlString: string): boolean {
+  try {
+    const { hostname } = new URL(urlString);
+    return (
+      hostname === 'localhost' ||
+      hostname === '127.0.0.1' ||
+      hostname === '0.0.0.0' ||
+      hostname === '[::1]' ||
+      hostname === '::1'
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Single validated site-origin resolver used by metadata, robots.ts, sitemap.ts, and JSON-LD.
+ * Fails fast in production if NEXT_PUBLIC_SITE_URL is missing, invalid, or points to localhost
+ * (unless explicitly opted in via ALLOW_LOCALHOST_SITE_URL=true for local production previews).
+ */
+export function resolveSiteOrigin(options: ResolveSiteOriginOptions = {}): string {
+  const rawSiteUrl = options.siteUrl ?? process.env.NEXT_PUBLIC_SITE_URL;
+  const nodeEnv = options.nodeEnv ?? process.env.NODE_ENV;
+  const allowLocalhost =
+    options.allowLocalhostInProduction ?? process.env.ALLOW_LOCALHOST_SITE_URL === 'true';
+  const isProduction = nodeEnv === 'production';
+
+  const parsed = HttpUrlSchema.safeParse(rawSiteUrl);
+  if (!parsed.success) {
+    if (isProduction) {
+      throw new Error(
+        `Invalid production NEXT_PUBLIC_SITE_URL configuration: ${formatZodIssues(parsed.error.issues)}`,
+      );
+    }
+    return DEFAULT_CANONICAL_SITE_URL;
+  }
+
+  if (isProduction && !allowLocalhost && isLoopbackHost(parsed.data)) {
+    throw new Error(
+      `Invalid production NEXT_PUBLIC_SITE_URL "${parsed.data}": loopback/localhost URLs are forbidden in production. Configure a public origin (e.g. https://borsa.ro) or set ALLOW_LOCALHOST_SITE_URL=true for local preview.`,
+    );
+  }
+
+  return parsed.data;
+}
+
+export function getSiteOrigin(): string {
+  return resolveSiteOrigin();
+}
+
 export function getApiBaseUrl(): string {
   if (typeof window === 'undefined') {
     const serverEnv = getServerEnv();

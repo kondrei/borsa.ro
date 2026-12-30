@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { AuthProvider } from '@/components/features/auth/auth-provider';
 import { Footer, Header, LocaleGeoDetector, MobileTabBar } from '@/components/layout';
-import { getServerSession } from '@/lib/auth/server-session';
+import { getSiteOrigin } from '@/lib/config';
 import { CONTENT_LOCALES, getDictionary, isSupportedLocale } from '@/lib/i18n';
 
 const inter = Inter({
@@ -37,6 +37,7 @@ export async function generateMetadata({
   const dictionary = getDictionary(locale);
 
   return {
+    metadataBase: new URL(getSiteOrigin()),
     title: {
       default: `${dictionary.brand.name} — ${dictionary.brand.region}`,
       template: `%s | ${dictionary.brand.name}`,
@@ -55,20 +56,31 @@ export default async function LocaleLayout({
     notFound();
   }
 
-  const [dictionary, initialUser] = await Promise.all([
-    Promise.resolve(getDictionary(locale)),
-    getServerSession(),
-  ]);
+  const dictionary = getDictionary(locale);
 
   return (
-    <html lang={locale} className={`${inter.variable} ${plusJakartaSans.variable} dark`}>
+    <html
+      lang={locale}
+      className={`${inter.variable} ${plusJakartaSans.variable} dark`}
+      suppressHydrationWarning
+    >
       <body className="flex min-h-dvh flex-col bg-[var(--bg-canvas)] text-primary antialiased">
-        <AuthProvider initialUser={initialUser}>
+        <AuthProvider>
           <LocaleGeoDetector currentLocale={locale} />
           <Header locale={locale} dictionary={dictionary} />
           <main className="flex-1">{children}</main>
           <Footer locale={locale} dictionary={dictionary} />
-          <MobileTabBar locale={locale} dictionary={dictionary} />
+          <MobileTabBar
+            locale={locale}
+            labels={{
+              home: dictionary.mobileTabs.home,
+              search: dictionary.mobileTabs.search,
+              post: dictionary.mobileTabs.post,
+              events: dictionary.mobileTabs.events,
+              account: dictionary.mobileTabs.account,
+              navLabel: dictionary.mobileTabs.label,
+            }}
+          />
         </AuthProvider>
       </body>
     </html>

@@ -41,7 +41,13 @@ export default async function AccountPage({
   return (
     <AccountDashboard
       locale={locale}
-      dictionary={dictionary}
+      dictionary={{
+        common: dictionary.common,
+        roles: dictionary.roles,
+        statuses: dictionary.statuses,
+        account: dictionary.account,
+        register: { passwordHint: dictionary.register.passwordHint },
+      }}
       initialUser={user}
       oauthStatuses={oauthStatuses}
     />
