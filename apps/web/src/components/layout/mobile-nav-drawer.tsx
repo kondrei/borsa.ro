@@ -139,7 +139,7 @@ export function MobileNavDrawer({
                 </Link>
 
                 <Link
-                  href={`/${locale}#showcase`}
+                  href={`/${locale}/comunitate/nou`}
                   onClick={() => {
                     setIsOpen(false);
                   }}

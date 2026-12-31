@@ -45,6 +45,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         changeFrequency: 'daily',
         priority: 0.85,
       },
+      {
+        url: buildAbsoluteLocalizedUrl(locale, '/comunitate'),
+        lastModified: now,
+        changeFrequency: 'daily',
+        priority: 0.8,
+      },
     );
   }
 

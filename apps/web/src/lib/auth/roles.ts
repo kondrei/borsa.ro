@@ -24,7 +24,7 @@ export const DASHBOARD_ROLE_RULES: readonly DashboardRoleRule[] = [
   },
 ] as const;
 
-export const PROTECTED_ROUTE_PREFIXES = ['/account', '/dashboard'] as const;
+export const PROTECTED_ROUTE_PREFIXES = ['/account', '/dashboard', '/comunitate/nou'] as const;
 export const GUEST_ONLY_AUTH_PREFIXES = ['/auth/login', '/auth/register'] as const;
 
 function matchesPathPrefix(path: string, prefix: string): boolean {

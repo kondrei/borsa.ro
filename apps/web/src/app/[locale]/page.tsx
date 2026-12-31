@@ -103,8 +103,8 @@ export default async function HomePage({
       title: cards.classifiedsEvents.title,
       imageSrc: '/images/card-community-events.jpg',
       imageAlt: cards.classifiedsEvents.alt,
-      href: `/${locale}/evenimente`,
-      badge: dictionary.nav.events,
+      href: `/${locale}/comunitate`,
+      badge: dictionary.nav.community,
     },
   ];
 

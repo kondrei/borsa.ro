@@ -1,4 +1,3 @@
-import { Search } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { buttonClassName } from '@/components/ui/button';
@@ -6,6 +5,7 @@ import { Container } from '@/components/ui/container';
 import type { ContentLocale } from '@/lib/i18n/config';
 import type { ShellDictionary } from '@/lib/i18n/get-dictionary';
 import { HeaderAuthControl } from './header-auth-control';
+import { HeaderSearchForm } from './header-search-form';
 import { LocaleSwitcher } from './locale-switcher';
 import { MobileNavDrawer, type MobileNavItem } from './mobile-nav-drawer';
 
@@ -19,7 +19,7 @@ export function Header({ locale, dictionary }: Readonly<HeaderProps>): ReactNode
     { id: 'conditions', label: dictionary.nav.conditions, href: `/${locale}/conditii` },
     { id: 'guides', label: dictionary.nav.guides, href: `/${locale}/ghid` },
     { id: 'directory', label: dictionary.nav.directory, href: `/${locale}/firme` },
-    { id: 'community', label: dictionary.nav.community, href: `/${locale}#showcase` },
+    { id: 'community', label: dictionary.nav.community, href: `/${locale}/comunitate` },
     { id: 'events', label: dictionary.nav.events, href: `/${locale}/evenimente` },
   ];
 
@@ -64,23 +64,11 @@ export function Header({ locale, dictionary }: Readonly<HeaderProps>): ReactNode
 
         {/* Single responsive search + right controls across mobile, tablet, and desktop */}
         <div className="flex flex-1 items-center justify-end gap-2 sm:gap-2.5 lg:flex-none">
-          {/* Single responsive search control: icon on mobile, centered glass pill on tablet, inline glass pill on desktop */}
-          <Link
-            href={`/${locale}#showcase`}
-            role="search"
-            aria-label={dictionary.nav.searchPlaceholder}
-            className="order-1 inline-flex h-9 w-9 items-center justify-center rounded-xl text-secondary transition-colors hover:bg-white/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-alpine)] md:alpine-glass md:mx-auto md:w-full md:max-w-xs md:flex-1 md:justify-start md:gap-2 md:px-3 md:text-xs md:text-muted lg:mx-0 lg:w-36 lg:flex-none xl:w-44"
-          >
-            <Search
-              className="h-4 w-4 md:h-3.5 md:w-3.5 shrink-0 md:text-muted"
-              aria-hidden="true"
-            />
-            <span className="hidden md:inline truncate">{dictionary.nav.searchPlaceholder}</span>
-          </Link>
+          <HeaderSearchForm locale={locale} placeholder={dictionary.nav.searchPlaceholder} />
 
           {/* Single frosted "+ Adaugă" / "+ Adaugă Anunț" CTA (after drawer on tablet, before auth on desktop) */}
           <Link
-            href={`/${locale}#showcase`}
+            href={`/${locale}/comunitate/nou`}
             className={buttonClassName(
               'glass',
               'sm',

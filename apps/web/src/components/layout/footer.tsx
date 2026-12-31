@@ -1,7 +1,9 @@
 import { Mountain } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { NewsletterSignupWidget } from '@/components/features/newsletter';
 import { Container } from '@/components/ui/container';
+import { getNewsletterDictionary } from '@/lib/i18n';
 import type { ContentLocale } from '@/lib/i18n/config';
 import type { ShellDictionary } from '@/lib/i18n/get-dictionary';
 
@@ -11,11 +13,16 @@ export interface FooterProps {
 }
 
 export function Footer({ locale, dictionary }: Readonly<FooterProps>): ReactNode {
+  const newsletterDictionary = getNewsletterDictionary(locale);
+
   return (
-    <footer className="border-t border-white/10 bg-[var(--bg-surface)]/50 pb-24 pt-12 md:pb-12">
+    <footer
+      id="footer-newsletter"
+      className="border-t border-white/10 bg-[var(--bg-surface)]/50 pb-24 pt-12 md:pb-12"
+    >
       <Container>
         <div className="grid gap-8 md:grid-cols-12">
-          <div className="md:col-span-6">
+          <div className="md:col-span-4">
             <Link
               href={`/${locale}`}
               className="inline-flex items-center gap-2.5 text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-alpine)] rounded-xl"
@@ -55,6 +62,14 @@ export function Footer({ locale, dictionary }: Readonly<FooterProps>): ReactNode
               </li>
               <li>
                 <Link
+                  href={`/${locale}/comunitate`}
+                  className="hover:text-primary transition-colors"
+                >
+                  {dictionary.nav.community}
+                </Link>
+              </li>
+              <li>
+                <Link
                   href={`/${locale}/evenimente`}
                   className="hover:text-primary transition-colors"
                 >
@@ -64,13 +79,14 @@ export function Footer({ locale, dictionary }: Readonly<FooterProps>): ReactNode
             </ul>
           </div>
 
-          <div className="md:col-span-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-secondary">
-              {dictionary.footer.sections.platform}
-            </h2>
-            <p className="mt-3 text-xs leading-relaxed text-muted">
-              {dictionary.footer.chapterNote}
-            </p>
+          <div className="md:col-span-5">
+            <NewsletterSignupWidget
+              locale={locale}
+              labels={{
+                signup: newsletterDictionary.signup,
+                topics: newsletterDictionary.topics,
+              }}
+            />
           </div>
         </div>
 
