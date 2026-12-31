@@ -3,7 +3,13 @@ import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { AccountDashboard } from '@/components/features/account/account-dashboard';
 import { getOAuthProviderStatuses, requireAuth } from '@/lib/auth/server-session';
-import { getAuthDictionary, getCommunityDictionary, isSupportedLocale } from '@/lib/i18n';
+import { isBillingEnabled } from '@/lib/config';
+import {
+  getAuthDictionary,
+  getCommunityDictionary,
+  getDashboardDictionary,
+  isSupportedLocale,
+} from '@/lib/i18n';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,6 +45,7 @@ export default async function AccountPage({
   ]);
 
   const communityDictionary = getCommunityDictionary(locale);
+  const dashboardDictionary = getDashboardDictionary(locale);
 
   return (
     <AccountDashboard
@@ -53,6 +60,8 @@ export default async function AccountPage({
       initialUser={user}
       oauthStatuses={oauthStatuses}
       myPostsLabel={communityDictionary.myPosts.title}
+      billingEnabled={isBillingEnabled()}
+      billingDashboardLabel={dashboardDictionary.shell.billingNav}
     />
   );
 }

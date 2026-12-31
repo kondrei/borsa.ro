@@ -68,6 +68,8 @@ export interface AccountDashboardProps {
   initialUser: AuthUserResponse;
   oauthStatuses: Record<OAuthProvider, boolean>;
   myPostsLabel?: string | undefined;
+  billingEnabled?: boolean | undefined;
+  billingDashboardLabel?: string | undefined;
 }
 
 function formatDateTime(iso: string | null, locale: ContentLocale, emptyLabel: string): string {
@@ -91,6 +93,8 @@ export function AccountDashboard({
   initialUser,
   oauthStatuses,
   myPostsLabel,
+  billingEnabled = false,
+  billingDashboardLabel,
 }: Readonly<AccountDashboardProps>): ReactNode {
   const { user: contextUser, setUser, signOut, signOutAll, handleSessionFailure } = useAuth();
   const activeUser = contextUser ?? initialUser;
@@ -264,7 +268,7 @@ export function AccountDashboard({
   const canAccessModerator =
     activeUser.role === USER_ROLE.MODERATOR || activeUser.role === USER_ROLE.ADMIN;
   const canAccessAdmin = activeUser.role === USER_ROLE.ADMIN;
-  const hasAnyDashboard = canAccessOwner || canAccessModerator || canAccessAdmin;
+  const hasAnyDashboard = canAccessOwner || canAccessModerator || canAccessAdmin || billingEnabled;
 
   const tabs: ReadonlyArray<{ id: AccountTab; label: string; icon: typeof UserIcon }> = [
     { id: 'profile', label: dictionary.account.tabs.profile, icon: UserIcon },
@@ -519,7 +523,7 @@ export function AccountDashboard({
                       ) : null}
                       {canAccessModerator ? (
                         <Link
-                          href={`/${locale}/dashboard/moderator`}
+                          href={`/${locale}/dashboard/moderation`}
                           className={buttonClassName('outline', 'sm', 'w-full justify-start')}
                         >
                           <ShieldCheck className="h-4 w-4 text-[var(--accent-alpine)]" />
@@ -528,11 +532,20 @@ export function AccountDashboard({
                       ) : null}
                       {canAccessAdmin ? (
                         <Link
-                          href={`/${locale}/dashboard/admin`}
+                          href={`/${locale}/dashboard/admin/users`}
                           className={buttonClassName('outline', 'sm', 'w-full justify-start')}
                         >
                           <ShieldCheck className="h-4 w-4 text-[var(--accent-alpine)]" />
                           {dictionary.account.profile.adminDashboardLink}
+                        </Link>
+                      ) : null}
+                      {billingEnabled ? (
+                        <Link
+                          href={`/${locale}/dashboard/billing`}
+                          className={buttonClassName('outline', 'sm', 'w-full justify-start')}
+                        >
+                          <ShieldCheck className="h-4 w-4 text-[var(--accent-alpine)]" />
+                          {billingDashboardLabel ?? 'Billing'}
                         </Link>
                       ) : null}
                     </div>

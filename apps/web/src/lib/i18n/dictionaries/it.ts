@@ -20,6 +20,7 @@ export const itDictionary: ShellDictionary = {
     primaryNavigation: 'Navigazione principale',
     signIn: 'Accedi',
     account: 'Il mio account',
+    dashboard: 'Pannello',
     signOut: 'Esci',
   },
   mobileTabs: {

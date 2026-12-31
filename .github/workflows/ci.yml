@@ -16,7 +16,7 @@ jobs:
     env:
       NEXT_PUBLIC_API_URL: http://localhost:3001
       API_INTERNAL_URL: http://localhost:3001
-      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      NEXT_PUBLIC_SITE_URL: https://borsa.ro
       NEXT_PUBLIC_BILLING_ENABLED: 'false'
     steps:
       - uses: actions/checkout@v4

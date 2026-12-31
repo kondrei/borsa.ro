@@ -1,14 +1,17 @@
-import { USER_ROLE } from '@borsa/shared';
-import { notFound } from 'next/navigation';
+import { ShieldAlert } from 'lucide-react';
+import Link from 'next/link';
+import { notFound, redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { RoleDashboardScaffold } from '@/components/features/dashboard/role-dashboard-scaffold';
-import { requireRoles } from '@/lib/auth/server-session';
-import { getAuthDictionary, isSupportedLocale } from '@/lib/i18n';
+import { buttonClassName } from '@/components/ui';
+import { getPrimaryDashboardPath } from '@/lib/auth/roles';
+import { requireAuth } from '@/lib/auth/server-session';
+import { isBillingEnabled } from '@/lib/config';
+import { getDashboardDictionary, isSupportedLocale } from '@/lib/i18n';
 
 export const dynamic = 'force-dynamic';
 
 export interface DashboardPageProps {
-  params: Promise<{ locale: string }>;
+  readonly params: Promise<{ locale: string }>;
 }
 
 export default async function DashboardHubPage({
@@ -19,19 +22,30 @@ export default async function DashboardHubPage({
     notFound();
   }
 
-  const user = await requireRoles(
-    locale,
-    [USER_ROLE.BUSINESS_OWNER, USER_ROLE.MODERATOR, USER_ROLE.ADMIN],
-    `/${locale}/dashboard`,
-  );
-  const dictionary = getAuthDictionary(locale);
+  const user = await requireAuth(locale, `/${locale}/dashboard`);
+  const target = getPrimaryDashboardPath(locale, user.role, isBillingEnabled());
+
+  if (target) {
+    redirect(target);
+  }
+
+  const { shell } = getDashboardDictionary(locale);
 
   return (
-    <RoleDashboardScaffold
-      locale={locale}
-      dictionary={dictionary}
-      user={user}
-      title={dictionary.dashboardScaffold.hubTitle}
-    />
+    <div className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-surface)]/85 p-8 text-center backdrop-blur-xl space-y-4">
+      <ShieldAlert className="mx-auto h-9 w-9 text-[var(--status-caution)]" aria-hidden="true" />
+      <h1 className="font-display text-2xl font-bold text-primary">{shell.noAccessTitle}</h1>
+      <p className="mx-auto max-w-lg text-sm leading-relaxed text-secondary">
+        {shell.noAccessBody}
+      </p>
+      <div className="pt-2">
+        <Link
+          href={`/${locale}/account`}
+          className={buttonClassName('primary', 'sm', 'inline-flex')}
+        >
+          {shell.backToAccountCta}
+        </Link>
+      </div>
+    </div>
   );
 }

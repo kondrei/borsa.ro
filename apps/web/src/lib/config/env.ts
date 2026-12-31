@@ -154,3 +154,7 @@ export function getApiBaseUrl(): string {
   }
   return getPublicEnv().NEXT_PUBLIC_API_URL;
 }
+
+export function isBillingEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_BILLING_ENABLED === 'true';
+}

@@ -18,6 +18,7 @@ export interface ShellDictionary {
     primaryNavigation: string;
     signIn: string;
     account: string;
+    dashboard: string;
     signOut: string;
   };
   mobileTabs: {
@@ -437,6 +438,7 @@ export const roDictionary: ShellDictionary = {
     primaryNavigation: 'Navigare principală',
     signIn: 'Autentificare',
     account: 'Contul meu',
+    dashboard: 'Panou',
     signOut: 'Deconectare',
   },
   mobileTabs: {
