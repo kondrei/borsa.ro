@@ -26,7 +26,9 @@ import {
 } from '@/lib/community/format-community';
 import type { CommunityDictionary } from '@/lib/i18n/community-dictionary';
 import type { ContentLocale } from '@/lib/i18n/config';
+import type { MediaUploaderLabels } from '@/lib/i18n/dashboard-dictionary';
 import { cn } from '@/lib/utils/cn';
+import { MediaUploader } from '../media';
 import {
   problemToFieldErrors,
   zodIssuesToFieldErrors,
@@ -43,18 +45,21 @@ export interface CommunityPostComposerProps {
   readonly locale: ContentLocale;
   readonly labels: CommunityPostComposerLabels;
   readonly initialKind?: CommunityPostKind | undefined;
+  readonly mediaLabels?: MediaUploaderLabels | undefined;
 }
 
 export function CommunityPostComposer({
   locale,
   labels,
   initialKind = COMMUNITY_POST_KIND.SMALL_AD,
+  mediaLabels,
 }: Readonly<CommunityPostComposerProps>): ReactNode {
   const [kind, setKind] = useState<CommunityPostKind>(initialKind);
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [priceRonText, setPriceRonText] = useState('');
   const [locationLabel, setLocationLabel] = useState('');
+  const [mediaAssetId, setMediaAssetId] = useState<number | null>(null);
   const [contactName, setContactName] = useState('');
   const [contactPhone, setContactPhone] = useState('');
   const [contactEmail, setContactEmail] = useState('');
@@ -125,6 +130,9 @@ export function CommunityPostComposer({
     }
     if (trimmedLocation.length > 0) {
       candidate['locationLabel'] = trimmedLocation;
+    }
+    if (mediaAssetId !== null) {
+      candidate['mediaAssetId'] = mediaAssetId;
     }
     if (hasContact) {
       candidate['contact'] = {
@@ -532,6 +540,19 @@ export function CommunityPostComposer({
           </FormField>
         </div>
       </section>
+
+      {mediaLabels ? (
+        <section className="space-y-3 rounded-xl border border-white/10 bg-slate-950/35 p-4">
+          <MediaUploader
+            labels={mediaLabels}
+            value={mediaAssetId}
+            disabled={isSubmitting}
+            onChange={(nextId) => {
+              setMediaAssetId(nextId);
+            }}
+          />
+        </section>
+      ) : null}
 
       <p className="text-xs text-muted">{labels.composer.moderationNotice}</p>
 

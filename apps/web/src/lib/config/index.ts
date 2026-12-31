@@ -4,6 +4,7 @@ export {
   getPublicEnv,
   getServerEnv,
   getSiteOrigin,
+  isBillingEnabled,
   parsePublicEnv,
   parseServerEnv,
   PublicEnvSchema,

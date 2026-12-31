@@ -84,6 +84,7 @@ export function Header({ locale, dictionary }: Readonly<HeaderProps>): ReactNode
             locale={locale}
             signInLabel={dictionary.nav.signIn}
             accountLabel={dictionary.nav.account}
+            dashboardLabel={dictionary.nav.dashboard}
             className="order-3 hidden lg:inline-flex"
           />
 

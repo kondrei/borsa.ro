@@ -20,6 +20,7 @@ export const enDictionary: ShellDictionary = {
     primaryNavigation: 'Primary navigation',
     signIn: 'Sign in',
     account: 'My account',
+    dashboard: 'Dashboard',
     signOut: 'Sign out',
   },
   mobileTabs: {

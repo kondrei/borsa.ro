@@ -22,3 +22,15 @@ export { getAuthDictionary, type AuthDictionary } from './auth-dictionary';
 export { getCommunityDictionary, type CommunityDictionary } from './community-dictionary';
 export { getSearchDictionary, type SearchDictionary } from './search-dictionary';
 export { getNewsletterDictionary, type NewsletterDictionary } from './newsletter-dictionary';
+export {
+  getDashboardDictionary,
+  type AdminDashboardLabels,
+  type BillingDashboardLabels,
+  type DashboardDictionary,
+  type DashboardShellLabels,
+  type MediaUploaderLabels,
+  type ModerationDashboardLabels,
+  type OpeningHoursEditorLabels,
+  type OwnerDashboardLabels,
+  type OwnerEditorLabels,
+} from './dashboard-dictionary';

@@ -6,7 +6,7 @@ import { CommunityPostComposer } from '@/components/features/community';
 import { PAGE_HERO_IMAGES, PageHero } from '@/components/layout';
 import { Badge, Container } from '@/components/ui';
 import { requireAuth } from '@/lib/auth/server-session';
-import { getCommunityDictionary, isSupportedLocale } from '@/lib/i18n';
+import { getCommunityDictionary, getDashboardDictionary, isSupportedLocale } from '@/lib/i18n';
 import { buildLocalizedMetadata } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
@@ -47,6 +47,7 @@ export default async function NewCommunityPostPage({
   await requireAuth(locale, `/${locale}/comunitate/nou`);
 
   const dictionary = getCommunityDictionary(locale);
+  const dashboardDictionary = getDashboardDictionary(locale);
   const rawKind = Array.isArray(resolvedSearch.kind) ? resolvedSearch.kind[0] : resolvedSearch.kind;
   const parsedKind = rawKind ? CommunityPostKindSchema.safeParse(rawKind) : null;
 
@@ -68,6 +69,7 @@ export default async function NewCommunityPostPage({
         <CommunityPostComposer
           locale={locale}
           initialKind={parsedKind?.success ? parsedKind.data : undefined}
+          mediaLabels={dashboardDictionary.media}
           labels={{
             composer: dictionary.composer,
             kinds: dictionary.kinds,

@@ -7,8 +7,8 @@ export interface ProblemBannerProps {
   error: ApiProblemError | null;
   fallbackMessage?: string | undefined;
   requestIdLabel: string;
-  rateLimitPrefix: string;
-  rateLimitSecondsSuffix: string;
+  rateLimitPrefix?: string | undefined;
+  rateLimitSecondsSuffix?: string | undefined;
   className?: string | undefined;
 }
 
@@ -16,8 +16,8 @@ export function ProblemBanner({
   error,
   fallbackMessage,
   requestIdLabel,
-  rateLimitPrefix,
-  rateLimitSecondsSuffix,
+  rateLimitPrefix = 'Prea multe cereri. Reîncearcă în',
+  rateLimitSecondsSuffix = 's.',
   className,
 }: Readonly<ProblemBannerProps>): ReactNode {
   if (!error) {
