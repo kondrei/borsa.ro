@@ -14,6 +14,7 @@ import {
   Laptop,
   LogOut,
   MailCheck,
+  MessageSquareText,
   RefreshCw,
   ShieldCheck,
   Trash2,
@@ -66,6 +67,7 @@ export interface AccountDashboardProps {
   dictionary: AccountDashboardDictionary;
   initialUser: AuthUserResponse;
   oauthStatuses: Record<OAuthProvider, boolean>;
+  myPostsLabel?: string | undefined;
 }
 
 function formatDateTime(iso: string | null, locale: ContentLocale, emptyLabel: string): string {
@@ -88,6 +90,7 @@ export function AccountDashboard({
   dictionary,
   initialUser,
   oauthStatuses,
+  myPostsLabel,
 }: Readonly<AccountDashboardProps>): ReactNode {
   const { user: contextUser, setUser, signOut, signOutAll, handleSessionFailure } = useAuth();
   const activeUser = contextUser ?? initialUser;
@@ -301,38 +304,55 @@ export function AccountDashboard({
               </div>
             </div>
 
-            {/* Tab navigation */}
-            <div
-              role="tablist"
-              aria-label={dictionary.account.title}
-              className="mt-6 flex flex-wrap gap-2 border-t border-white/10 pt-5"
-            >
-              {tabs.map((tab) => {
-                const Icon = tab.icon;
-                const isSelected = activeTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    id={`account-tab-${tab.id}`}
-                    aria-selected={isSelected}
-                    aria-controls={`account-panel-${tab.id}`}
-                    onClick={() => {
-                      setActiveTab(tab.id);
-                    }}
-                    className={cn(
-                      'inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400',
-                      isSelected
-                        ? 'bg-[var(--accent-alpine)] text-[var(--bg-canvas)] font-semibold'
-                        : 'border border-[var(--glass-border)] bg-[var(--bg-canvas)]/60 text-secondary hover:bg-[var(--bg-surface-hover)] hover:text-primary',
-                    )}
-                  >
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                    <span>{tab.label}</span>
-                  </button>
-                );
-              })}
+            {/* Tab navigation + My Posts shortcut */}
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-5">
+              <div
+                role="tablist"
+                aria-label={dictionary.account.title}
+                className="flex flex-wrap gap-2"
+              >
+                {tabs.map((tab) => {
+                  const Icon = tab.icon;
+                  const isSelected = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      id={`account-tab-${tab.id}`}
+                      aria-selected={isSelected}
+                      aria-controls={`account-panel-${tab.id}`}
+                      onClick={() => {
+                        setActiveTab(tab.id);
+                      }}
+                      className={cn(
+                        'inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400',
+                        isSelected
+                          ? 'bg-[var(--accent-alpine)] text-[var(--bg-canvas)] font-semibold'
+                          : 'border border-[var(--glass-border)] bg-[var(--bg-canvas)]/60 text-secondary hover:bg-[var(--bg-surface-hover)] hover:text-primary',
+                      )}
+                    >
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                      <span>{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <Link
+                href={`/${locale}/account/postari`}
+                className={buttonClassName('outline', 'sm', 'rounded-xl')}
+              >
+                <MessageSquareText className="h-4 w-4" aria-hidden="true" />
+                <span>
+                  {myPostsLabel ??
+                    (locale === 'en'
+                      ? 'My Posts'
+                      : locale === 'it'
+                        ? 'I miei annunci'
+                        : 'Postările mele')}
+                </span>
+              </Link>
             </div>
           </div>
 

@@ -78,3 +78,26 @@ export {
   type EventLookupResult,
   type EventsFetchOptions,
 } from './events';
+export {
+  COMMUNITY_REVALIDATE_SECONDS,
+  PaginatedCommunityDetailResponseSchema,
+  PaginatedCommunityPublicResponseSchema,
+  archiveCommunityPost,
+  createCommunityPost,
+  deleteCommunityPost,
+  fetchMyCommunityPosts,
+  getPublishedCommunityPostById,
+  listPublishedCommunityPosts,
+  submitAbuseReport,
+  submitCommunityPostForReview,
+  updateCommunityPost,
+  type CommunityFetchOptions,
+  type CommunityPostLookupResult,
+} from './community';
+export { searchPortalContent, type SearchFetchOptions, type SearchFetchResult } from './search';
+export {
+  confirmNewsletterSubscription,
+  subscribeToNewsletter,
+  unsubscribeFromNewsletter,
+  updateNewsletterPreferences,
+} from './newsletter';

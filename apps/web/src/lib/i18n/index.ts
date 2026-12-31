@@ -19,3 +19,6 @@ export {
 } from './config';
 export { getDictionary, type ShellDictionary } from './get-dictionary';
 export { getAuthDictionary, type AuthDictionary } from './auth-dictionary';
+export { getCommunityDictionary, type CommunityDictionary } from './community-dictionary';
+export { getSearchDictionary, type SearchDictionary } from './search-dictionary';
+export { getNewsletterDictionary, type NewsletterDictionary } from './newsletter-dictionary';

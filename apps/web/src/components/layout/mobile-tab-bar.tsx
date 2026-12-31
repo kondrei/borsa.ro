@@ -24,6 +24,8 @@ export interface MobileTabBarProps {
 export function MobileTabBar({ locale, labels }: Readonly<MobileTabBarProps>): ReactNode {
   const pathname = usePathname();
   const isHome = pathname === `/${locale}` || pathname === `/${locale}/`;
+  const isSearch = pathname.startsWith(`/${locale}/cautare`);
+  const isNewPost = pathname.startsWith(`/${locale}/comunitate/nou`);
   const isAccount =
     pathname.startsWith(`/${locale}/account`) || pathname.startsWith(`/${locale}/auth`);
   const isEvents = pathname.startsWith(`/${locale}/evenimente`);
@@ -40,17 +42,17 @@ export function MobileTabBar({ locale, labels }: Readonly<MobileTabBarProps>): R
     {
       key: 'search',
       label: labels.search,
-      href: `/${locale}#showcase`,
+      href: `/${locale}/cautare`,
       icon: Search,
-      active: false,
+      active: isSearch,
       highlighted: false,
     },
     {
       key: 'post',
       label: labels.post,
-      href: `/${locale}#showcase`,
+      href: `/${locale}/comunitate/nou`,
       icon: PlusCircle,
-      active: false,
+      active: isNewPost,
       highlighted: true,
     },
     {

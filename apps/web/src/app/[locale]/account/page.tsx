@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { AccountDashboard } from '@/components/features/account/account-dashboard';
 import { getOAuthProviderStatuses, requireAuth } from '@/lib/auth/server-session';
-import { getAuthDictionary, isSupportedLocale } from '@/lib/i18n';
+import { getAuthDictionary, getCommunityDictionary, isSupportedLocale } from '@/lib/i18n';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,6 +38,8 @@ export default async function AccountPage({
     getOAuthProviderStatuses(),
   ]);
 
+  const communityDictionary = getCommunityDictionary(locale);
+
   return (
     <AccountDashboard
       locale={locale}
@@ -50,6 +52,7 @@ export default async function AccountPage({
       }}
       initialUser={user}
       oauthStatuses={oauthStatuses}
+      myPostsLabel={communityDictionary.myPosts.title}
     />
   );
 }
