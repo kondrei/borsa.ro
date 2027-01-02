@@ -34,3 +34,19 @@ export {
   type OwnerDashboardLabels,
   type OwnerEditorLabels,
 } from './dashboard-dictionary';
+export {
+  getManageDictionary,
+  type ManageArticleFormLabels,
+  type ManageArticlesListLabels,
+  type ManageBusinessFormLabels,
+  type ManageBusinessesListLabels,
+  type ManageConfirmDeleteLabels,
+  type ManageDictionary,
+  type ManageEventFormLabels,
+  type ManageEventsListLabels,
+  type ManagePaginationLabels,
+  type ManagePlaceFormLabels,
+  type ManagePlacesListLabels,
+  type ManageSubnavLabels,
+  type ManageTaxonomiesLabels,
+} from './manage-dictionary';

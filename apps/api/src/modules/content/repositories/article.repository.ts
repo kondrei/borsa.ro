@@ -1,4 +1,9 @@
-import { ARTICLE_STATUS, type ArticleStatus, type ListArticlesQuery } from '@borsa/shared';
+import {
+  ARTICLE_STATUS,
+  type ArticleStatus,
+  type ListArticlesQuery,
+  type ManageListArticlesQuery,
+} from '@borsa/shared';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, type EntityManager, type Repository } from 'typeorm';
@@ -109,6 +114,82 @@ export class ArticleRepository {
       .distinct(true)
       .orderBy('article.publishedAt', 'DESC', 'NULLS LAST')
       .addOrderBy('article.createdAt', 'DESC')
+      .offset(offset)
+      .limit(query.limit)
+      .getRawMany<{ id: number }>();
+
+    const ids = rawIds.map((row) => Number(row.id));
+    if (ids.length === 0) {
+      return { items: [], totalItems };
+    }
+
+    const loaded = await this.repository.find({
+      where: { id: In(ids) },
+      relations: {
+        category: true,
+        tags: true,
+        translations: true,
+      },
+    });
+
+    const byId = new Map(loaded.map((article) => [article.id, article]));
+    const ordered: ArticleEntity[] = [];
+    for (const id of ids) {
+      const match = byId.get(id);
+      if (match) {
+        ordered.push(match);
+      }
+    }
+
+    return { items: ordered, totalItems };
+  }
+
+  public async findAllPaginated(
+    query: ManageListArticlesQuery,
+  ): Promise<{ readonly items: readonly ArticleEntity[]; readonly totalItems: number }> {
+    const qb = this.repository
+      .createQueryBuilder('article')
+      .select('article.id', 'id')
+      .addSelect('article.updatedAt', 'updatedAt')
+      .addSelect('article.createdAt', 'createdAt');
+
+    if (query.status !== undefined) {
+      qb.andWhere('article.status = :status', { status: query.status });
+    }
+
+    if (query.categorySlug) {
+      qb.innerJoin('article.category', 'category', 'category.slug = :categorySlug', {
+        categorySlug: query.categorySlug,
+      });
+    }
+
+    if (query.tagSlug) {
+      qb.innerJoin('article.tags', 'tag', 'tag.slug = :tagSlug', {
+        tagSlug: query.tagSlug,
+      });
+    }
+
+    if (query.search !== undefined) {
+      const pattern = `%${query.search.replace(/[\\%_]/g, '\\$&')}%`;
+      qb.leftJoin('article.translations', 'translation');
+      qb.andWhere('(article.slug ILIKE :search OR translation.title ILIKE :search)', {
+        search: pattern,
+      });
+    }
+
+    const countQb = qb.clone().select('COUNT(DISTINCT article.id)', 'total');
+    const rawCount = await countQb.getRawOne<{ total: string }>();
+    const totalItems = Number(rawCount?.total ?? 0);
+
+    if (totalItems === 0) {
+      return { items: [], totalItems: 0 };
+    }
+
+    const offset = (query.page - 1) * query.limit;
+    const rawIds = await qb
+      .distinct(true)
+      .orderBy('article.updatedAt', 'DESC')
+      .addOrderBy('article.id', 'DESC')
       .offset(offset)
       .limit(query.limit)
       .getRawMany<{ id: number }>();

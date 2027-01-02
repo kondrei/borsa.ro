@@ -33,6 +33,30 @@ describe('apiFetch and RFC 9457 error handling', () => {
     expect(headers.get('accept')).toBe('application/json');
   });
 
+  it('supports relative same-origin BFF URLs when baseUrl is empty', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify({ id: 42 }), {
+        status: 201,
+        headers: {
+          'content-type': 'application/json',
+        },
+      }),
+    );
+
+    const result = await apiFetch<{ id: number }>('/api/manage/businesses', {
+      method: 'POST',
+      baseUrl: '',
+      query: { locale: 'ro', draft: true, unused: undefined },
+      body: { slug: 'cofetarie' },
+    });
+
+    expect(result.status).toBe(201);
+    expect(result.data).toEqual({ id: 42 });
+
+    const [requestedUrl] = fetchMock.mock.calls[0] ?? [];
+    expect(requestedUrl).toBe('/api/manage/businesses?locale=ro&draft=true');
+  });
+
   it('parses RFC 9457 Problem Details into ApiProblemError with field errors and Retry-After', async () => {
     const problemPayload = {
       type: 'https://borsa.ro/problems/too-many-requests',

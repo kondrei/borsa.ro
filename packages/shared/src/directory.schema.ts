@@ -196,6 +196,16 @@ export const ListPlacesQuerySchema = z
   });
 export type ListPlacesQuery = z.infer<typeof ListPlacesQuerySchema>;
 
+export const ManageListPlacesQuerySchema = z.strictObject({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(MAX_PAGE_LIMIT).default(DEFAULT_PAGE_LIMIT),
+  locale: ContentLocaleSchema.default(DEFAULT_CONTENT_LOCALE),
+  category: PlaceCategorySchema.optional(),
+  isPublished: QueryBooleanFlagSchema.optional(),
+  search: z.string().trim().min(1).max(120).optional(),
+});
+export type ManageListPlacesQuery = z.infer<typeof ManageListPlacesQuerySchema>;
+
 export const PlaceResponseSchema = z.strictObject({
   id: EntityIdSchema,
   slug: SlugSchema,
@@ -399,6 +409,19 @@ export const ListBusinessesQuerySchema = z
     message: 'Bounding box requires minLat <= maxLat and minLng <= maxLng',
   });
 export type ListBusinessesQuery = z.infer<typeof ListBusinessesQuerySchema>;
+
+export const ManageListBusinessesQuerySchema = z.strictObject({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(MAX_PAGE_LIMIT).default(DEFAULT_PAGE_LIMIT),
+  locale: ContentLocaleSchema.default(DEFAULT_CONTENT_LOCALE),
+  status: BusinessStatusSchema.optional(),
+  businessType: BusinessTypeSchema.optional(),
+  placeId: EntityIdParamSchema.optional(),
+  isFeatured: QueryBooleanFlagSchema.optional(),
+  isVerified: QueryBooleanFlagSchema.optional(),
+  search: z.string().trim().min(1).max(120).optional(),
+});
+export type ManageListBusinessesQuery = z.infer<typeof ManageListBusinessesQuerySchema>;
 
 export const BusinessListingResponseSchema = z.strictObject({
   id: EntityIdSchema,

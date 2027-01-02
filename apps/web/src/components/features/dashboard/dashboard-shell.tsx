@@ -1,7 +1,17 @@
 'use client';
 
 import type { AuthUserResponse } from '@borsa/shared';
-import { Building2, CreditCard, ShieldAlert, ShieldCheck, User as UserIcon } from 'lucide-react';
+import {
+  Building2,
+  CalendarDays,
+  CreditCard,
+  FileText,
+  MapPin,
+  ShieldAlert,
+  ShieldCheck,
+  Store,
+  User as UserIcon,
+} from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -25,7 +35,15 @@ export interface DashboardShellProps {
 }
 
 interface DashboardNavItem {
-  readonly id: 'owner' | 'moderation' | 'admin' | 'billing';
+  readonly id:
+    | 'owner'
+    | 'moderation'
+    | 'manage-businesses'
+    | 'manage-places'
+    | 'manage-articles'
+    | 'manage-events'
+    | 'admin'
+    | 'billing';
   readonly label: string;
   readonly href: string;
   readonly matchPrefix: string;
@@ -43,6 +61,7 @@ export function DashboardShell({
   const pathname = usePathname() ?? '';
 
   const navItems: DashboardNavItem[] = [];
+  const manageNavItems: DashboardNavItem[] = [];
 
   if (canAccessOwnerDashboard(user.role)) {
     navItems.push({
@@ -62,6 +81,37 @@ export function DashboardShell({
       matchPrefix: `/${locale}/dashboard/moderation`,
       icon: ShieldAlert,
     });
+
+    manageNavItems.push(
+      {
+        id: 'manage-businesses',
+        label: labels.manageBusinessesNav,
+        href: `/${locale}/dashboard/manage/businesses`,
+        matchPrefix: `/${locale}/dashboard/manage/businesses`,
+        icon: Store,
+      },
+      {
+        id: 'manage-places',
+        label: labels.managePlacesNav,
+        href: `/${locale}/dashboard/manage/places`,
+        matchPrefix: `/${locale}/dashboard/manage/places`,
+        icon: MapPin,
+      },
+      {
+        id: 'manage-articles',
+        label: labels.manageArticlesNav,
+        href: `/${locale}/dashboard/manage/articles`,
+        matchPrefix: `/${locale}/dashboard/manage/articles`,
+        icon: FileText,
+      },
+      {
+        id: 'manage-events',
+        label: labels.manageEventsNav,
+        href: `/${locale}/dashboard/manage/events`,
+        matchPrefix: `/${locale}/dashboard/manage/events`,
+        icon: CalendarDays,
+      },
+    );
   }
 
   if (canAccessAdminDashboard(user.role)) {
@@ -84,17 +134,19 @@ export function DashboardShell({
     });
   }
 
+  const allMobileNavItems: readonly DashboardNavItem[] = [...navItems, ...manageNavItems];
+
   return (
     <PageHero variant="backdrop" height="sm" imageSrc={PAGE_HERO_IMAGES.twilight}>
       <Container>
         <div className="mx-auto max-w-7xl space-y-6">
           {/* Mobile / Tablet horizontal scrollable navigation bar */}
-          {navItems.length > 0 ? (
+          {allMobileNavItems.length > 0 ? (
             <nav
               aria-label={labels.navAriaLabel}
               className="flex gap-2 overflow-x-auto pb-1 lg:hidden"
             >
-              {navItems.map((item) => {
+              {allMobileNavItems.map((item) => {
                 const Icon = item.icon;
                 const isActive =
                   pathname === item.matchPrefix || pathname.startsWith(`${item.matchPrefix}/`);
@@ -157,6 +209,38 @@ export function DashboardShell({
                       );
                     })}
                   </nav>
+                ) : null}
+
+                {manageNavItems.length > 0 ? (
+                  <div className="space-y-1.5 border-t border-white/10 pt-4">
+                    <p className="px-3.5 pb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
+                      {labels.manageSectionHeading}
+                    </p>
+                    <nav aria-label={labels.manageSectionHeading} className="space-y-1">
+                      {manageNavItems.map((item) => {
+                        const Icon = item.icon;
+                        const isActive =
+                          pathname === item.matchPrefix ||
+                          pathname.startsWith(`${item.matchPrefix}/`);
+                        return (
+                          <Link
+                            key={item.id}
+                            href={item.href}
+                            aria-current={isActive ? 'page' : undefined}
+                            className={cn(
+                              'flex items-center gap-2.5 rounded-xl px-3.5 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400',
+                              isActive
+                                ? 'bg-[var(--accent-alpine)] text-[var(--bg-canvas)] font-semibold'
+                                : 'text-secondary hover:bg-[var(--bg-surface-hover)] hover:text-primary',
+                            )}
+                          >
+                            <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                            <span className="truncate">{item.label}</span>
+                          </Link>
+                        );
+                      })}
+                    </nav>
+                  </div>
                 ) : null}
 
                 <div className="border-t border-white/10 pt-4">

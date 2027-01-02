@@ -1,4 +1,4 @@
-import type { ListPlacesQuery, PlaceCategory } from '@borsa/shared';
+import type { ListPlacesQuery, ManageListPlacesQuery, PlaceCategory } from '@borsa/shared';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { EntityManager, Repository } from 'typeorm';
@@ -79,6 +79,40 @@ export class PlaceRepository {
     const [items, totalItems] = await qb
       .orderBy('place.nameRo', 'ASC')
       .addOrderBy('place.id', 'ASC')
+      .skip(offset)
+      .take(query.limit)
+      .getManyAndCount();
+
+    return { items, totalItems };
+  }
+
+  public async findAllPaginated(
+    query: ManageListPlacesQuery,
+  ): Promise<{ readonly items: readonly PlaceEntity[]; readonly totalItems: number }> {
+    const qb = this.repository.createQueryBuilder('place');
+
+    if (query.category !== undefined) {
+      qb.andWhere('place.category = :category', { category: query.category });
+    }
+
+    if (query.isPublished !== undefined) {
+      qb.andWhere('place.isPublished = :isPublished', {
+        isPublished: query.isPublished === 'true',
+      });
+    }
+
+    if (query.search !== undefined) {
+      const pattern = `%${query.search.replace(/[\\%_]/g, '\\$&')}%`;
+      qb.andWhere(
+        '(place.slug ILIKE :search OR place.nameRo ILIKE :search OR place.nameEn ILIKE :search OR place.nameIt ILIKE :search OR place.address ILIKE :search)',
+        { search: pattern },
+      );
+    }
+
+    const offset = (query.page - 1) * query.limit;
+    const [items, totalItems] = await qb
+      .orderBy('place.updatedAt', 'DESC')
+      .addOrderBy('place.id', 'DESC')
       .skip(offset)
       .take(query.limit)
       .getManyAndCount();

@@ -44,7 +44,10 @@ function buildUrl(
 ): string {
   const normalizedBase = baseUrl.replace(/\/+$/, '');
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
-  const url = new URL(`${normalizedBase}${normalizedPath}`);
+  const isRelative = normalizedBase.length === 0;
+  const url = isRelative
+    ? new URL(normalizedPath, 'http://borsa.invalid')
+    : new URL(`${normalizedBase}${normalizedPath}`);
 
   if (query) {
     for (const [key, value] of Object.entries(query)) {
@@ -54,7 +57,7 @@ function buildUrl(
     }
   }
 
-  return url.toString();
+  return isRelative ? `${url.pathname}${url.search}${url.hash}` : url.toString();
 }
 
 async function readResponsePayload(response: Response): Promise<unknown> {

@@ -273,6 +273,17 @@ export const ListArticlesQuerySchema = z.strictObject({
 });
 export type ListArticlesQuery = z.infer<typeof ListArticlesQuerySchema>;
 
+export const ManageListArticlesQuerySchema = z.strictObject({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(MAX_PAGE_LIMIT).default(DEFAULT_PAGE_LIMIT),
+  locale: ContentLocaleSchema.default(DEFAULT_CONTENT_LOCALE),
+  status: ArticleStatusSchema.optional(),
+  categorySlug: SlugSchema.optional(),
+  tagSlug: SlugSchema.optional(),
+  search: z.string().trim().min(1).max(120).optional(),
+});
+export type ManageListArticlesQuery = z.infer<typeof ManageListArticlesQuerySchema>;
+
 export const ArticleResponseSchema = z.strictObject({
   id: EntityIdSchema,
   slug: SlugSchema,

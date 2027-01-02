@@ -23,6 +23,8 @@ import {
   IdParamSchema,
   type ListPlacesQuery,
   ListPlacesQuerySchema,
+  type ManageListPlacesQuery,
+  ManageListPlacesQuerySchema,
   type PaginatedResult,
   type PlaceResponse,
   type SlugParam,
@@ -56,6 +58,19 @@ export class PlacesController {
     @Query({ schema: DirectoryLocaleQuerySchema }) query: DirectoryLocaleQuery,
   ): Promise<PlaceResponse> {
     return this.placesService.getPublishedBySlug(params.slug, query.locale);
+  }
+
+  @Roles(...ROLE_GROUPS.MODERATION)
+  @Get('manage')
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary:
+      'List all map places including unpublished records with search filter (moderator/admin)',
+  })
+  public listManage(
+    @Query({ schema: ManageListPlacesQuerySchema }) query: ManageListPlacesQuery,
+  ): Promise<PaginatedResult<PlaceResponse>> {
+    return this.placesService.listAll(query);
   }
 
   @Roles(...ROLE_GROUPS.MODERATION)

@@ -22,6 +22,7 @@ import type {
   ArticleSlugResolutionResponse,
   CreateArticleRequest,
   ListArticlesQuery,
+  ManageListArticlesQuery,
   TransitionArticleStatusRequest,
   UpdateArticleRequest,
 } from './content.dto.js';
@@ -46,6 +47,15 @@ export class ArticlesService {
 
   public async listPublished(query: ListArticlesQuery): Promise<PaginatedResult<ArticleResponse>> {
     const { items, totalItems } = await this.articleRepository.findPublishedPaginated(query);
+    const mapped = items.map((article) => this.mapper.toArticleResponse(article, query.locale));
+    return createPaginatedResult(mapped, totalItems, {
+      page: query.page,
+      limit: query.limit,
+    });
+  }
+
+  public async listAll(query: ManageListArticlesQuery): Promise<PaginatedResult<ArticleResponse>> {
+    const { items, totalItems } = await this.articleRepository.findAllPaginated(query);
     const mapped = items.map((article) => this.mapper.toArticleResponse(article, query.locale));
     return createPaginatedResult(mapped, totalItems, {
       page: query.page,

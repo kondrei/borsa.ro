@@ -63,6 +63,11 @@ export interface DashboardShellLabels {
   readonly navAriaLabel: string;
   readonly ownerNav: string;
   readonly moderationNav: string;
+  readonly manageSectionHeading: string;
+  readonly manageBusinessesNav: string;
+  readonly managePlacesNav: string;
+  readonly manageArticlesNav: string;
+  readonly manageEventsNav: string;
   readonly adminNav: string;
   readonly billingNav: string;
   readonly accountLink: string;
@@ -392,6 +397,11 @@ const RO_DASHBOARD_DICTIONARY: DashboardDictionary = {
     navAriaLabel: 'Navigare panou de control',
     ownerNav: 'Afacerile mele',
     moderationNav: 'Moderare',
+    manageSectionHeading: 'Gestiune',
+    manageBusinessesNav: 'Afaceri',
+    managePlacesNav: 'Locuri & POI',
+    manageArticlesNav: 'Articole & Taxonomii',
+    manageEventsNav: 'Evenimente',
     adminNav: 'Administrare',
     billingNav: 'Abonamente & Facturare',
     accountLink: 'Contul meu',
@@ -813,6 +823,11 @@ const EN_DASHBOARD_DICTIONARY: DashboardDictionary = {
     navAriaLabel: 'Dashboard navigation',
     ownerNav: 'My Businesses',
     moderationNav: 'Moderation',
+    manageSectionHeading: 'Management',
+    manageBusinessesNav: 'Businesses',
+    managePlacesNav: 'Places & POIs',
+    manageArticlesNav: 'Articles & Taxonomies',
+    manageEventsNav: 'Events',
     adminNav: 'Administration',
     billingNav: 'Subscriptions & Billing',
     accountLink: 'My Account',
@@ -1229,6 +1244,11 @@ const IT_DASHBOARD_DICTIONARY: DashboardDictionary = {
     navAriaLabel: 'Navigazione pannello',
     ownerNav: 'Le mie attività',
     moderationNav: 'Moderazione',
+    manageSectionHeading: 'Gestione',
+    manageBusinessesNav: 'Attività',
+    managePlacesNav: 'Luoghi & POI',
+    manageArticlesNav: 'Articoli & Tassonomie',
+    manageEventsNav: 'Eventi',
     adminNav: 'Amministrazione',
     billingNav: 'Abbonamenti & Fatturazione',
     accountLink: 'Il mio account',

@@ -6,6 +6,7 @@ import {
   type DeleteEventResponse,
   type EventResponse,
   type ListEventsQuery,
+  type ManageListEventsQuery,
   type PaginatedResult,
   type ThisWeekendEventsQuery,
   type TransitionEventStatusRequest,
@@ -51,6 +52,26 @@ export class EventsService {
       isFeatured: query.isFeatured === undefined ? undefined : query.isFeatured === 'true',
       from: query.from ? new Date(query.from) : undefined,
       to: query.to ? new Date(query.to) : undefined,
+    });
+
+    return createPaginatedResult(
+      result.items.map((item) => this.eventsMapper.toResponse(item, query.locale)),
+      result.total,
+      query,
+    );
+  }
+
+  public async listAll(query: ManageListEventsQuery): Promise<PaginatedResult<EventResponse>> {
+    const result = await this.eventRepository.findPaginated({
+      page: query.page,
+      limit: query.limit,
+      status: query.status,
+      category: query.category,
+      placeId: query.placeId,
+      isFeatured: query.isFeatured === undefined ? undefined : query.isFeatured === 'true',
+      from: query.from ? new Date(query.from) : undefined,
+      to: query.to ? new Date(query.to) : undefined,
+      search: query.search,
     });
 
     return createPaginatedResult(
