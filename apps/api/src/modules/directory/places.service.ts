@@ -15,6 +15,7 @@ import type {
   CreatePlaceRequest,
   DeleteDirectoryResourceResponse,
   ListPlacesQuery,
+  ManageListPlacesQuery,
   PlaceResponse,
   UpdatePlaceRequest,
 } from './directory.dto.js';
@@ -31,6 +32,15 @@ export class PlacesService {
 
   public async listPublished(query: ListPlacesQuery): Promise<PaginatedResult<PlaceResponse>> {
     const { items, totalItems } = await this.placeRepository.findPublishedPaginated(query);
+    const mapped = items.map((place) => this.mapper.toPlaceResponse(place, query.locale));
+    return createPaginatedResult(mapped, totalItems, {
+      page: query.page,
+      limit: query.limit,
+    });
+  }
+
+  public async listAll(query: ManageListPlacesQuery): Promise<PaginatedResult<PlaceResponse>> {
+    const { items, totalItems } = await this.placeRepository.findAllPaginated(query);
     const mapped = items.map((place) => this.mapper.toPlaceResponse(place, query.locale));
     return createPaginatedResult(mapped, totalItems, {
       page: query.page,

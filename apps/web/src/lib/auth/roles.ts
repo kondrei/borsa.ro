@@ -40,6 +40,10 @@ export const DASHBOARD_ROLE_RULES: readonly DashboardRoleRule[] = [
     allowedRoles: MODERATION_DASHBOARD_ROLES,
   },
   {
+    prefix: '/dashboard/manage',
+    allowedRoles: MODERATION_DASHBOARD_ROLES,
+  },
+  {
     prefix: '/dashboard/owner',
     allowedRoles: OWNER_DASHBOARD_ROLES,
   },

@@ -175,6 +175,31 @@ export const ListEventsQuerySchema = z
   );
 export type ListEventsQuery = z.infer<typeof ListEventsQuerySchema>;
 
+export const ManageListEventsQuerySchema = z
+  .strictObject({
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(MAX_PAGE_LIMIT).default(DEFAULT_PAGE_LIMIT),
+    locale: ContentLocaleSchema.default(DEFAULT_CONTENT_LOCALE),
+    category: EventCategorySchema.optional(),
+    status: EventStatusSchema.optional(),
+    placeId: EntityIdParamSchema.optional(),
+    isFeatured: QueryBooleanFlagSchema.optional(),
+    from: z.iso.datetime().optional(),
+    to: z.iso.datetime().optional(),
+    search: z.string().trim().min(1).max(120).optional(),
+  })
+  .refine(
+    (query) =>
+      query.from === undefined ||
+      query.to === undefined ||
+      Date.parse(query.to) >= Date.parse(query.from),
+    {
+      message: 'to must be greater than or equal to from',
+      path: ['to'],
+    },
+  );
+export type ManageListEventsQuery = z.infer<typeof ManageListEventsQuerySchema>;
+
 export const ThisWeekendEventsQuerySchema = z.strictObject({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(MAX_PAGE_LIMIT).default(DEFAULT_PAGE_LIMIT),

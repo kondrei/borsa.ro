@@ -30,6 +30,8 @@ import {
   IdParamSchema,
   type ListEventsQuery,
   ListEventsQuerySchema,
+  type ManageListEventsQuery,
+  ManageListEventsQuerySchema,
   type PaginatedResult,
   type SlugParam,
   SlugParamSchema,
@@ -80,6 +82,18 @@ export class EventsController {
     @Query({ schema: EventLocaleQuerySchema }) query: EventLocaleQuery,
   ): Promise<EventResponse> {
     return this.eventsService.getPublishedBySlug(params.slug, query.locale);
+  }
+
+  @Roles(...ROLE_GROUPS.MODERATION)
+  @Get('manage')
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'List all events across statuses with search and date-range filters (moderator/admin)',
+  })
+  public listManage(
+    @Query({ schema: ManageListEventsQuerySchema }) query: ManageListEventsQuery,
+  ): Promise<PaginatedResult<EventResponse>> {
+    return this.eventsService.listAll(query);
   }
 
   @CheckPolicies(EventOwnershipPolicy)

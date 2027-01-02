@@ -31,6 +31,8 @@ import {
   IdParamSchema,
   type ListArticlesQuery,
   ListArticlesQuerySchema,
+  type ManageListArticlesQuery,
+  ManageListArticlesQuerySchema,
   type PaginatedResult,
   type SlugParam,
   SlugParamSchema,
@@ -65,6 +67,18 @@ export class ArticlesController {
     @Query({ schema: ArticleLocaleQuerySchema }) query: ArticleLocaleQuery,
   ): Promise<ArticleSlugResolutionResponse> {
     return this.articlesService.resolvePublishedBySlug(params.slug, query.locale);
+  }
+
+  @Roles(...ROLE_GROUPS.MODERATION)
+  @Get('manage')
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'List all articles across statuses with search and taxonomy filters (moderator/admin)',
+  })
+  public listManage(
+    @Query({ schema: ManageListArticlesQuerySchema }) query: ManageListArticlesQuery,
+  ): Promise<PaginatedResult<ArticleResponse>> {
+    return this.articlesService.listAll(query);
   }
 
   @Roles(...ROLE_GROUPS.EDITORIAL)

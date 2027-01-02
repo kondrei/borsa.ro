@@ -31,6 +31,8 @@ import {
   IdParamSchema,
   type ListBusinessesQuery,
   ListBusinessesQuerySchema,
+  type ManageListBusinessesQuery,
+  ManageListBusinessesQuerySchema,
   type ModerateBusinessListingRequest,
   ModerateBusinessListingRequestSchema,
   type PaginatedResult,
@@ -68,6 +70,19 @@ export class BusinessesController {
     @Query({ schema: DirectoryLocaleQuerySchema }) query: DirectoryLocaleQuery,
   ): Promise<BusinessListingResponse> {
     return this.businessesService.getPublishedBySlug(params.slug, query.locale);
+  }
+
+  @Roles(...ROLE_GROUPS.MODERATION)
+  @Get('manage')
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary:
+      'List all business listings across statuses with search and moderation filters (moderator/admin)',
+  })
+  public listManage(
+    @Query({ schema: ManageListBusinessesQuerySchema }) query: ManageListBusinessesQuery,
+  ): Promise<PaginatedResult<BusinessListingResponse>> {
+    return this.businessesService.listAll(query);
   }
 
   @CheckPolicies(BusinessOwnershipPolicy)

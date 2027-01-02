@@ -26,6 +26,7 @@ import type {
   CreateBusinessListingRequest,
   DeleteDirectoryResourceResponse,
   ListBusinessesQuery,
+  ManageListBusinessesQuery,
   ModerateBusinessListingRequest,
   TransitionBusinessStatusRequest,
   UpdateBusinessListingRequest,
@@ -51,6 +52,19 @@ export class BusinessesService {
   ): Promise<PaginatedResult<BusinessListingResponse>> {
     const { items, totalItems } =
       await this.businessListingRepository.findPublishedPaginated(query);
+    const mapped = items.map((listing) =>
+      this.mapper.toBusinessListingResponse(listing, query.locale),
+    );
+    return createPaginatedResult(mapped, totalItems, {
+      page: query.page,
+      limit: query.limit,
+    });
+  }
+
+  public async listAll(
+    query: ManageListBusinessesQuery,
+  ): Promise<PaginatedResult<BusinessListingResponse>> {
+    const { items, totalItems } = await this.businessListingRepository.findAllPaginated(query);
     const mapped = items.map((listing) =>
       this.mapper.toBusinessListingResponse(listing, query.locale),
     );

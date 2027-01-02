@@ -3,6 +3,7 @@ import {
   type BusinessStatus,
   type BusinessType,
   type ListBusinessesQuery,
+  type ManageListBusinessesQuery,
   type OpeningHours,
 } from '@borsa/shared';
 import { Injectable } from '@nestjs/common';
@@ -168,6 +169,92 @@ export class BusinessListingRepository {
       .orderBy('business.isFeatured', 'DESC')
       .addOrderBy('business.publishedAt', 'DESC', 'NULLS LAST')
       .addOrderBy('business.createdAt', 'DESC')
+      .offset(offset)
+      .limit(query.limit)
+      .getRawMany<{ id: number }>();
+
+    const ids = rawIds.map((row) => Number(row.id));
+    if (ids.length === 0) {
+      return { items: [], totalItems };
+    }
+
+    const loaded = await this.repository.find({
+      where: { id: In(ids) },
+      relations: {
+        place: true,
+        translations: true,
+      },
+    });
+
+    const byId = new Map(loaded.map((item) => [item.id, item]));
+    const ordered: BusinessListingEntity[] = [];
+    for (const id of ids) {
+      const match = byId.get(id);
+      if (match) {
+        ordered.push(match);
+      }
+    }
+
+    return { items: ordered, totalItems };
+  }
+
+  public async findAllPaginated(
+    query: ManageListBusinessesQuery,
+  ): Promise<{ readonly items: readonly BusinessListingEntity[]; readonly totalItems: number }> {
+    const qb = this.repository
+      .createQueryBuilder('business')
+      .select('business.id', 'id')
+      .addSelect('business.updatedAt', 'updatedAt')
+      .addSelect('business.createdAt', 'createdAt');
+
+    if (query.status !== undefined) {
+      qb.andWhere('business.status = :status', { status: query.status });
+    }
+
+    if (query.businessType !== undefined) {
+      qb.andWhere('business.businessType = :businessType', {
+        businessType: query.businessType,
+      });
+    }
+
+    if (query.placeId !== undefined) {
+      qb.andWhere('business.placeId = :placeId', { placeId: query.placeId });
+    }
+
+    if (query.isFeatured !== undefined) {
+      qb.andWhere('business.isFeatured = :isFeatured', {
+        isFeatured: query.isFeatured === 'true',
+      });
+    }
+
+    if (query.isVerified !== undefined) {
+      qb.andWhere('business.isVerified = :isVerified', {
+        isVerified: query.isVerified === 'true',
+      });
+    }
+
+    if (query.search !== undefined) {
+      const pattern = `%${query.search.replace(/[\\%_]/g, '\\$&')}%`;
+      qb.leftJoin('business.translations', 'translation');
+      qb.andWhere(
+        '(business.slug ILIKE :search OR business.address ILIKE :search OR translation.name ILIKE :search)',
+        { search: pattern },
+      );
+    }
+
+    const countQb = qb.clone().select('COUNT(DISTINCT business.id)', 'total');
+    const rawCount = await countQb.getRawOne<{ total: string }>();
+    const totalItems = Number(rawCount?.total ?? 0);
+
+    if (totalItems === 0) {
+      return { items: [], totalItems: 0 };
+    }
+
+    const offset = (query.page - 1) * query.limit;
+    const rawIds = await qb
+      .distinct(true)
+      .orderBy('business.updatedAt', 'DESC')
+      .addOrderBy('business.id', 'DESC')
       .offset(offset)
       .limit(query.limit)
       .getRawMany<{ id: number }>();

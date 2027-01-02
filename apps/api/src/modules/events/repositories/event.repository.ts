@@ -38,12 +38,13 @@ export interface UpsertEventTranslationInput {
 export interface FindEventsPaginatedInput {
   readonly page: number;
   readonly limit: number;
-  readonly status: EventStatus;
+  readonly status?: EventStatus | undefined;
   readonly category?: EventCategory | undefined;
   readonly placeId?: number | undefined;
   readonly isFeatured?: boolean | undefined;
   readonly from?: Date | undefined;
   readonly to?: Date | undefined;
+  readonly search?: string | undefined;
 }
 
 @Injectable()
@@ -98,7 +99,11 @@ export class EventRepository {
     const qb = this.repository
       .createQueryBuilder('event')
       .select('event.id', 'id')
-      .where('event.status = :status', { status: input.status });
+      .addSelect('event.startsAt', 'startsAt');
+
+    if (input.status !== undefined) {
+      qb.andWhere('event.status = :status', { status: input.status });
+    }
 
     if (input.category !== undefined) {
       qb.andWhere('event.category = :category', { category: input.category });
@@ -120,12 +125,24 @@ export class EventRepository {
       qb.andWhere('event.startsAt <= :to', { to: input.to });
     }
 
-    const total = await qb.getCount();
+    if (input.search !== undefined) {
+      const pattern = `%${input.search.replace(/[\\%_]/g, '\\$&')}%`;
+      qb.leftJoin('event.translations', 'translation');
+      qb.andWhere(
+        '(event.slug ILIKE :search OR event.venueName ILIKE :search OR translation.title ILIKE :search)',
+        { search: pattern },
+      );
+    }
+
+    const countQb = qb.clone().select('COUNT(DISTINCT event.id)', 'total');
+    const rawCount = await countQb.getRawOne<{ total: string }>();
+    const total = Number(rawCount?.total ?? 0);
     if (total === 0) {
       return { items: [], total: 0 };
     }
 
     const idRows = await qb
+      .distinct(true)
       .orderBy('event.startsAt', 'ASC')
       .addOrderBy('event.id', 'ASC')
       .offset((input.page - 1) * input.limit)
